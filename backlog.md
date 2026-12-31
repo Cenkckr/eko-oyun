@@ -9,8 +9,8 @@
 ## 🚀 Aktif / Yürütülen Görev (In Progress)
 *(Şu an üzerinde çalışılan tek odak görevi)*
 
-- **Aktif Görev:** Yok (v3 paketi: Kalıcı `QLearner` v2, Nöro-Evrim havuzu, Sinyal/Blöf, 4'lü Pazar, Bot Tasarla Stüdyosu, İnsan vs Bot cilası ve 11.5 MB `EkoOyun.exe` tamamlandı).
-- **Sonraki Odak:** Kullanıcı geri bildirimine göre yeni oyun senaryoları, çoklu-bilgisayar dağıtımı veya daha gelişmiş sinir ağı/RL mimarileri.
+- **Aktif Görev:** Yok (Pixel-Art oyun motoru, ikonik karakter kadrosu ve 8-bit ses efektleri eklendi).
+- **Sonraki Odak:** Kullanıcı geri bildirimine göre yeni karakter sprite'ları, özel arka planlar veya yeni oyun mekanikleri.
 
 ---
 
@@ -40,6 +40,7 @@
 ## ✅ Tamamlanan Görevler Arşivi (Done)
 *(Yalnızca son 8 görev — detaylar ve eskiler `reports/PROGRESS.md` içinde)*
 
+- [x] **[2026-12-31 15:20] Pixel-Art Arena & İkonik Karakter Kadrosu:** `pixel_arena.js` (10 adet 16×16 sprite: Geralt, Paul Atreides, Littlefinger, Tyrion, Neo, Jack Sparrow, Sherlock Holmes, Ezio, Evrim/Siber nesiller), 60 FPS düello & 4'lü Pazar sahneleri, canlı stüdyo avatar önizlemesi ve 8-bit Web Audio SFX (`42 passed`, `EkoOyun.exe` yenilendi).
 - [x] **[2026-12-31 15:10] v3 Tam Paket (RL v2, Nöro-Evrim, Sinyal/Blöf, 4'lü Pazar, Bot Stüdyo, `EkoOyun.exe`):** Kalıcı `QLearner` v2 (+220 Elo), `evo_mode=genome|neuro|mixed`, Cheap Talk blöf, `MarketTableEngine`, `Bot Tasarla` stüdyosu, 7 sekmeli masaüstü arayüzü, `39 passed` ve `11.5 MB` tek dosyalık `dist/EkoOyun.exe` tamamlandı.
 - [x] **[2026-12-31 15:03] `? Kurallar & Rehber` Butonu ve Modalı:** Masaüstü uygulaması (`ui.html`) ve bağımsız HTML rapora (`report_html.py`) oyunun amacını, kuralları, 9 ajanı/aileyi ve İnsan vs Bot ipuçlarını açıklayan modal eklendi; `.gitignore` içine `*.lnk` işlendi.
 - [x] **[2026-12-31 14:56] Faz 1 (Ekonomi & Denge) + Faz 2 (Yeni Ajanlar, Lab & Soyağacı):** İtibar/Üretim bonusu/Makro şoklar, `QLearner`, `UCBTrader`, `TinyMLP`, `--agent-dir` yükleyici, `sweep`/`what-if`, SVG soyağacı ve 5 sekmeli WebView2 uygulaması tamamlandı (`29 passed`, `ruff`/`mypy` temiz).

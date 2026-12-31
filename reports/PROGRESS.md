@@ -4,6 +4,20 @@ Bu dosya; seanslar boyunca tamamlanan kilometre taşlarını, mimari kararları,
 
 ---
 
+## [2026-12-31 15:20] — Pixel-Art Arena, İkonik Karakter Kadrosu & 8-Bit SFX
+- **Durum:** Tamamlandı
+- **Kapsam:**
+  - `src/eko_oyun/desktop/pixel_arena.js`: 10 el yapımı 16×16 pixel-art sprite, kişiliğe göre eşlenmiş ikonik kadro (`Geralt of Rivia`, `Paul Atreides`, `Littlefinger`, `Tyrion Lannister`, `Neo`, `Jack Sparrow`, `Sherlock Holmes`, `Ezio Auditore`, nesil atladıkça tacı güçlenen `Evrim`/`Siber` savaşçıları), 60 FPS `DuelCanvasStage` (Replay & İnsan vs Bot), `MarketCanvasStage` (4'lü Pazar masası), `renderStudioPreview` ve `PixelSFX` 8-bit Web Audio synth.
+  - `src/eko_oyun/desktop/ui.html`: piksel portreler, makro şok atmosferleri (`Veri Patlaması` kod yağmuru, `Enerji Krizi` alarmı, `Tarife Artışı` bariyer), `BLÖF!` balonu, `🔊 Ses` düğmesi, karakter seçici & `? Kurallar & Rehber` portre güncellemesi.
+  - `src/eko_oyun/desktop/studio.py`, `api.py`: `avatar_theme` desteği.
+  - `pyproject.toml`, `scripts/build_exe.ps1`: `pixel_arena.js` paketlemesi.
+- **Doğrulama:**
+  - `pytest -v`: `42 passed in 2.16s`
+  - `ruff check src tests examples`: `All checks passed!`
+  - `mypy src tests`: `Success: no issues found in 36 source files`
+
+---
+
 ## [2026-12-31 15:10] — v3 Tam Paket: RL v2, Nöro-Evrim, Blöf, 4'lü Pazar, Bot Stüdyo & `EkoOyun.exe`
 - **Durum:** Tamamlandı
 - **Kapsam:**

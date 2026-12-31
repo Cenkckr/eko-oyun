@@ -209,6 +209,16 @@
     display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px;
     background: #020617; border: 1px solid var(--border); border-radius: 999px; font-size: 0.78rem;
   }
+  canvas.pixel-stage {
+    image-rendering: pixelated; image-rendering: crisp-edges;
+    width: 100%; height: auto; display: block;
+    border-radius: 8px; border: 1px solid #334155; background: #020617; margin-bottom: 10px;
+  }
+  .px-avatar {
+    width: 24px; height: 24px; image-rendering: pixelated; image-rendering: crisp-edges;
+    vertical-align: middle; border-radius: 4px; margin-right: 6px;
+    background: #0b1120; border: 1px solid #334155;
+  }
 </style>
 </head>
 <body>
@@ -223,6 +233,7 @@
     </div>
     <div class="header-actions">
       <span id="statusPill" class="status-pill">Hazır</span>
+      <button id="btnSound" type="button" title="8-bit ses efektlerini aç/kapat">🔊 Ses: Açık</button>
       <button id="btnRules" type="button">? Kurallar &amp; Rehber</button>
       <button id="btnRunHeader" class="primary">Turnuvayı Çalıştır</button>
       <button id="btnExport">Raporu Dışa Aktar</button>
@@ -344,7 +355,8 @@
           <div class="field" style="width:85px;"><label for="mkRounds">Tur</label><input id="mkRounds" type="number" min="4" max="40" value="20"></div>
           <button id="btnRunMarket" class="primary" style="align-self:flex-end;">4'lü Pazarı Başlat</button>
         </div>
-        <div id="marketMeta" class="muted"></div>
+        <div id="marketMeta" class="muted" style="margin-bottom:8px;"></div>
+        <canvas id="marketCanvas" width="640" height="270" class="pixel-stage"></canvas>
       </div>
       <div class="chart-grid">
         <div class="card">
@@ -375,8 +387,22 @@
       <div class="card">
         <h2>Bot Tasarla Stüdyosu (Kodsuz Özel Ajan Üretici)</h2>
         <div class="row-bar">
-          <div class="field" style="min-width:220px;"><label for="studioName">Bot Adı</label><input id="studioName" type="text" placeholder="ör. Benim Kurtlarim"></div>
-          <div id="studioPresets" style="display:flex;gap:6px;align-self:flex-end;"></div>
+          <canvas id="studioAvatarCanvas" width="96" height="96" class="pixel-stage" style="width:96px;height:96px;margin:0;"></canvas>
+          <div class="field" style="min-width:190px;"><label for="studioName">Bot Adı</label><input id="studioName" type="text" placeholder="ör. Benim Kurtlarim"></div>
+          <div class="field" style="min-width:170px;">
+            <label for="studioAvatarTheme">Karakter Görünümü</label>
+            <select id="studioAvatarTheme">
+              <option value="witcher">Geralt (Witcher)</option>
+              <option value="fremen">Paul Atreides (Dune)</option>
+              <option value="matrix">Neo (Matrix)</option>
+              <option value="pirate">Jack Sparrow (Korsan)</option>
+              <option value="detective">Sherlock (Dedektif)</option>
+              <option value="assassin">Ezio (Suikastçı)</option>
+              <option value="noble">Littlefinger (Entrikacı)</option>
+              <option value="lannister">Tyrion (Stratejist)</option>
+            </select>
+          </div>
+          <div id="studioPresets" style="display:flex;gap:6px;align-self:flex-end;flex-wrap:wrap;"></div>
           <button id="btnStudioSave" class="success" style="align-self:flex-end;">Botu Kaydet</button>
           <button id="btnStudioLaunch" class="primary" style="align-self:flex-end;">Kaydet &amp; Arenaya Sal!</button>
         </div>
@@ -450,7 +476,8 @@
             <span id="replayRoundLabel" class="muted">Tur 0/0</span>
           </div>
         </div>
-        <div id="replayMeta" class="muted" style="margin-bottom:10px;"></div>
+        <div id="replayMeta" class="muted" style="margin-bottom:8px;"></div>
+        <canvas id="replayCanvas" width="640" height="220" class="pixel-stage"></canvas>
         <div id="replayScoreboard" class="score-pair"></div>
         <div id="replayChart" class="svg-wrap" style="margin-bottom:10px;"></div>
         <div class="scroll-table">
@@ -469,6 +496,19 @@
       <div class="card">
         <h2>İnsan vs Bot Arenası</h2>
         <div class="row-bar">
+          <div class="field" style="min-width:170px;">
+            <label for="humanAvatarSelect">Senin Karakterin</label>
+            <select id="humanAvatarSelect">
+              <option value="witcher">Geralt of Rivia</option>
+              <option value="fremen">Paul Atreides</option>
+              <option value="matrix">Neo</option>
+              <option value="pirate">Jack Sparrow</option>
+              <option value="detective">Sherlock Holmes</option>
+              <option value="assassin">Ezio Auditore</option>
+              <option value="lannister">Tyrion Lannister</option>
+              <option value="noble">Littlefinger</option>
+            </select>
+          </div>
           <div class="field" style="min-width:210px;"><label for="oppSelect">Rakip Bot</label><select id="oppSelect"></select></div>
           <div class="field" style="width:100px;"><label for="playSeed">Seed</label><input id="playSeed" type="number" value="42"></div>
           <div class="field" style="width:100px;"><label for="playRounds">Tur</label><input id="playRounds" type="number" min="4" max="40" value="20"></div>
@@ -477,6 +517,7 @@
       </div>
 
       <div id="playArena" class="card" style="display:none;">
+        <canvas id="playCanvas" width="640" height="220" class="pixel-stage"></canvas>
         <div id="playBanner" class="play-banner"></div>
         <div id="oppRepWrap" class="mini-bar-wrap" style="margin-bottom:10px;">
           <div class="mini-bar-row">
@@ -572,43 +613,43 @@
         <li><strong>Elo &amp; Hibrit Evrim:</strong> Başlangıç Elo <strong>1500</strong> (<code>K=32</code>). Her sezon sonunda sabit Anchor ajanlar korunur; en düşük sıralamalı evrimsel ajanlar elenir, en iyilerin çaprazlama ve mutasyonuyla yeni nesil üretilir.</li>
       </ul>
 
-      <h3>3. Kim Kimdir? (Ajanlar &amp; Strateji Aileleri)</h3>
+      <h3>3. Kim Kimdir? (İkonik Karakterler &amp; Strateji Aileleri)</h3>
       <div class="agent-guide-grid">
         <div class="agent-guide-card">
-          <h4>FairTrader <span class="badge badge-rule_based">rule_based</span></h4>
-          <p>Affedici Tit-for-Tat. Düşük itibarlı rakiplere baştan mesafelidir; adil orta nokta ticareti yapar ve uzmanlaşmaya önem verir.</p>
+          <h4>Geralt of Rivia <span class="badge badge-rule_based">rule_based</span></h4>
+          <p><em>The Witcher · FairTrader</em> — Affedici Tit-for-Tat. Sözüne sadık olana adil, ihanet edene kılıç çeker; düşük itibarlıya mesafelidir.</p>
         </div>
         <div class="agent-guide-card">
-          <h4>SharkBot <span class="badge badge-rule_based">rule_based</span></h4>
-          <p>Fırsatçı avcı. Güveni yemleyip sömürür, son 3 turda hep ihanet eder ve sert pazarlık marjıyla oynar.</p>
+          <h4>Littlefinger <span class="badge badge-rule_based">rule_based</span></h4>
+          <p><em>Game of Thrones · SharkBot</em> — Fırsatçı entrikacı. Barış gülümsemesiyle blöf yapar, güveni sömürür, son 3 turda ihanet eder.</p>
         </div>
         <div class="agent-guide-card">
-          <h4>AdaptiveGrim <span class="badge badge-rule_based">rule_based</span></h4>
-          <p>Pavlov (Kazandıysan sürdür, kaybettiysen değiştir) tutumu + uzmanlaşma hedefli dinamik fiyatlama kullanır.</p>
+          <h4>Tyrion Lannister <span class="badge badge-rule_based">rule_based</span></h4>
+          <p><em>Game of Thrones · AdaptiveGrim</em> — Pavlov (Kazandıysan sürdür, kaybettiysen değiştir) tutumu + uzmanlaşma hedefli keskin pazarlıkçı.</p>
         </div>
         <div class="agent-guide-card">
-          <h4>BayesianMerchant <span class="badge badge-statistical">statistical</span></h4>
-          <p>İtibar-tohumlu Beta güven sonsalı tutar ve rakibin emirlerinden gizli değerlemesini tahmin ederek fiyat gölgelendirir.</p>
+          <h4>Paul Atreides <span class="badge badge-statistical">statistical</span></h4>
+          <p><em>Dune · BayesianMerchant</em> — İtibar-tohumlu Beta güven sonsalı ve öngörüyle rakibin gizli değerlemesini tahmin edip fiyat gölgelendirir.</p>
         </div>
         <div class="agent-guide-card">
-          <h4>Evo-G1..GN <span class="badge badge-evolutionary">evolutionary</span></h4>
-          <p>11 genli parametrik strateji havuzu. Her sezon zayıflar elenir, güçlüler çaprazlama ve mutasyonla yeni nesil üretir.</p>
+          <h4>Evrim Savaşçıları <span class="badge badge-evolutionary">evolutionary</span></h4>
+          <p><em>Evo-G1..GN</em> — 11 genli strateji havuzu. Her sezon zayıflar elenir; nesil atladıkça zırhı ve tacı güçlenen yeni nesil doğar.</p>
         </div>
         <div class="agent-guide-card">
-          <h4>QLearner <span class="badge badge-rl">rl</span></h4>
-          <p>Maç içi ayrık durumlarda (rakip tutumu, itibar, fiyat farkı, şok, son turlar) tabular Q-learning ile öğrenir.</p>
+          <h4>Sherlock Holmes <span class="badge badge-rl">rl</span></h4>
+          <p><em>Sherlock Holmes · QLearner v2</em> — Sezonlar arası kalıcı Q-tablosu ve net değer ödülüyle her maçtan ders çıkararak ustalaşır.</p>
         </div>
         <div class="agent-guide-card">
-          <h4>UCBTrader <span class="badge badge-bandit">bandit</span></h4>
-          <p>UCB1 çoklu-kol bandit algoritmasıyla tutum ve pazarlık marjı arasında keşif-sömürü dengesi kurar.</p>
+          <h4>Jack Sparrow <span class="badge badge-bandit">bandit</span></h4>
+          <p><em>Karayip Korsanları · UCBTrader</em> — UCB1 çoklu-kol bandit pusulasıyla risk, tutum ve pazarlık marjı arasında keşif-sömürü dengesi kurar.</p>
         </div>
         <div class="agent-guide-card">
-          <h4>TinyMLP <span class="badge badge-neuro_evolution">neuro_evolution</span></h4>
-          <p>Saf Python 6→6→4 (tanh) sinir ağıyla piyasa farkı, stok, itibar ve şok sinyallerinden karar üretir.</p>
+          <h4>Neo <span class="badge badge-neuro_evolution">neuro_evolution</span></h4>
+          <p><em>The Matrix · TinyMLP</em> — Saf Python 6→6→4 (tanh) sinir ağıyla kodun içinden piyasa farkı, stok, itibar ve şok sinyallerini çözer.</p>
         </div>
         <div class="agent-guide-card">
-          <h4>MomentumBot <span class="badge badge-custom">custom</span></h4>
-          <p><code>examples/custom_agents/</code> klasöründen <code>--agent-dir</code> ile yüklenen örnek kullanıcı botudur.</p>
+          <h4>Ezio Auditore <span class="badge badge-custom">custom</span></h4>
+          <p><em>Assassin's Creed · MomentumBot</em> — <code>examples/custom_agents/</code> klasöründen <code>--agent-dir</code> ile yüklenen örnek özel bot.</p>
         </div>
       </div>
 
@@ -624,6 +665,7 @@
   </div>
 </div>
 
+<script src="pixel_arena.js"></script>
 <script>
 const FAMILY_COLORS = { rule_based: "#3b82f6", statistical: "#10b981", evolutionary: "#f59e0b", rl: "#06b6d4", bandit: "#ec4899", neuro_evolution: "#8b5cf6", custom: "#14b8a6" };
 const ANCHOR_COLORS = { fair_trader: "#38bdf8", shark_bot: "#ef4444", bayesian_merchant: "#10b981", adaptive_grim: "#a855f7" };
@@ -638,7 +680,39 @@ const state = {
   humanStance: "COOPERATE",
   humanSide: "HOLD",
   humanState: null,
+  opponentsById: {},
 };
+
+const PA = window.PixelArena;
+const replayStage = PA ? new PA.DuelCanvasStage(document.getElementById("replayCanvas")) : null;
+const playStage = PA ? new PA.DuelCanvasStage(document.getElementById("playCanvas")) : null;
+const marketStage = PA ? new PA.MarketCanvasStage(document.getElementById("marketCanvas")) : null;
+
+function personaFor(agentId, fallbackName, family, generation) {
+  const opp = state.opponentsById[agentId] || {};
+  const meta = (state.summary && state.summary.agent_directory && state.summary.agent_directory[agentId]) || {};
+  const theme = opp.avatar_theme || meta.avatar_theme || "";
+  if (!PA) return { name: fallbackName || agentId, universe: "", sprite: "witcher", color: "#94a3b8" };
+  return PA.resolvePersona(agentId, fallbackName, family, generation, theme);
+}
+
+function makePersonaBadge(agentId, fallbackName, family, generation) {
+  const wrap = document.createElement("span");
+  const p = personaFor(agentId, fallbackName, family, generation);
+  if (PA) {
+    const img = document.createElement("img");
+    img.src = PA.renderPortraitDataUrl(p, 24);
+    img.className = "px-avatar";
+    img.alt = p.name;
+    wrap.appendChild(img);
+  }
+  const strong = makeEl("strong", p.name);
+  wrap.appendChild(strong);
+  if (fallbackName && p.name !== fallbackName) {
+    wrap.appendChild(makeEl("span", ` (${fallbackName})`, "muted"));
+  }
+  return wrap;
+}
 
 const $ = (id) => document.getElementById(id);
 
@@ -680,11 +754,14 @@ document.querySelectorAll("nav.tabs button").forEach((btn) => {
 
 function populateOpponents(opponents) {
   const list = opponents || [];
+  state.opponentsById = Object.fromEntries(list.map((o) => [o.agent_id, o]));
   const sel = $("oppSelect");
   const prev = sel.value;
   clearEl(sel);
   for (const opp of list) {
-    const opt = makeEl("option", `${opp.name} [${opp.family}]`);
+    const p = personaFor(opp.agent_id, opp.name, opp.family, 0);
+    const label = p.name !== opp.name ? `${p.name} (${opp.name}) [${opp.family}]` : `${opp.name} [${opp.family}]`;
+    const opt = makeEl("option", label);
     opt.value = opp.agent_id;
     sel.appendChild(opt);
   }
@@ -701,7 +778,9 @@ function populateOpponents(opponents) {
     const oldVal = ms.value;
     clearEl(ms);
     for (const opp of list) {
-      const opt = makeEl("option", `${opp.name} [${opp.family}]`);
+      const p = personaFor(opp.agent_id, opp.name, opp.family, 0);
+      const label = p.name !== opp.name ? `${p.name} (${opp.name})` : opp.name;
+      const opt = makeEl("option", label);
       opt.value = opp.agent_id;
       ms.appendChild(opt);
     }
@@ -783,7 +862,7 @@ function renderSeasonStandings(summary, seasonNum) {
     const tr = document.createElement("tr");
     tr.appendChild(makeEl("td", "#" + st.rank));
     const nameTd = document.createElement("td");
-    nameTd.appendChild(makeEl("strong", st.name));
+    nameTd.appendChild(makePersonaBadge(st.agent_id, st.name, st.family, st.generation));
     tr.appendChild(nameTd);
     const famTd = document.createElement("td");
     famTd.appendChild(makeEl("span", st.family, "badge badge-" + st.family));
@@ -1070,6 +1149,11 @@ function renderReplayFrame() {
 
   const winner = r.winner_id === r.agent_a_id ? r.agent_a_name : (r.winner_id === r.agent_b_id ? r.agent_b_name : "Berabere");
   $("replayMeta").textContent = `${r.match_id} (Sezon ${r.season}, seed=${r.seed}) · Kazanan: ${winner} · Net Kazanç: A=${r.net_gain_a.toFixed(1)}, B=${r.net_gain_b.toFixed(1)}`;
+  if (replayStage) {
+    const pA = personaFor(r.agent_a_id, r.agent_a_name, r.agent_a_family, 0);
+    const pB = personaFor(r.agent_b_id, r.agent_b_name, r.agent_b_family, 0);
+    replayStage.triggerRoundAnimation(row, pA, pB, Boolean(state.playTimer));
+  }
 
   const sb = $("replayScoreboard");
   clearEl(sb);
@@ -1319,6 +1403,17 @@ function renderHumanState(hs) {
   $("oppRepBar").style.background = oppRep >= 0.5 ? "#10b981" : (oppRep >= 0.35 ? "#f59e0b" : "#ef4444");
   $("oppRepText").textContent = `%${Math.round(oppRep * 100)}`;
 
+  if (playStage) {
+    const humanTheme = $("humanAvatarSelect") ? $("humanAvatarSelect").value : "witcher";
+    const hPersona = PA ? PA.resolvePersona("human", "Sen", "custom", 0, humanTheme) : { name: "Sen", color: "#38bdf8" };
+    const bPersona = personaFor(hs.opponent.agent_id, hs.opponent.name, hs.opponent.family, hs.opponent.generation);
+    if (hs.records && hs.records.length > 0) {
+      playStage.triggerRoundAnimation(hs.records[hs.records.length - 1], hPersona, bPersona, true);
+    } else {
+      playStage.setFighters(hPersona, bPersona, hs.human.net_worth, 300, hs.market_event);
+    }
+  }
+
   if (!hs.finished) {
     $("playPrice").value = hs.market_price.toFixed(2);
     $("btnSubmitTurn").disabled = false;
@@ -1561,6 +1656,7 @@ async function initStudio() {
     rng.addEventListener("input", () => {
       studioGenes[key] = Number(rng.value);
       valSpan.textContent = Number(rng.value).toFixed(2);
+      if (PA) PA.renderStudioPreview($("studioAvatarCanvas"), $("studioAvatarTheme").value, studioGenes);
     });
     item.appendChild(lbl);
     item.appendChild(rng);
@@ -1578,17 +1674,20 @@ async function initStudio() {
         if (inp) inp.value = String(v);
         if (sp) sp.textContent = Number(v).toFixed(2);
       }
+      if (PA) PA.renderStudioPreview($("studioAvatarCanvas"), $("studioAvatarTheme").value, studioGenes);
       $("studioStatus").textContent = `Şablon yüklendi: ${preset.label}`;
     });
     presetsEl.appendChild(btn);
   }
+  if (PA) PA.renderStudioPreview($("studioAvatarCanvas"), $("studioAvatarTheme").value, studioGenes);
   renderStudioBots(info.bots);
 }
 
 async function saveStudioAction(andLaunch = false) {
   const name = $("studioName").value.trim();
   if (!name) { $("studioStatus").textContent = "Lütfen bir bot adı girin."; return; }
-  const res = await window.pywebview.api.save_studio_bot(name, studioGenes);
+  const theme = $("studioAvatarTheme") ? $("studioAvatarTheme").value : "witcher";
+  const res = await window.pywebview.api.save_studio_bot(name, studioGenes, theme);
   if (!res.ok) { $("studioStatus").textContent = "Hata: " + res.error; return; }
   $("studioStatus").textContent = `Kaydedildi: ${res.filename}`;
   renderStudioBots(res.bots);
@@ -1614,12 +1713,15 @@ async function runMarketAction() {
     if (!res.ok) { $("marketMeta").textContent = "Hata: " + res.error; return; }
     const rep = res.replay;
     $("marketMeta").textContent = `Seed: ${rep.seed} · Toplam Hacim: ${rep.total_trade_volume} · Genel İşbirliği: %${(rep.overall_cooperation_rate * 100).toFixed(1)}`;
+    if (marketStage) marketStage.setReplay(rep);
 
     const sb = $("marketStandingsBody"); clearEl(sb);
     for (const row of rep.standings) {
       const tr = document.createElement("tr");
       tr.appendChild(makeEl("td", "#" + row.rank));
-      tr.appendChild(makeEl("td", row.name));
+      const tdN = document.createElement("td");
+      tdN.appendChild(makePersonaBadge(row.agent_id, row.name, row.family, 0));
+      tr.appendChild(tdN);
       const tdF = document.createElement("td"); tdF.appendChild(makeEl("span", row.family, "badge badge-" + row.family)); tr.appendChild(tdF);
       tr.appendChild(makeEl("td", `${row.net_gain >= 0 ? "+" : ""}${row.net_gain.toFixed(1)}`, row.net_gain >= 0 ? "pos" : "neg"));
       tr.appendChild(makeEl("td", `%${(row.cooperation_rate * 100).toFixed(1)}`));
@@ -1676,6 +1778,14 @@ $("btnRunWhatIf").addEventListener("click", runWhatIfAction);
 $("btnRunMarket").addEventListener("click", runMarketAction);
 $("btnStudioSave").addEventListener("click", () => saveStudioAction(false));
 $("btnStudioLaunch").addEventListener("click", () => saveStudioAction(true));
+$("studioAvatarTheme").addEventListener("change", () => {
+  if (PA) PA.renderStudioPreview($("studioAvatarCanvas"), $("studioAvatarTheme").value, studioGenes);
+});
+$("btnSound").addEventListener("click", () => {
+  if (!PA) return;
+  PA.sfx.enabled = !PA.sfx.enabled;
+  $("btnSound").textContent = PA.sfx.enabled ? "🔊 Ses: Açık" : "🔇 Ses: Kapalı";
+});
 
 const rulesModal = $("rulesModal");
 $("btnRules").addEventListener("click", () => rulesModal.classList.add("open"));

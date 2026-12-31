@@ -15,6 +15,17 @@ _SAFE_STUDIO_FILE_RE = re.compile(r"^studio_[a-z0-9_]{1,40}\.py$")
 
 _TR_MAP = str.maketrans("çğıöşüÇĞİÖŞÜ", "cgiosuCGIOSU")
 
+AVATAR_THEMES: tuple[str, ...] = (
+    "witcher",
+    "fremen",
+    "matrix",
+    "pirate",
+    "detective",
+    "assassin",
+    "noble",
+    "lannister",
+)
+
 STUDIO_PRESETS: dict[str, dict[str, Any]] = {
     "bariscil_tuccar": {
         "label": "Barışçıl Tüccar",
@@ -85,6 +96,7 @@ def save_custom_genome_bot(
     bot_name: str,
     genes: dict[str, float],
     custom_dir: Path,
+    avatar_theme: str = "witcher",
 ) -> dict[str, Any]:
     """Kullanıcının slider'larla tasarladığı botu `studio_<slug>.py` olarak kaydeder."""
     cleaned_name = str(bot_name).strip()
@@ -102,6 +114,7 @@ def save_custom_genome_bot(
     class_name = "Studio" + "".join(part.capitalize() for part in slug.split("_")) + "Bot"
     agent_id = f"studio_{slug}"
     clamped = _clamp_genes(genes)
+    safe_theme = avatar_theme if avatar_theme in AVATAR_THEMES else "witcher"
 
     custom_dir.mkdir(parents=True, exist_ok=True)
     target = (custom_dir / filename).resolve()
@@ -129,6 +142,7 @@ def save_custom_genome_bot(
         "        )\n"
         '        self.family = "custom"\n'
         "        self.is_anchor = True\n"
+        f'        self.avatar_theme = "{safe_theme}"\n'
     )
     target.write_text(source, encoding="utf-8")
 
@@ -144,6 +158,7 @@ def save_custom_genome_bot(
         "name": cleaned_name,
         "path": str(target),
         "genes": clamped,
+        "avatar_theme": safe_theme,
     }
 
 

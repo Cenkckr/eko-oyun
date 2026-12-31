@@ -19,6 +19,7 @@ from eko_oyun.agents import (
 )
 from eko_oyun.config import EvolutionConfig, GameConfig, TournamentConfig
 from eko_oyun.desktop.studio import (
+    AVATAR_THEMES,
     STUDIO_PRESETS,
     delete_custom_bot,
     list_custom_bots,
@@ -423,6 +424,7 @@ class DesktopApi:
                 "name": a.name,
                 "family": a.family,
                 "is_champion": False,
+                "avatar_theme": str(getattr(a, "avatar_theme", "")),
             }
             for a in [*built_in, *custom]
         ]
@@ -695,12 +697,18 @@ class DesktopApi:
             "ok": True,
             "presets": STUDIO_PRESETS,
             "bounds": {k: list(v) for k, v in GENE_BOUNDS.items()},
+            "avatar_themes": list(AVATAR_THEMES),
             "bots": list_custom_bots(self._custom_dir()),
         }
 
-    def save_studio_bot(self, name: str, genes: dict[str, float]) -> dict[str, Any]:
+    def save_studio_bot(
+        self,
+        name: str,
+        genes: dict[str, float],
+        avatar_theme: str = "witcher",
+    ) -> dict[str, Any]:
         """Slider değerlerinden özel bot üretip kaydeder."""
-        res = save_custom_genome_bot(name, genes, self._custom_dir())
+        res = save_custom_genome_bot(name, genes, self._custom_dir(), avatar_theme=avatar_theme)
         if res.get("ok"):
             res["bots"] = list_custom_bots(self._custom_dir())
             res["opponents"] = self._build_opponents_list()

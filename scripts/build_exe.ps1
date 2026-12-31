@@ -20,6 +20,7 @@ try {
         --windowed `
         --name EkoOyun `
         --add-data "src\eko_oyun\desktop\ui.html;eko_oyun\desktop" `
+        --add-data "src\eko_oyun\desktop\pixel_arena.js;eko_oyun\desktop" `
         --hidden-import webview `
         --hidden-import clr `
         --paths src `

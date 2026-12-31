@@ -10,7 +10,7 @@
 ## 📝 Canlı Çalışma Notları (Active Workspace Log)
 *(Aktif görev yürütülürken buraya yazılır; görev doğrulanıp kapanınca aşağıdaki 4 satıra sıfırlanır)*
 
-- **Son Tamamlanan Görev:** v3 Tam Paket (RL v2, Nöro-Evrim, Sinyal/Blöf, 4'lü Pazar, Bot Tasarla, `EkoOyun.exe`) (2026-12-31 15:10)
-- **Son Güncelleme:** 2026-12-31 15:10
-- **Doğrulama Özeti:** `pytest` 39 passed, `ruff`/`mypy` 35 dosya 0 hata, `dist/EkoOyun.exe` (11.5 MB) başarıyla derlendi.
+- **Son Tamamlanan Görev:** Pixel-Art Arena & İkonik Karakter Kadrosu (2026-12-31 15:20)
+- **Son Güncelleme:** 2026-12-31 15:20
+- **Doğrulama Özeti:** `pytest` 42 passed, `ruff`/`mypy` 36 dosya 0 hata; `pixel_arena.js` ve güncellenmiş `dist/EkoOyun.exe` doğrulandı.
 - **Durum:** Hazır / Temiz
