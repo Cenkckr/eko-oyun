@@ -75,6 +75,11 @@ def test_desktop_ui_html_is_offline_and_ready() -> None:
     assert ui_path.is_file()
     content = ui_path.read_text(encoding="utf-8")
     assert "pywebviewready" in content
+    assert "btnRules" in content
+    assert "rulesModal" in content
+    assert "Kim Kimdir?" in content
+    assert "FairTrader" in content
+    assert "TinyMLP" in content
     # Yalnızca SVG XML namespace URI'si dışında harici URL olmamalı
     without_svg_ns = content.replace("http://www.w3.org/2000/svg", "")
     assert "http://" not in without_svg_ns

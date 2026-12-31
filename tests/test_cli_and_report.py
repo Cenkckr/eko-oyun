@@ -47,6 +47,8 @@ def test_cli_run_and_replay_generate_expected_artifacts(tmp_path: Path, capsys: 
     assert "<svg" in html_txt
     assert "REPLAYS =" in html_txt
     assert "Sezon 2 Final Sıralaması" in html_txt
+    assert "btnRules" in html_txt
+    assert "rulesModal" in html_txt
 
     first_id = replays[0]["match_id"]
     rep_code = main(["replay", "--file", str(replays_path), "--match-id", first_id])

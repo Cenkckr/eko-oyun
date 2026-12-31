@@ -156,6 +156,36 @@
   .score-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 10px; }
   .score-card { background: #020617; border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
   .score-card h4 { margin: 0 0 4px; font-size: 0.88rem; }
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(2, 6, 23, 0.8);
+    display: none; align-items: center; justify-content: center;
+    padding: 20px; z-index: 100;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-card {
+    background: var(--panel); border: 1px solid #334155; border-radius: 12px;
+    width: 100%; max-width: 900px; max-height: 84vh;
+    display: flex; flex-direction: column; overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65);
+  }
+  .modal-header {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 14px 18px; border-bottom: 1px solid var(--border); background: var(--panel-2);
+  }
+  .modal-header h2 { margin: 0; font-size: 1.05rem; color: #f8fafc; }
+  .modal-body { padding: 16px 20px; overflow-y: auto; line-height: 1.55; }
+  .modal-body h3 { margin: 16px 0 8px; color: var(--accent); font-size: 0.94rem; }
+  .modal-body h3:first-child { margin-top: 0; }
+  .modal-body ul { margin: 6px 0 10px 18px; padding: 0; }
+  .modal-body li { margin-bottom: 4px; }
+  .agent-guide-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(245px, 1fr)); gap: 10px;
+  }
+  .agent-guide-card {
+    background: #020617; border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px;
+  }
+  .agent-guide-card h4 { margin: 0 0 4px; display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 0.86rem; }
+  .agent-guide-card p { margin: 0; color: var(--muted); font-size: 0.79rem; }
 </style>
 </head>
 <body>
@@ -170,6 +200,7 @@
     </div>
     <div class="header-actions">
       <span id="statusPill" class="status-pill">Hazır</span>
+      <button id="btnRules" type="button">? Kurallar &amp; Rehber</button>
       <button id="btnRunHeader" class="primary">Turnuvayı Çalıştır</button>
       <button id="btnExport">Raporu Dışa Aktar</button>
     </div>
@@ -404,6 +435,87 @@
       </div>
     </section>
   </main>
+</div>
+
+<div id="rulesModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="rulesTitle">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h2 id="rulesTitle">Eko Oyun — Kurallar, Ajanlar &amp; Oyun Rehberi</h2>
+      <button id="btnCloseRules" type="button">× Kapat</button>
+    </div>
+    <div class="modal-body">
+      <h3>1. Oyunun Amacı</h3>
+      <p>
+        <strong>Eko Oyun</strong>, eksik-bilgili (herkesin yalnızca kendi gizli kaynak değerlemesini bildiği) bir
+        çok ajanlı strateji ve kaynak ticareti arenasıdır. Her maçta iki oyuncu <strong>20 tur</strong> boyunca hem
+        <strong>işbirliği / ihanet (IPD)</strong> tutumu seçer hem de <strong>Enerji</strong> ve <strong>Veri</strong>
+        alıp satarak <strong>Net Servetini</strong> rakibinden daha fazla büyütmeye çalışır:
+      </p>
+      <p><code>Net Değer = Altın + (Enerji × v_Enerji) + (Veri × v_Veri)</code> &nbsp;·&nbsp; Başlangıç: <strong>100 Altın + 10 Enerji + 10 Veri = 300.0</strong></p>
+
+      <h3>2. Kurallar ve Ekonomi Dinamikleri</h3>
+      <ul>
+        <li><strong>Gizli Değerleme:</strong> Her oyuncuya rastgele ve rakibe gizli <code>v_E + v_D = 20.0</code> değerlemesi atanır (ör. Enerji=14, Veri=6). Kaynaklar turlarda dönüşümlü takas edilir (tek turlar: Enerji, çift turlar: Veri).</li>
+        <li><strong>IPD Tutum Ödemeleri:</strong>
+          <code>C/C</code> (ikisi işbirliği): <strong>+8 / +8</strong> ·
+          <code>D/C</code> (biri ihanet): <strong>+15 / -4</strong> (+ takas olduysa birim başına <strong>2.0</strong> sömürü ücreti) ·
+          <code>D/D</code> (ikisi ihanet): <strong>-3 / -3</strong> ve o turdaki <strong>ticaret bloke edilir</strong>.
+        </li>
+        <li><strong>Bilateral Takas:</strong> Bir taraf <code>AL (BUY)</code>, diğer taraf <code>SAT (SELL)</code> emri verir ve <code>AL.limit ≥ SAT.limit</code> ise takas <strong>orta fiyattan</strong> gerçekleşir (maks. <strong>3 birim</strong>, fiyat aralığı <strong>[4.0, 20.0]</strong>).</li>
+        <li><strong>Sezon İçi İtibar (Reputation):</strong> Her ajanın işbirliği geçmişi EMA ile takip edilir. İtibarı <strong>%45 altına</strong> düşenlere tur başına güvensizlik vergisi uygulanır ve rakipler 1. turdan önlem alabilir.</li>
+        <li><strong>Üretim / Uzmanlaşma Bonusu:</strong> Her <strong>5 turda bir</strong> (5, 10, 15, 20) yüksek değerli kaynağını başlangıçtaki 10'un üstüne çıkaran uzmanlar <strong>+16.0'ya kadar</strong> ekstra altın bonusu alır.</li>
+        <li><strong>Makro Piyasa Şokları:</strong> <code>ENERJİ KRİZİ</code> ve <code>VERİ PATLAMASI</code> ilgili kaynağın fiyatını +2.5 artırır ve likidite sağlayan iki tarafa da takas bonusu verir; <code>TARİFE ARTIŞI</code> işbirliğini (+3.0) ödüllendirip sömürü ücretini ikiye katlar.</li>
+        <li><strong>Elo &amp; Hibrit Evrim:</strong> Başlangıç Elo <strong>1500</strong> (<code>K=32</code>). Her sezon sonunda sabit Anchor ajanlar korunur; en düşük sıralamalı evrimsel ajanlar elenir, en iyilerin çaprazlama ve mutasyonuyla yeni nesil üretilir.</li>
+      </ul>
+
+      <h3>3. Kim Kimdir? (Ajanlar &amp; Strateji Aileleri)</h3>
+      <div class="agent-guide-grid">
+        <div class="agent-guide-card">
+          <h4>FairTrader <span class="badge badge-rule_based">rule_based</span></h4>
+          <p>Affedici Tit-for-Tat. Düşük itibarlı rakiplere baştan mesafelidir; adil orta nokta ticareti yapar ve uzmanlaşmaya önem verir.</p>
+        </div>
+        <div class="agent-guide-card">
+          <h4>SharkBot <span class="badge badge-rule_based">rule_based</span></h4>
+          <p>Fırsatçı avcı. Güveni yemleyip sömürür, son 3 turda hep ihanet eder ve sert pazarlık marjıyla oynar.</p>
+        </div>
+        <div class="agent-guide-card">
+          <h4>AdaptiveGrim <span class="badge badge-rule_based">rule_based</span></h4>
+          <p>Pavlov (Kazandıysan sürdür, kaybettiysen değiştir) tutumu + uzmanlaşma hedefli dinamik fiyatlama kullanır.</p>
+        </div>
+        <div class="agent-guide-card">
+          <h4>BayesianMerchant <span class="badge badge-statistical">statistical</span></h4>
+          <p>İtibar-tohumlu Beta güven sonsalı tutar ve rakibin emirlerinden gizli değerlemesini tahmin ederek fiyat gölgelendirir.</p>
+        </div>
+        <div class="agent-guide-card">
+          <h4>Evo-G1..GN <span class="badge badge-evolutionary">evolutionary</span></h4>
+          <p>11 genli parametrik strateji havuzu. Her sezon zayıflar elenir, güçlüler çaprazlama ve mutasyonla yeni nesil üretir.</p>
+        </div>
+        <div class="agent-guide-card">
+          <h4>QLearner <span class="badge badge-rl">rl</span></h4>
+          <p>Maç içi ayrık durumlarda (rakip tutumu, itibar, fiyat farkı, şok, son turlar) tabular Q-learning ile öğrenir.</p>
+        </div>
+        <div class="agent-guide-card">
+          <h4>UCBTrader <span class="badge badge-bandit">bandit</span></h4>
+          <p>UCB1 çoklu-kol bandit algoritmasıyla tutum ve pazarlık marjı arasında keşif-sömürü dengesi kurar.</p>
+        </div>
+        <div class="agent-guide-card">
+          <h4>TinyMLP <span class="badge badge-neuro_evolution">neuro_evolution</span></h4>
+          <p>Saf Python 6→6→4 (tanh) sinir ağıyla piyasa farkı, stok, itibar ve şok sinyallerinden karar üretir.</p>
+        </div>
+        <div class="agent-guide-card">
+          <h4>MomentumBot <span class="badge badge-custom">custom</span></h4>
+          <p><code>examples/custom_agents/</code> klasöründen <code>--agent-dir</code> ile yüklenen örnek kullanıcı botudur.</p>
+        </div>
+      </div>
+
+      <h3>4. İnsan vs Bot Hızlı İpuçları</h3>
+      <ul>
+        <li>Kendi gizli değerlemesi <strong>yüksek olan kaynağı 14+ birime</strong> çıkararak 5, 10, 15 ve 20. tur üretim bonuslarını yakalamaya çalış.</li>
+        <li>Düşük değerli kaynağını piyasa fiyatının üzerinde satıp yüksek değerli kaynağına nakit aç.</li>
+        <li><code>SharkBot</code> ve <code>TinyMLP</code> gibi agresif rakipler karşısında körü körüne işbirliği yapmak yerine gerektiğinde <code>D</code> ile karşılık ver; <code>TARİFE ARTIŞI</code> turlarında işbirliği (+3.0 bonus) çok kârlıdır.</li>
+      </ul>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -1198,6 +1310,16 @@ $("btnStartPlay").addEventListener("click", startHumanMatch);
 $("btnSubmitTurn").addEventListener("click", submitHumanTurn);
 $("btnRunSweep").addEventListener("click", runSweepAction);
 $("btnRunWhatIf").addEventListener("click", runWhatIfAction);
+
+const rulesModal = $("rulesModal");
+$("btnRules").addEventListener("click", () => rulesModal.classList.add("open"));
+$("btnCloseRules").addEventListener("click", () => rulesModal.classList.remove("open"));
+rulesModal.addEventListener("click", (e) => {
+  if (e.target === rulesModal) rulesModal.classList.remove("open");
+});
+window.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") rulesModal.classList.remove("open");
+});
 
 async function bootstrap() {
   updatePlayToggles();

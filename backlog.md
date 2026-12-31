@@ -9,8 +9,8 @@
 ## 🚀 Aktif / Yürütülen Görev (In Progress)
 *(Şu an üzerinde çalışılan tek odak görevi)*
 
-- **Aktif Görev:** Yok (Faz 1 Ekonomi & Denge + Faz 2 Yeni Ajan Aileleri, Özel Bot Yükleyici, Sweep/What-If Lab ve SVG Soyağacı tamamlandı).
-- **Sonraki Odak:** `QLearner` Q-tablosunu sezonlar arası kalıcı öğrenmeye ve daha dengeli keşif ödülüne taşımak; istenirse `.exe` (PyInstaller) paketleme.
+- **Aktif Görev:** Yok (`? Kurallar & Rehber` butonu ve açıklamalı modal eklendi).
+- **Sonraki Odak:** `QLearner` ajanının aşırı iyimser işbirliği (`%89.6`) önyargısını giderip sezonlar arası kalıcı öğrenme eklenmesi.
 
 ---
 
@@ -41,6 +41,7 @@
 ## ✅ Tamamlanan Görevler Arşivi (Done)
 *(Yalnızca son 8 görev — detaylar ve eskiler `reports/PROGRESS.md` içinde)*
 
+- [x] **[2026-12-31 15:03] `? Kurallar & Rehber` Butonu ve Modalı:** Masaüstü uygulaması (`ui.html`) ve bağımsız HTML rapora (`report_html.py`) oyunun amacını, kuralları, 9 ajanı/aileyi ve İnsan vs Bot ipuçlarını açıklayan modal eklendi; `.gitignore` içine `*.lnk` işlendi.
 - [x] **[2026-12-31 14:56] Faz 1 (Ekonomi & Denge) + Faz 2 (Yeni Ajanlar, Lab & Soyağacı):** İtibar/Üretim bonusu/Makro şoklar, `QLearner`, `UCBTrader`, `TinyMLP`, `--agent-dir` yükleyici, `sweep`/`what-if`, SVG soyağacı ve 5 sekmeli WebView2 uygulaması tamamlandı (`29 passed`, `ruff`/`mypy` temiz).
 - [x] **[2026-12-31 14:49] `pywebview` (WebView2) Masaüstü Uygulaması:** Electron'suz masaüstü kabuğu (`src/eko_oyun/desktop/`), ortak `resolve_round_step` motor yardımcısı, Sezon 1–N seçicili kokpit, oynatılabilir Replay, İnsan vs Bot modu, `eko-oyun app` komutu ve 3 yeni desktop testi tamamlandı.
 - [x] **[2026-12-31 14:39] `CONST.md` sabitleri ve GitHub push:** Kesinleşen IPD/ticaret/evrim mimari sabitleri `CONST.md` dosyasına işlendi ve `main` dalı GitHub `origin`'e pushlandı.

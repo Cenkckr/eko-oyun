@@ -4,6 +4,16 @@ Bu dosya; seanslar boyunca tamamlanan kilometre taşlarını, mimari kararları,
 
 ---
 
+## [2026-12-31 15:03] — `? Kurallar & Rehber` Butonu ve Modalı
+- **Durum:** Tamamlandı
+- **Kapsam:**
+  - `src/eko_oyun/desktop/ui.html`: Üst başlığa tüm sekmelerden erişilebilir `? Kurallar & Rehber` butonu ve çevrimdışı modal (Oyunun Amacı, Kurallar & Ekonomi, 9 Ajanlık "Kim Kimdir?" kartları, İnsan vs Bot ipuçları).
+  - `src/eko_oyun/report_html.py`: Aynı `? Kurallar & Rehber` butonu ve modalı dışa aktarılan tek dosyalık HTML raporlara eklendi.
+  - `.gitignore`: yerel `*.lnk` kısayolları dışlandı.
+  - `tests/test_desktop_api.py`, `tests/test_cli_and_report.py`: modal/buton doğrulama kontrolleri eklendi.
+
+---
+
 ## [2026-12-31 14:56] — Faz 1 (Ekonomi & Denge) + Faz 2 (Yeni Ajanlar, Lab & SVG Soyağacı)
 - **Durum:** Tamamlandı
 - **Kapsam:**

@@ -15,6 +15,7 @@
 .DS_Store
 Thumbs.db
 desktop.ini
+*.lnk
 
 # ==============================================================================
 # Loglar ve Geçici Dosyalar

@@ -497,17 +497,44 @@ def generate_html_report(result: ArenaRunResult, output_path: Path) -> Path:
     border-radius: 6px; padding: 8px 12px; font-size: 0.9rem; margin-bottom: 12px;
   }}
   .replay-meta {{ color: var(--muted); font-size: 0.85rem; margin-bottom: 10px; }}
+  .top-bar {{ display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }}
+  .rules-btn {{
+    background: #1e293b; color: #e2e8f0; border: 1px solid #334155;
+    border-radius: 8px; padding: 8px 14px; font-weight: 600; cursor: pointer;
+  }}
+  .rules-btn:hover {{ border-color: var(--accent); color: #e0f2fe; }}
+  .modal-backdrop {{
+    position: fixed; inset: 0; background: rgba(2, 6, 23, 0.8);
+    display: none; align-items: center; justify-content: center; padding: 20px; z-index: 100;
+  }}
+  .modal-backdrop.open {{ display: flex; }}
+  .modal-card {{
+    background: var(--card); border: 1px solid #334155; border-radius: 12px;
+    width: 100%; max-width: 860px; max-height: 84vh; display: flex; flex-direction: column; overflow: hidden;
+  }}
+  .modal-header {{
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 14px 18px; border-bottom: 1px solid var(--border); background: #020617;
+  }}
+  .modal-header h2 {{ margin: 0; font-size: 1.05rem; }}
+  .modal-body {{ padding: 16px 20px; overflow-y: auto; font-size: 0.9rem; }}
+  .modal-body h3 {{ margin: 14px 0 6px; color: var(--accent); font-size: 0.95rem; }}
 </style>
 </head>
 <body>
 <div class="container">
-  <h1>Eko Oyun — Çok Ajanlı Strateji &amp; Ekonomi Arenası</h1>
-  <p class="subtitle">
-    Format: <strong>{html.escape(result.tournament_config.format)}</strong> ·
-    Seed: <strong>{result.evolution_config.seed}</strong> ·
-    Tur/Maç: <strong>{result.game_config.rounds_per_match}</strong> ·
-    Hibrit Havuz: 4 Anchor + {result.evolution_config.evolvable_count} Evrimsel Ajan
-  </p>
+  <div class="top-bar">
+    <div>
+      <h1>Eko Oyun — Çok Ajanlı Strateji &amp; Ekonomi Arenası</h1>
+      <p class="subtitle">
+        Format: <strong>{html.escape(result.tournament_config.format)}</strong> ·
+        Seed: <strong>{result.evolution_config.seed}</strong> ·
+        Tur/Maç: <strong>{result.game_config.rounds_per_match}</strong> ·
+        Hibrit Havuz: Anchor + {result.evolution_config.evolvable_count} Evrimsel Ajan
+      </p>
+    </div>
+    <button id="btnRules" class="rules-btn" type="button">? Kurallar &amp; Rehber</button>
+  </div>
 
   <div class="kpi-grid">
     <div class="kpi"><div class="kpi-label">Sezon Sayısı</div><div class="kpi-value">{len(result.seasons)}</div></div>
@@ -573,6 +600,36 @@ def generate_html_report(result: ArenaRunResult, output_path: Path) -> Path:
     </table>
   </div>
 </div>
+<div id="rulesModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="rulesTitle">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h2 id="rulesTitle">Eko Oyun — Kurallar, Ajanlar &amp; Oyun Rehberi</h2>
+      <button id="btnCloseRules" class="rules-btn" type="button">× Kapat</button>
+    </div>
+    <div class="modal-body">
+      <h3>1. Oyunun Amacı</h3>
+      <p>Her maç <strong>20 tur</strong> sürer. Oyuncular gizli değerlemeleri (<code>v_E + v_D = 20.0</code>) altında işbirliği/ihanet seçip <strong>Enerji</strong> ve <strong>Veri</strong> takas ederek <code>Net Değer = Altın + Enerji×v_E + Veri×v_D</code> (başlangıç: <strong>300.0</strong>) skorunu büyütmeye çalışır.</p>
+      <h3>2. Kurallar &amp; Ekonomi</h3>
+      <ul>
+        <li><strong>IPD Ödemeleri:</strong> <code>C/C = +8/+8</code> · <code>D/C = +15/-4</code> (+ <code>2.0/birim</code> sömürü ücreti) · <code>D/D = -3/-3</code> (ticaret bloke edilir).</li>
+        <li><strong>Takas:</strong> <code>AL.limit ≥ SAT.limit</code> ise orta fiyattan eşleşir (maks. 3 birim, fiyat [4, 20]).</li>
+        <li><strong>İtibar, Üretim &amp; Şok:</strong> Düşük itibar (&lt;%45) vergi öder; her 5 turda uzmanlaşanlar +16.0'ya kadar bonus alır; <code>ENERJİ KRİZİ</code>, <code>DATA_BOOM</code> ve <code>TARİFE ARTIŞI</code> makro şokları dinamik etki yaratır.</li>
+      </ul>
+      <h3>3. Kim Kimdir?</h3>
+      <ul>
+        <li><strong>FairTrader (rule_based):</strong> Affedici Tit-for-Tat, itibar duyarlı adil tüccar.</li>
+        <li><strong>SharkBot (rule_based):</strong> Fırsatçı avcı, son 3 turda ihanet eder.</li>
+        <li><strong>AdaptiveGrim (rule_based):</strong> Pavlov + uzmanlaşma hedefli fiyatlama.</li>
+        <li><strong>BayesianMerchant (statistical):</strong> Beta güven sonsalı + rakip değerleme tahmini.</li>
+        <li><strong>Evo-G1..GN (evolutionary):</strong> 11 genli çaprazlama/mutasyon havuzu.</li>
+        <li><strong>QLearner (rl):</strong> Maç içi tabular Q-learning ajanı.</li>
+        <li><strong>UCBTrader (bandit):</strong> UCB1 çoklu-kol bandit tüccarı.</li>
+        <li><strong>TinyMLP (neuro_evolution):</strong> Saf Python 6→6→4 sinir ağı.</li>
+        <li><strong>MomentumBot (custom):</strong> <code>--agent-dir</code> örnek kullanıcı botu.</li>
+      </ul>
+    </div>
+  </div>
+</div>
 <script>
 const REPLAYS = {replays_json};
 const selectEl = document.getElementById("replaySelect");
@@ -622,6 +679,16 @@ REPLAYS.forEach((r, idx) => {{
 }});
 selectEl.addEventListener("change", () => renderReplay(Number(selectEl.value)));
 if (REPLAYS.length > 0) renderReplay(0);
+
+const rulesModal = document.getElementById("rulesModal");
+document.getElementById("btnRules").addEventListener("click", () => rulesModal.classList.add("open"));
+document.getElementById("btnCloseRules").addEventListener("click", () => rulesModal.classList.remove("open"));
+rulesModal.addEventListener("click", (e) => {{
+  if (e.target === rulesModal) rulesModal.classList.remove("open");
+}});
+window.addEventListener("keydown", (e) => {{
+  if (e.key === "Escape") rulesModal.classList.remove("open");
+}});
 </script>
 </body>
 </html>
