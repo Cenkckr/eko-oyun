@@ -4,6 +4,14 @@ Bu dosya; seanslar boyunca tamamlanan kilometre taşlarını, mimari kararları,
 
 ---
 
+## [2026-12-31 14:39] — `CONST.md` Sabitlerinin İşlenmesi ve GitHub Push
+- **Durum:** Tamamlandı
+- **Kapsam:**
+  - Kullanıcı onayıyla korumalı `CONST.md` dosyası kesinleşen mimari kurallar (Python 3.12 stdlib, tam determinizm, eksik bilgi sınırı, ticaret-önce mutabakat sırası, çevrimdışı HTML) ve sistem sabitleri (IPD `T/R/P/S`, ticaret sınırları, Elo/evrim sabitleri) ile dolduruldu.
+  - `main` dalı (`70c5ae3` + bu belge commit'i) `origin` (GitHub: `Cenkckr/eko-oyun`) uzak deposuna pushlandı.
+
+---
+
 ## [2026-12-31 14:38] — v1 Çekirdek Arena, Hibrit Evrim ve 5 Sezonluk Demo
 - **Durum:** Tamamlandı
 - **Kapsam:**

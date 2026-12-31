@@ -10,7 +10,7 @@
 ## 📝 Canlı Çalışma Notları (Active Workspace Log)
 *(Aktif görev yürütülürken buraya yazılır; görev doğrulanıp kapanınca aşağıdaki 4 satıra sıfırlanır)*
 
-- **Son Tamamlanan Görev:** v1 Çekirdek Arena, 4+6 Hibrit Evrim ve 5 Sezonluk Demo (2026-12-31 14:38)
-- **Son Güncelleme:** 2026-12-31 14:38
-- **Doğrulama Özeti:** `pytest` 13 passed, `ruff check` temiz, `mypy` 0 hata, 5 sezonluk demo (450 maç) ve `replay`/İsviçre smoke koşumu geçti.
+- **Son Tamamlanan Görev:** `CONST.md` sabitleri ve GitHub push (2026-12-31 14:39)
+- **Son Güncelleme:** 2026-12-31 14:39
+- **Doğrulama Özeti:** `CONST.md` kullanıcı onayıyla dolduruldu, `proje-kontrol` ve `pytest` geçti, `main` GitHub'a pushlandı.
 - **Durum:** Hazır / Temiz
