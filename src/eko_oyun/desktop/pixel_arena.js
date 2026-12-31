@@ -3,39 +3,42 @@
   "use strict";
 
   // 24x24 Chibi Mobil / Japon Indie Pixel-Art karakter şablonları ('.' saydam)
-  // Ortak anatomi: Büyük yuvarlak kafa (satır 2-12), 1x2 dikey renkli göz, pembe allık (P),
-  // kompakt gövde (satır 13-19), küçük kol/eller ve kısa ayaklar (satır 20-21).
+  // Dahili ve dış 1px sıcak koyu kontur: O = "#23191d"
+  // Anatomi: Büyük yuvarlak kafa (satır 2-12), saf 1x2 dikey gözler, pembe allık (P),
+  // dar chibi gövde (satır 13-17), sarkık 1px eller, bitişik kısa ayaklar (satır 18-20).
   const SPRITE_TEMPLATES = {
     witcher: {
       palette: {
+        O: "#23191d",
         H: "#f8fafc", h: "#cbd5e1", d: "#94a3b8",
-        S: "#f7d5ba", s: "#e2b090", P: "#f4a59a",
-        E: "#d97706", e: "#fef08a", K: "#b91c1c",
-        A: "#273449", a: "#475569", n: "#1e293b",
-        M: "#cbd5e1", W: "#f1f5f9", B: "#7c4a2d", G: "#f59e0b",
+        S: "#f9dac2", s: "#e3b393", P: "#f5a399",
+        E: "#713f12", e: "#facc15",
+        A: "#2d3a4f", a: "#475569",
+        B: "#7c4a2d", b: "#4e2d18",
+        W: "#e2e8f0", M: "#94a3b8", G: "#f59e0b",
       },
       rows: [
         "........................",
-        "..................W.M...",
-        ".......HHHHHHH...W.M....",
-        ".....HHHHHHHHHHH..M.....",
-        "....HHhhhHHHHhhHHM......",
-        "...HHhHhhHhhHhhHHB......",
-        "...HHHhhSSSSShhHH.......",
-        "...HHhSSSSSSSSShH.......",
-        "...HhSSeSSSSEeShH.......",
-        "...HhSSEKSSSSEKhH.......",
-        "....hSPSSSSSSSPs........",
-        ".....sSSSSSSSSs.........",
-        "......dBBGGGBd..........",
-        ".....AAaaAAAaaAA........",
-        "....AAaAAAAAAAaAA.......",
-        "...SSAAaAAAAAaAASS......",
-        "...SS.nBBBBBBBn.SS......",
-        "......nAAaaaAAn.........",
-        "......AAa...aAA.........",
-        "......BBn...nBB.........",
-        "......BB.....BB.........",
+        "..................OWO...",
+        "........OOOOOOO..OWMO...",
+        "......OOHHHHHHHOOWMO....",
+        ".....OHHhhhhhhhHOMO.....",
+        "....OHhHHhhhhHHhOBO.....",
+        "....OHhHSSSSSSHhO.......",
+        "....OHhSSSSSSSShO.......",
+        "....OHhSEeSSSeEShO......",
+        "....OHhSEeSSSeEShO......",
+        ".....OhSPSSSSSPsO.......",
+        "......OsSSSSSSsO........",
+        ".......OOOOOOOO.........",
+        ".......OOBGGGBOO........",
+        "......OAAaAAAaAAO.......",
+        "......OSOaAAAaOSO.......",
+        "......OSOBBBBBOSO.......",
+        ".......OOAAaAAOO........",
+        "........OBO.OBO.........",
+        "........ObO.ObO.........",
+        "........OOO.OOO.........",
         "........................",
         "........................",
         "........................",
@@ -43,35 +46,36 @@
     },
     fremen: {
       palette: {
-        C: "#c28e5c", c: "#9a6b3e", d: "#6b4423",
+        O: "#23191d",
+        C: "#c99768", c: "#9c6b3f", d: "#6e4726",
         H: "#4a2c18", h: "#6b4024",
-        S: "#efd0b2", s: "#d3a884", P: "#f4a59a",
-        E: "#0ea5e9", e: "#bae6fd",
+        S: "#f0d2b4", s: "#d3a884", P: "#f5a399",
+        E: "#0284c7", e: "#7dd3fc",
         A: "#263140", a: "#475569", T: "#38bdf8",
-        B: "#78492a", G: "#f59e0b",
+        B: "#6e4726",
       },
       rows: [
         "........................",
-        ".......CCCCCCC..........",
-        ".....CCcccccccCC........",
-        "....CCcCCCCCCCcCC.......",
-        "...CCcHHhhhhhHHcCC......",
-        "...CCcHhHhhhHhHcCC......",
-        "...CCcHSSSSSSSHcCC......",
-        "...CCcSSSSSSSSScCC......",
-        "...CCcSeESSSSeEcCC......",
-        "...CCcSEESSSSEEcCC......",
-        "....cCSPSSSSSPScc.......",
-        ".....cdSSSSSSsdc........",
-        "......CCdTTTdCC.........",
-        ".....CCCAAAAACCC........",
-        "....CCcAAaTaAAcCC.......",
-        "...SSCCAAaaaAACCSS......",
-        "...SS.cBBBBBBBc.SS......",
-        "......cAAaaaAAc.........",
-        "......AA.....AA.........",
-        "......BB.....BB.........",
-        "......BB.....BB.........",
+        "........OOOOOOO.........",
+        "......OOCCCCCCCcO.......",
+        ".....OCcCCCCCCccCO......",
+        "....OCcOHHhhhHHOcCO.....",
+        "....OCcOHhhhhhHOcCO.....",
+        "....OCcOSSSSSSSOcCO.....",
+        "....OCcOSSSSSSSOcCO.....",
+        "....OCcOSeSSSeSOcCO.....",
+        "....OCcOSeSSSeSOcCO.....",
+        ".....OcOSPSSSPSsCO......",
+        "......OcdSSSSsdcO.......",
+        ".......OOOOOOOOO........",
+        ".......OCdTTTdCO........",
+        "......OCAAaTaAACO.......",
+        "......OSOAaaaAOSO.......",
+        "......OSOBBBBBOsO.......",
+        ".......OOAAaAAOO........",
+        "........OBO.OBO.........",
+        "........OdO.OdO.........",
+        "........OOO.OOO.........",
         "........................",
         "........................",
         "........................",
@@ -79,35 +83,36 @@
     },
     noble: {
       palette: {
-        H: "#2e242e", h: "#4d3d4d",
-        S: "#f7d5ba", s: "#e0ad8d", P: "#f4a59a",
-        E: "#1c1518", e: "#64748b",
-        C: "#6d28d9", c: "#5b21b6", d: "#3b0764",
-        A: "#2e1065", a: "#4c1d95", G: "#facc15",
-        R: "#e11d48", B: "#3a2520",
+        O: "#23191d",
+        H: "#2f2530", h: "#524252",
+        S: "#f9dac2", s: "#e3b393", P: "#f5a399",
+        E: "#23191d", e: "#64748b",
+        C: "#7c3aed", c: "#5b21b6", d: "#3b0764",
+        A: "#2e1065", G: "#facc15", R: "#e11d48",
+        B: "#3a2520",
       },
       rows: [
         "........................",
         "........................",
-        ".......HHHHHHH..........",
-        ".....HHHHHHHHHHH........",
-        "....HHhhhHHHHhhHH.......",
-        "...HHhHHHHHHHHHhHH......",
-        "...HHhHSSSSSSSHhHH......",
-        "...HHhSSSSSSSSShHH......",
-        "...HhSSEeSSSSEeShH......",
-        "...HhSSeESSSSeEShH......",
-        "....hSPSSSSSSSPs........",
-        ".....sSSSHHHSSs.........",
-        "......dCCGGGCCd.........",
-        ".....CCcAARAAcCC........",
-        "....CCcAAARAAAcCC.......",
-        "...SSCCaAAAAAaCCSS......",
-        "...SS.dCRRRRRCC.SS......",
-        "......cAAaaaAAc.........",
-        "......AA.....AA.........",
-        "......BB.....BB.........",
-        "......BB.....BB.........",
+        "........OOOOOOO.........",
+        "......OOHHHHHHHO........",
+        ".....OHHhhhhhhhHO.......",
+        "....OHhHHHHHHHHhHO......",
+        "....OHhHSSSSSSHhHO......",
+        "....OHhSSSSSSSShHO......",
+        "....OHhSEeSSSeEShO......",
+        "....OHhSEeSSSeEShO......",
+        ".....OhSPSSSSSPsO.......",
+        "......OsSSHHHSSsO.......",
+        ".......OOOOOOOOO........",
+        ".......OCCGGGCCO........",
+        "......OCcAARAAcCO.......",
+        "......OSOAARAAOSO.......",
+        "......OSOdRRRRCsO.......",
+        ".......OOAAcAAOO........",
+        "........OBO.OBO.........",
+        "........OdO.OdO.........",
+        "........OOO.OOO.........",
         "........................",
         "........................",
         "........................",
@@ -115,33 +120,34 @@
     },
     lannister: {
       palette: {
+        O: "#23191d",
         H: "#fde047", h: "#facc15", d: "#ca8a04",
-        S: "#f7d5ba", s: "#e0ad8d", P: "#f4a59a",
-        E: "#16a34a", e: "#86efac",
-        R: "#dc2626", r: "#991b1b", n: "#7f1d1d",
+        S: "#f9dac2", s: "#e3b393", P: "#f5a399",
+        E: "#15803d", e: "#86efac",
+        R: "#dc2626", r: "#991b1b",
         G: "#f59e0b", g: "#fef08a", B: "#5c3317",
       },
       rows: [
         "........................",
         "........................",
         "........................",
-        ".......HHHHHHH..........",
-        ".....HHHHHHHHHHH........",
-        "....HHhhhHHHhhhHH.......",
-        "...HHhdSSSSSSShdHH......",
-        "...HHhSSSSSSSSShHH......",
-        "...HhSSEeSSSSEeShH......",
-        "...HhSSeeSSSSeEShH......",
-        "....hSPSSSSSSSPs...g....",
-        ".....sSSSSSSSSs...GGG...",
-        "......rGGGGGGGr....g....",
-        ".....RRrRRRRRrRR...G....",
-        "....RRRrRRGRRRrRR..G....",
-        "...SSRRrRRRRRRrRRSS.....",
-        "...SS.nGGGGGGGn.SS......",
-        "......rRR...RRr.........",
-        "......BB.....BB.........",
-        "......BB.....BB.........",
+        "........OOOOOOO.........",
+        "......OOHHHHHHHO........",
+        ".....OHHhhhhhhhHO.......",
+        "....OHhdSSSSSSdhHO......",
+        "....OHhSSSSSSSShHO......",
+        "....OHhSEeSSSeEShO......",
+        "....OHhSEeSSSeEShO......",
+        ".....OhSPSSSSSPsO..OO...",
+        "......OsSSSSSSsO..OgGO..",
+        ".......OOOOOOOO...OGGO..",
+        ".......ORGGGGGRO...OO...",
+        "......ORrRRGRRrRO..OGO..",
+        "......OSORRRRRRSO..OOO..",
+        "......OSOGGGGGGsO.......",
+        ".......OOrR.RrOO........",
+        "........OBO.OBO.........",
+        "........OOO.OOO.........",
         "........................",
         "........................",
         "........................",
@@ -150,34 +156,35 @@
     },
     matrix: {
       palette: {
-        H: "#1f1d24", h: "#3f3b47",
-        S: "#f7d5ba", s: "#e0ad8d", P: "#f4a59a",
-        G: "#09090b", g: "#22c55e", e: "#86efac",
-        C: "#18181b", c: "#27272a", d: "#0a0a0d",
-        T: "#3f3f46", B: "#111114",
+        O: "#23191d",
+        H: "#232028", h: "#44404d",
+        S: "#f9dac2", s: "#e3b393", P: "#f5a399",
+        G: "#0f172a", g: "#22c55e", e: "#86efac",
+        C: "#1e1f26", c: "#343640", T: "#09090b",
+        B: "#18181b",
       },
       rows: [
         "........................",
         "........................",
-        ".......HHHHHHH..........",
-        ".....HHHHHHHHHHH........",
-        "....HHhhhHHHHhhHH.......",
-        "...HHhHHHHHHHHHhHH......",
-        "...HHhHSSSSSSSHhHH......",
-        "...HhSGGGGGGGGGSsh......",
-        "...HhSGeGSSSGgGSsh......",
-        "...HhSGGGGGGGGGSsh......",
-        "....hSPSSSSSSSPs........",
-        ".....sSSSSSSSSs.........",
-        "......dCCgggCCd.........",
-        ".....CCCcCCCcCCC........",
-        "....CCCcCCTCCcCCC.......",
-        "...SSCCCcCCCcCCCSS......",
-        "...SS.cCCCCCCCc.SS......",
-        "......cCC...CCc.........",
-        "......CC.....CC.........",
-        "......BB.....BB.........",
-        "......BB.....BB.........",
+        "........OOOOOOO.........",
+        "......OOHHHHHHHO........",
+        ".....OHHhhhhhhhHO.......",
+        "....OHhHHHHHHHHhHO......",
+        "....OHhHSSSSSSHhHO......",
+        "....OOSGGGGGGGGSOO......",
+        "....OOSGeGSSGgGSOO......",
+        "....OOSGGGGGGGGSOO......",
+        ".....OhSPSSSSSPsO.......",
+        "......OsSSSSSSsO........",
+        ".......OOOOOOOOO........",
+        ".......OCCgggCCO........",
+        "......OCcCCCCCcCO.......",
+        "......OSOCcCcCOSO.......",
+        "......OSOCcCcCOSO.......",
+        ".......OOCc.cCOO........",
+        "........OBO.OBO.........",
+        "........OTO.OTO.........",
+        "........OOO.OOO.........",
         "........................",
         "........................",
         "........................",
@@ -185,35 +192,37 @@
     },
     pirate: {
       palette: {
-        H: "#261e1b", h: "#4a3b35",
+        O: "#23191d",
+        H: "#2b211d", h: "#52413a",
         R: "#ef4444", r: "#b91c1c",
-        S: "#ebc4a4", s: "#c79672", P: "#f4a59a",
-        E: "#1c1518", G: "#facc15", g: "#ca8a04",
+        S: "#eec5a5", s: "#ca9974", P: "#f5a399",
+        E: "#23191d", e: "#64748b",
+        G: "#facc15", g: "#ca8a04",
         W: "#f8fafc", w: "#cbd5e1",
-        C: "#7c4a2d", c: "#4e2d18", B: "#2c1e18",
+        C: "#7c4a2d", c: "#4e2d18", B: "#3a2520",
       },
       rows: [
         "........................",
-        "......HHHHHHHHH.........",
-        "....HHHHhGGGhHHHH.......",
-        "...HHhHHHgggHHHhHH......",
-        "....RRRRrRRRRrRRRR......",
-        "...HHhHSSSSSSSHhHH......",
-        "...HHhSSSSSSSSShHH......",
-        "...HhSSESSSSSEsShH......",
-        "...HhSSESSSSSEsShH......",
-        "...HhSPSSSSSSSPshH......",
-        "...HH.sSSHHHSs..HH......",
-        "....H..sSSSSs...H.......",
-        "......cWWWWWWWc.........",
-        ".....CCwWWGWWwCC........",
-        "....CCCcWWWWWcCCC.......",
-        "...SSCC.wWWWw.CCSS......",
-        "...SS.cBBBBBBBc.SS......",
-        "......cCC...CCc.........",
-        "......CC.....CC.........",
-        "......BB.....BB.........",
-        "......BB.....BB.........",
+        "......OOOOOOOOOO........",
+        "....OOHHHhGGhHHHOO......",
+        "...OHHhHHhggHHHhHHO.....",
+        "....ORRRrRRRRrRRRO......",
+        "....OHhHSSSSSSHhHO......",
+        "....OHhSSSSSSSShHO......",
+        "....OHhSEeSSSeEShO......",
+        "....OHhSEeSSSeEShO......",
+        "....OHOSPSSSSSPSHO......",
+        ".....HOsSSHHSssOH.......",
+        "......OOsSSSSsOO........",
+        ".......OOOOOOOOO........",
+        ".......OCWWWWWCO........",
+        "......OCcWWGWWcCO.......",
+        "......OSOWWWWWOSO.......",
+        "......OSOBBBBBBSO.......",
+        ".......OOcC.CcOO........",
+        "........OBO.OBO.........",
+        "........OcO.OcO.........",
+        "........OOO.OOO.........",
         "........................",
         "........................",
         "........................",
@@ -221,34 +230,36 @@
     },
     detective: {
       palette: {
+        O: "#23191d",
         H: "#a16a3a", h: "#c48a52", d: "#754822",
-        S: "#f7d5ba", s: "#e0ad8d", P: "#f4a59a",
-        E: "#1c1518", C: "#8a7e72", c: "#635a50", n: "#423b34",
+        S: "#f9dac2", s: "#e3b393", P: "#f5a399",
+        E: "#23191d", e: "#64748b",
+        C: "#8a7e72", c: "#635a50", n: "#423b34",
         G: "#facc15", L: "#bae6fd", l: "#f0f9ff",
         B: "#5c3317",
       },
       rows: [
         "........................",
-        ".......HHHHHHH..........",
-        ".....HHhhhhhhhHH........",
-        "....HHhHHHHHHHhHH.......",
-        "...dddHHHHHHHHHddd......",
-        "....H..SSSSSSS..H.......",
-        "....H.SSSSSSSSS.H.......",
-        "......SSESSSSES....GG...",
-        "......SSESSSSES...GLLG..",
-        "......SPSSSSSSPs..GlLG..",
-        ".......sSSBBSSs....GG...",
-        "......nCCCCCCCCn...B....",
-        ".....CCCcCCCCcCCC..B....",
-        "....CCCcCCGGCCcCCC......",
-        "...SSCCcCCCCCCcCCSS.....",
-        "...SS.nCCCCCCCCn.SS.....",
-        "......cCC...CCc.........",
-        "......CC.....CC.........",
-        "......nn.....nn.........",
-        "......BB.....BB.........",
-        "......BB.....BB.........",
+        "........OOOOOOO.........",
+        "......OOHHHHHHHO........",
+        ".....OHHhhhhhhhHO.......",
+        "...OOdddHHHHHHHdddOO....",
+        "....OHOSSSSSSSSSOHO.....",
+        ".....OSSSSSSSSSSSO......",
+        ".....OSSEeSSSeESSO..OO..",
+        ".....OSSEeSSSeESSO.OLLO.",
+        "......OSPSSSSSPSOO.OlLO.",
+        ".......OsSSBBsSO...OGGO.",
+        ".......OOOOOOOOO....OBO.",
+        ".......OCCcCCcCO....OOO.",
+        "......OCcCCCCCCcCO......",
+        "......OSOCCGGCCOSO......",
+        "......OSOnCCCCnOSO......",
+        ".......OOCcCCcCOO.......",
+        ".......OOCC.CCOO........",
+        "........OBO.OBO.........",
+        "........OnO.OnO.........",
+        "........OOO.OOO.........",
         "........................",
         "........................",
         "........................",
@@ -256,33 +267,35 @@
     },
     assassin: {
       palette: {
+        O: "#23191d",
         W: "#f8fafc", w: "#dce3ec", d: "#94a3b8",
-        S: "#efd0b2", s: "#cfa27f", P: "#f4a59a",
-        E: "#1c1518", R: "#dc2626", r: "#991b1b",
-        M: "#e2e8f0", B: "#3a3238",
+        S: "#f0d2b4", s: "#d0a27f", P: "#f5a399",
+        E: "#23191d", e: "#64748b",
+        R: "#dc2626", r: "#991b1b", M: "#e2e8f0",
+        B: "#3a3238",
       },
       rows: [
         "........................",
-        "........WWWWW...........",
-        "......WWWWWWWWW.........",
-        ".....WWWwwwwwWWW........",
-        "....WWWwWWWWWwWWW.......",
-        "...WWWwWSSSSSWwWWW......",
-        "...WWwdSSSSSSSdwWW......",
-        "...WWwdSESSSESdwWW......",
-        "...WWwdSESSSESdwWW......",
-        "....WwdSPSSSPsdwW.......",
-        ".....wddSSSSSddw........",
-        "......wWRRRRRWw.........",
-        ".....WWWwRWRwWWW........",
-        "....WWWwWWWWWwWWW...M...",
-        "...SSWW.wWWWw.WWSS.M....",
-        "...SS.rRRRRRRRr..SM.....",
-        "......rRWWWWWRr.........",
-        "......WW.....WW.........",
-        "......wW.....Ww.........",
-        "......BB.....BB.........",
-        "......BB.....BB.........",
+        ".........OOOOO..........",
+        ".......OOWWWWWOO........",
+        "......OWWwwwwwWWO.......",
+        ".....OWWwWWWWWwWWO......",
+        "....OWWwOSSSSSOwWWO.....",
+        "....OWwdSSSSSSsdWWO.....",
+        "....OWwdSEeSeESdWWO.....",
+        "....OWwdSEeSeESdWWO.....",
+        ".....OwdSPSSSPsdWO......",
+        "......OwdSSSSSdwO.......",
+        ".......OOOOOOOOO........",
+        ".......OWWRRRWWO........",
+        "......OWWwRWRwWWO...OO..",
+        "......OSOWWWWWOSO..OMO..",
+        "......OSOrRRRRRSO.OMO...",
+        ".......OOrWWWWWrOO.OO...",
+        ".......OOWw.wWOO........",
+        "........OBO.OBO.........",
+        "........OdO.OdO.........",
+        "........OOO.OOO.........",
         "........................",
         "........................",
         "........................",
@@ -290,34 +303,35 @@
     },
     evo: {
       palette: {
-        H: "#e2e8f0", h: "#cbd5e1", d: "#94a3b8",
-        S: "#f7d5ba", s: "#e0ad8d", P: "#f4a59a",
-        E: "#d97706", e: "#fef08a",
+        O: "#23191d",
+        H: "#e2e8f0", h: "#cbd5e1",
+        S: "#f9dac2", s: "#e3b393", P: "#f5a399",
+        E: "#b45309", e: "#fef08a",
         A: "#64748b", a: "#475569", n: "#334155",
-        G: "#facc15", g: "#b45309", B: "#1e293b",
+        G: "#facc15", g: "#ca8a04", B: "#1e293b",
       },
       rows: [
         "........................",
-        "......G..G.G..G.........",
-        "......GGGGGGGGG.........",
-        "......gGGGGGGGg.........",
-        ".....HHHHHHHHHHH........",
-        "....HHhhhHHHHhhHH.......",
-        "...HHhHSSSSSSSHhHH......",
-        "...HHhSSSSSSSSShHH......",
-        "...HhSSeSSSSEeShH.......",
-        "...HhSSeESSSSeEShH......",
-        "....hSPSSSSSSSPs........",
-        ".....sSSSSSSSSs.........",
-        "......nGGGGGGGn.........",
-        ".....AAAaAGAaAAA........",
-        "....AAaAAGGGAaAAA.......",
-        "...SSAAaAAAAAaAASS......",
-        "...SS.nGGGGGGGn.SS......",
-        "......aAA...AAa.........",
-        "......AA.....AA.........",
-        "......BB.....BB.........",
-        "......BB.....BB.........",
+        "......O..O.O..O.........",
+        "......OGOGOGOGO.........",
+        "......OGGGGGGGGO........",
+        "......OOHHHHHHHO........",
+        ".....OHHhhhhhhhHO.......",
+        "....OHhHSSSSSSHhHO......",
+        "....OHhSSSSSSSShHO......",
+        "....OHhSEeSSSeEShO......",
+        "....OHhSEeSSSeEShO......",
+        ".....OhSPSSSSSPsO.......",
+        "......OsSSSSSSsO........",
+        ".......OOOOOOOOO........",
+        ".......OnGGGGGnO........",
+        "......OAAaAGAaAAO.......",
+        "......OSOAAGGGAOSO......",
+        "......OSOnGGGGnOSO......",
+        ".......OOAAaAAOO........",
+        "........OBO.OBO.........",
+        "........OnO.OnO.........",
+        "........OOO.OOO.........",
         "........................",
         "........................",
         "........................",
@@ -325,33 +339,34 @@
     },
     cyber: {
       palette: {
+        O: "#23191d",
         H: "#262335", h: "#47415e",
         V: "#a855f7", v: "#38bdf8", e: "#e0f2fe",
-        S: "#f0d4be", s: "#cba48a", P: "#f4a59a",
-        E: "#0ea5e9", A: "#1e293b", a: "#334155",
+        S: "#f0d4be", s: "#cba48a", P: "#f5a399",
+        E: "#0284c7", A: "#1e293b", a: "#334155",
         n: "#0f172a", B: "#111827",
       },
       rows: [
         "........................",
-        ".......HHHHHHH..........",
-        ".....HHvvvvvvvHH........",
-        "....HHVVveVeVVVHH.......",
-        "...HHhHVVVVVVVHhHH......",
-        "...HHhHSSSSSSSHhHH......",
-        "...HHhSSSSSSSSShHH......",
-        "...HhSSESSSSSEsShH......",
-        "...HhSSeESSSSeEShH......",
-        "....hSPSSSSSSSPs........",
-        ".....sSSSSSSSSs.........",
-        "......nvvvvvvvn.........",
-        ".....AAAaAVAaAAA........",
-        "....AAaAAVVVAaAAA.......",
-        "...SSAAaAAAAAaAASS......",
-        "...SS.nvvvvvvvn.SS......",
-        "......aAA...AAa.........",
-        "......AA.....AA.........",
-        "......BB.....BB.........",
-        "......BB.....BB.........",
+        "........OOOOOOO.........",
+        "......OOHHHHHHHO........",
+        ".....OHVVveVeVVHO.......",
+        "....OHhHVVVVVVVhHO......",
+        "....OHhHSSSSSSHhHO......",
+        "....OHhSSSSSSSShHO......",
+        "....OHhSEeSSSeEShO......",
+        "....OHhSEeSSSeEShO......",
+        ".....OhSPSSSSSPsO.......",
+        "......OsSSSSSSsO........",
+        ".......OOOOOOOOO........",
+        ".......OnvvvvvnO........",
+        "......OAAaAVAaAAO.......",
+        "......OSOAAVVVAOSO......",
+        "......OSOnvvvvvnSO......",
+        ".......OOAAaAAOO........",
+        "........OBO.OBO.........",
+        "........OnO.OnO.........",
+        "........OOO.OOO.........",
         "........................",
         "........................",
         "........................",
@@ -442,18 +457,18 @@
     const s = scale || 2;
     const flashRed = opts && opts.flashRed;
     const accent = opts && opts.accentOverride;
-    const useOutline = !opts || opts.outline !== false;
     const useShadow = !opts || opts.shadow !== false;
     const tick = (opts && opts.tick) || 0;
-    const torsoCut = Math.floor(h * 0.72);
-    const breathShift = frame % 2 === 1 ? -1 : 0;
+    // Bütün sprite nefes/zıplama hareketi (bel yırtılması yok!)
+    const bounceY = frame % 2 === 1 ? -s : 0;
 
     ctx.save();
     ctx.translate(Math.round(x), Math.round(y));
 
-    // Zemin gölgesi (ayakların altında yumuşak piksel elips)
+    // Zemin gölgesi (yerde sabit; karakter yukarı kalkınca hafif daralır)
     if (useShadow) {
-      const shW = Math.round(w * 0.54 * s);
+      const shShrink = frame % 2 === 1 ? s : 0;
+      const shW = Math.max(s * 4, Math.round(w * 0.42 * s) - shShrink);
       const shX = Math.round((w * s - shW) / 2);
       const shY = Math.round((h - 3.2) * s);
       ctx.fillStyle = "rgba(15, 23, 42, 0.42)";
@@ -461,66 +476,48 @@
       ctx.fillRect(shX, shY, shW, s);
     }
 
+    ctx.translate(0, Math.round(bounceY));
     if (flipX) {
       ctx.translate(w * s, 0);
       ctx.scale(-1, 1);
     }
 
-    // 1) Otomatik 1-piksel sıcak koyu kahve-kömür kontur (Chibi mobil netliği)
-    if (useOutline) {
-      ctx.fillStyle = flashRed ? "#7f1d1d" : "#1c1518";
-      for (let r = 0; r < h; r++) {
-        const dy = r < torsoCut ? breathShift : 0;
-        const row = rows[r];
-        for (let c = 0; c < w; c++) {
-          if (row[c] === ".") continue;
-          const px = c * s;
-          const py = r * s + dy;
-          if (r === 0 || rows[r - 1][c] === ".") ctx.fillRect(px, py - s, s, s);
-          if (r === h - 1 || rows[r + 1][c] === ".") ctx.fillRect(px, py + s, s, s);
-          if (c === 0 || row[c - 1] === ".") ctx.fillRect(px - s, py, s, s);
-          if (c === w - 1 || row[c + 1] === ".") ctx.fillRect(px + s, py, s, s);
-        }
-      }
-    }
-
-    // 2) Karakter gövdesi (ayaklar yerde sabit, üst gövde nefes alır)
+    // Karakter gövdesi (dahili ve dış 1px kontur 'O' doğrudan şablonun parçasıdır)
     for (let r = 0; r < h; r++) {
-      const dy = r < torsoCut ? breathShift : 0;
       const row = rows[r];
       for (let c = 0; c < w; c++) {
         const ch = row[c];
         if (ch === ".") continue;
         let color = tpl.palette[ch] || "#ffffff";
         if (flashRed) {
-          color = "#ef4444";
+          color = ch === "O" ? "#7f1d1d" : "#ef4444";
         } else if (accent && (ch === "G" || ch === "v")) {
           color = accent;
         }
         ctx.fillStyle = color;
-        ctx.fillRect(c * s, r * s + dy, s, s);
+        ctx.fillRect(c * s, r * s, s, s);
       }
     }
 
-    // 3) Canlı piksel parıltı efektleri
+    // Canlı piksel parıltı efektleri
     if (!flashRed && tick > 0) {
       const glint = tick % 48;
       if (spriteKey === "detective") {
-        const smY = (8 - ((tick >> 3) % 7)) * s;
+        const smY = (8 - ((tick >> 3) % 6)) * s;
         ctx.fillStyle = "rgba(226, 232, 240, 0.55)";
         ctx.fillRect(14 * s, smY, s, s);
       } else if (spriteKey === "matrix" && glint < 10) {
         ctx.fillStyle = "#86efac";
-        ctx.fillRect(Math.floor(8 + glint * 0.4) * s, (6 + breathShift) * s, s, s);
+        ctx.fillRect(Math.floor(8 + glint * 0.4) * s, 8 * s, s, s);
       } else if (spriteKey === "fremen" && glint < 14) {
         ctx.fillStyle = "#e0f2fe";
-        ctx.fillRect(9 * s, (5 + breathShift) * s, s, s);
-        ctx.fillRect(12 * s, (5 + breathShift) * s, s, s);
+        ctx.fillRect(9 * s, 8 * s, s, s);
+        ctx.fillRect(13 * s, 8 * s, s, s);
       } else if ((spriteKey === "witcher" || spriteKey === "assassin") && glint < 8) {
         ctx.fillStyle = "#ffffff";
-        const gx = spriteKey === "witcher" ? 19 : 20;
-        const gy = spriteKey === "witcher" ? 1 : 13;
-        ctx.fillRect(gx * s, (gy + breathShift) * s, s, s);
+        const gx = spriteKey === "witcher" ? 19 : 19;
+        const gy = spriteKey === "witcher" ? 1 : 14;
+        ctx.fillRect(gx * s, gy * s, s, s);
       }
     }
     ctx.restore();

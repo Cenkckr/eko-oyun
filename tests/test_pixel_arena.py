@@ -91,7 +91,7 @@ def test_all_sprites_are_24x24_hd_pixel_art() -> None:
             missing = {ch for ch in row if ch != "." and ch not in palette_keys}
             assert not missing, f"{key} satır {idx} tanımsız palet harfi: {missing}"
 
-    assert "useOutline" in js
     assert "useShadow" in js
-    assert "torsoCut" in js
-    assert "#1c1518" in js
+    assert "bounceY" in js
+    assert "torsoCut" not in js
+    assert "#23191d" in js

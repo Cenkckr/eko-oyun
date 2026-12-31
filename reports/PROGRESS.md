@@ -4,6 +4,20 @@ Bu dosya; seanslar boyunca tamamlanan kilometre taşlarını, mimari kararları,
 
 ---
 
+## [2026-12-31 15:50] — Eko Oyun v4.4: Chibi İç Kontur, Göz ve Bel Yırtılması Düzeltmesi
+- **Durum:** Tamamlandı
+- **Kapsam:**
+  - `src/eko_oyun/desktop/pixel_arena.js`: Kullanıcı ekran görüntüsünde tespit edilen 5 kusur giderildi — 10 sprite dahili+dış `O: "#23191d"` konturla, temiz 1×2 dikey gözlerle, dar gövde + sarkık 1px eller + bitişik ayaklarla yeniden çizildi; `torsoCut` bel yırtılması kaldırılıp bütün-sprite `bounceY` zıplama/nefes animasyonu eklendi.
+  - `chibi_preview.png` saf Python ile render edilip `read_file` ile gözle doğrulandı (`fremen` göz hizası ve `matrix` kol konturu düzeltildi).
+  - `tests/test_pixel_arena.py`: `bounceY`, `#23191d` ve `torsoCut not in js` kontrolleri eklendi.
+- **Doğrulama:**
+  - `pytest -v`: `53 passed in 2.48s`
+  - `mypy src tests`: `Success: no issues found in 40 source files`
+  - `ruff check src tests`: `All checks passed!`
+  - `pyinstaller --noconfirm EkoOyun.spec`: `dist\EkoOyun.exe` (`12,136,921` bayt)
+
+---
+
 ## [2026-12-31 15:45] — Eko Oyun v4.3: Chibi Mobil Pixel-Art Karakter Yenilemesi
 - **Durum:** Tamamlandı
 - **Kapsam:**

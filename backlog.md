@@ -9,7 +9,7 @@
 ## 🚀 Aktif / Yürütülen Görev (In Progress)
 *(Şu an üzerinde çalışılan tek odak görevi)*
 
-- **Aktif Görev:** Yok (Eko Oyun v4.3: 10 ikonik karakter Chibi Mobil Pixel-Art stilinde yenilendi).
+- **Aktif Görev:** Yok (Eko Oyun v4.4: Dahili konturlu Chibi karakterler düzeltildi ve PNG ile gözle doğrulandı).
 - **Sonraki Odak:** Kullanıcı geri bildirimine göre ek kostümler, özel dizi sahneleri veya yeni oyun mekanikleri.
 
 ---
@@ -40,6 +40,7 @@
 ## ✅ Tamamlanan Görevler Arşivi (Done)
 *(Yalnızca son 8 görev — detaylar ve eskiler `reports/PROGRESS.md` içinde)*
 
+- [x] **[2026-12-31 15:50] v4.4 Chibi İç Kontur & Bel Yırtılması Düzeltmesi:** Dahili+dış `O: "#23191d"` kontur, saf 1×2 dikey gözler, dar gövde + sarkık 1px eller + bitişik ayaklar; `torsoCut` bel yırtılması bütün-sprite `bounceY` ile değiştirildi; 10 karakter PNG sheet olarak render edilip gözle doğrulandı (`53 passed`, `mypy`/`ruff` temiz, `EkoOyun.exe` 12.1 MB).
 - [x] **[2026-12-31 15:45] v4.3 Chibi Mobil Pixel-Art Karakter Yenilemesi:** Referans görseldeki Chibi oranlarıyla (büyük kafa, 1×2 dikey renkli göz, pembe yanak allığı, kompakt gövde, sıcak koyu kahve-kömür `#1c1518` kontur, yumuşak gölge) 10 karakterin tamamı yeniden çizildi; sıkı palet doğrulama testi eklendi (`53 passed`, `mypy`/`ruff` temiz, `EkoOyun.exe` 12.1 MB).
 - [x] **[2026-12-31 15:42] v4.2 24×24 HD 16-bit Pixel-Art Karakterler:** `pixel_arena.js` içindeki 10 ikonik sprite 16×16'dan 24×24'e (3 tonlu gölgelendirme, otomatik 1-piksel koyu kontur, zemin gölgesi, ayakları sabit nefes alma ve parıltı efektleri) yükseltildi; `96×96` çerçeveli RPG portreler ve `84×84` kart portreleri (`53 passed`, `mypy`/`ruff` temiz, `EkoOyun.exe` 12.1 MB).
 - [x] **[2026-12-31 15:40] v4.1 `📺 Eko Dizi` Canlı Sezon (Ana Mod):** `series_service.py` (4 tema, 5 bölümlük kürasyon: 3 düello + 4'lü Pazar + Eleme Konseyi, canlı Türkçe spiker/gerilim puanı, tahmin & seri ödülü), Ana Menü öne çıkan TV kartı, açılış jeneriği, maraton modu, seyirci tepkileri (`52 passed`, `mypy`/`ruff` temiz, `EkoOyun.exe` yenilendi).
@@ -47,4 +48,3 @@
 - [x] **[2026-12-31 15:20] Pixel-Art Arena & İkonik Karakter Kadrosu:** `pixel_arena.js` (10 adet 16×16 sprite: Geralt, Paul Atreides, Littlefinger, Tyrion, Neo, Jack Sparrow, Sherlock Holmes, Ezio, Evrim/Siber nesiller), 60 FPS düello & 4'lü Pazar sahneleri, canlı stüdyo avatar önizlemesi ve 8-bit Web Audio SFX (`42 passed`, `EkoOyun.exe` yenilendi).
 - [x] **[2026-12-31 15:10] v3 Tam Paket (RL v2, Nöro-Evrim, Sinyal/Blöf, 4'lü Pazar, Bot Stüdyo, `EkoOyun.exe`):** Kalıcı `QLearner` v2 (+220 Elo), `evo_mode=genome|neuro|mixed`, Cheap Talk blöf, `MarketTableEngine`, `Bot Tasarla` stüdyosu, 7 sekmeli masaüstü arayüzü, `39 passed` ve `11.5 MB` tek dosyalık `dist/EkoOyun.exe` tamamlandı.
 - [x] **[2026-12-31 15:03] `? Kurallar & Rehber` Butonu ve Modalı:** Masaüstü uygulaması (`ui.html`) ve bağımsız HTML rapora (`report_html.py`) oyunun amacını, kuralları, 9 ajanı/aileyi ve İnsan vs Bot ipuçlarını açıklayan modal eklendi; `.gitignore` içine `*.lnk` işlendi.
-- [x] **[2026-12-31 14:56] Faz 1 (Ekonomi & Denge) + Faz 2 (Yeni Ajanlar, Lab & Soyağacı):** İtibar/Üretim bonusu/Makro şoklar, `QLearner`, `UCBTrader`, `TinyMLP`, `--agent-dir` yükleyici, `sweep`/`what-if`, SVG soyağacı ve 5 sekmeli WebView2 uygulaması tamamlandı (`29 passed`, `ruff`/`mypy` temiz).
