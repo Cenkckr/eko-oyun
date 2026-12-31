@@ -21,6 +21,7 @@ GENE_BOUNDS: dict[str, tuple[float, float]] = {
     "trade_aggression": (0.0, 1.0),
     "value_threshold": (0.2, 4.0),
     "risk_price_shift": (-2.0, 2.0),
+    "reputation_threshold": (0.0, 0.9),
 }
 
 
@@ -43,6 +44,7 @@ class StrategyGenome:
     trade_aggression: float
     value_threshold: float
     risk_price_shift: float
+    reputation_threshold: float = 0.40
 
     def to_dict(self) -> dict[str, float]:
         return {f.name: round(float(getattr(self, f.name)), 4) for f in fields(self)}
@@ -123,7 +125,10 @@ class GenomeAgent(BaseAgent):
         if remaining <= int(round(g.endgame_defect_rounds)):
             stance = Stance.DEFECT
         elif not obs.history:
-            stance = Stance.COOPERATE if self._rng.random() < g.init_coop_prob else Stance.DEFECT
+            prob = g.init_coop_prob
+            if obs.opp_reputation < g.reputation_threshold:
+                prob = max(0.0, prob - 0.5)
+            stance = Stance.COOPERATE if self._rng.random() < prob else Stance.DEFECT
         else:
             last = obs.history[-1]
             if last.opp_stance == Stance.DEFECT:

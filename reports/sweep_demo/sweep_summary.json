@@ -1,0 +1,235 @@
+{
+  "seeds": [
+    100,
+    101,
+    102,
+    103,
+    104,
+    105
+  ],
+  "seed_count": 6,
+  "overall": {
+    "mean_final_cooperation_rate": 0.3861,
+    "mean_final_trade_volume": 334.33
+  },
+  "family_stats": [
+    {
+      "family": "statistical",
+      "mean_elo": 1667.14,
+      "std_elo": 52.36,
+      "ci95_elo": 41.89,
+      "mean_coop_rate": 0.3365,
+      "champion_rate": 0.1667
+    },
+    {
+      "family": "evolutionary",
+      "mean_elo": 1603.95,
+      "std_elo": 26.11,
+      "ci95_elo": 20.89,
+      "mean_coop_rate": 0.2558,
+      "champion_rate": 0.5
+    },
+    {
+      "family": "bandit",
+      "mean_elo": 1468.9,
+      "std_elo": 95.42,
+      "ci95_elo": 76.36,
+      "mean_coop_rate": 0.4351,
+      "champion_rate": 0.0
+    },
+    {
+      "family": "neuro_evolution",
+      "mean_elo": 1385.06,
+      "std_elo": 190.3,
+      "ci95_elo": 152.27,
+      "mean_coop_rate": 0.4288,
+      "champion_rate": 0.1667
+    },
+    {
+      "family": "rule_based",
+      "mean_elo": 1381.27,
+      "std_elo": 82.65,
+      "ci95_elo": 66.13,
+      "mean_coop_rate": 0.4626,
+      "champion_rate": 0.1667
+    },
+    {
+      "family": "rl",
+      "mean_elo": 1165.27,
+      "std_elo": 34.02,
+      "ci95_elo": 27.22,
+      "mean_coop_rate": 0.8958,
+      "champion_rate": 0.0
+    }
+  ],
+  "agent_stats": [
+    {
+      "agent_id": "bayesian_merchant",
+      "name": "BayesianMerchant",
+      "family": "statistical",
+      "mean_elo": 1667.14,
+      "std_elo": 52.36,
+      "ci95_elo": 41.89,
+      "mean_avg_gain": 54.58,
+      "mean_coop_rate": 0.3365,
+      "champion_rate": 0.1667,
+      "runs": 6
+    },
+    {
+      "agent_id": "shark_bot",
+      "name": "SharkBot",
+      "family": "rule_based",
+      "mean_elo": 1528.11,
+      "std_elo": 130.67,
+      "ci95_elo": 104.56,
+      "mean_avg_gain": 49.43,
+      "mean_coop_rate": 0.2403,
+      "champion_rate": 0.1667,
+      "runs": 6
+    },
+    {
+      "agent_id": "ucb_trader",
+      "name": "UCBTrader",
+      "family": "bandit",
+      "mean_elo": 1468.9,
+      "std_elo": 95.42,
+      "ci95_elo": 76.36,
+      "mean_avg_gain": 75.86,
+      "mean_coop_rate": 0.4351,
+      "champion_rate": 0.0,
+      "runs": 6
+    },
+    {
+      "agent_id": "tiny_mlp",
+      "name": "TinyMLP",
+      "family": "neuro_evolution",
+      "mean_elo": 1385.06,
+      "std_elo": 190.3,
+      "ci95_elo": 152.27,
+      "mean_avg_gain": 46.31,
+      "mean_coop_rate": 0.4288,
+      "champion_rate": 0.1667,
+      "runs": 6
+    },
+    {
+      "agent_id": "adaptive_grim",
+      "name": "AdaptiveGrim",
+      "family": "rule_based",
+      "mean_elo": 1323.87,
+      "std_elo": 105.93,
+      "ci95_elo": 84.76,
+      "mean_avg_gain": 70.29,
+      "mean_coop_rate": 0.5118,
+      "champion_rate": 0.0,
+      "runs": 6
+    },
+    {
+      "agent_id": "fair_trader",
+      "name": "FairTrader",
+      "family": "rule_based",
+      "mean_elo": 1291.84,
+      "std_elo": 42.78,
+      "ci95_elo": 34.23,
+      "mean_avg_gain": 89.28,
+      "mean_coop_rate": 0.6358,
+      "champion_rate": 0.0,
+      "runs": 6
+    },
+    {
+      "agent_id": "q_learner",
+      "name": "QLearner",
+      "family": "rl",
+      "mean_elo": 1165.27,
+      "std_elo": 34.02,
+      "ci95_elo": 27.22,
+      "mean_avg_gain": 65.56,
+      "mean_coop_rate": 0.8958,
+      "champion_rate": 0.0,
+      "runs": 6
+    }
+  ],
+  "seed_runs": [
+    {
+      "seed": 100,
+      "champion": "Evo-G1-03",
+      "champion_family": "evolutionary",
+      "champion_elo": 1742.42,
+      "final_cooperation_rate": 0.358,
+      "final_trade_volume": 422
+    },
+    {
+      "seed": 101,
+      "champion": "SharkBot",
+      "champion_family": "rule_based",
+      "champion_elo": 1757.95,
+      "final_cooperation_rate": 0.4867,
+      "final_trade_volume": 329
+    },
+    {
+      "seed": 102,
+      "champion": "TinyMLP",
+      "champion_family": "neuro_evolution",
+      "champion_elo": 1711.89,
+      "final_cooperation_rate": 0.3359,
+      "final_trade_volume": 389
+    },
+    {
+      "seed": 103,
+      "champion": "Evo-G1-03",
+      "champion_family": "evolutionary",
+      "champion_elo": 1675.56,
+      "final_cooperation_rate": 0.4163,
+      "final_trade_volume": 397
+    },
+    {
+      "seed": 104,
+      "champion": "Evo-G1-04",
+      "champion_family": "evolutionary",
+      "champion_elo": 1818.08,
+      "final_cooperation_rate": 0.3321,
+      "final_trade_volume": 244
+    },
+    {
+      "seed": 105,
+      "champion": "BayesianMerchant",
+      "champion_family": "statistical",
+      "champion_elo": 1732.71,
+      "final_cooperation_rate": 0.3873,
+      "final_trade_volume": 225
+    }
+  ],
+  "what_if": [
+    {
+      "scenario": "Varsayılan (Tam Ekonomi)",
+      "mean_coop_rate": 0.3861,
+      "mean_final_volume": 334.33,
+      "top_family": "statistical",
+      "top_family_elo": 1667.14,
+      "top_family_champ_rate": 0.1667
+    },
+    {
+      "scenario": "İtibar Kapalı",
+      "mean_coop_rate": 0.4269,
+      "mean_final_volume": 343.0,
+      "top_family": "evolutionary",
+      "top_family_elo": 1652.05,
+      "top_family_champ_rate": 0.5
+    },
+    {
+      "scenario": "Üretim Bonusu Kapalı",
+      "mean_coop_rate": 0.3816,
+      "mean_final_volume": 329.67,
+      "top_family": "statistical",
+      "top_family_elo": 1657.47,
+      "top_family_champ_rate": 0.1667
+    },
+    {
+      "scenario": "Yüksek Sömürü Ücreti (5.0)",
+      "mean_coop_rate": 0.3857,
+      "mean_final_volume": 343.67,
+      "top_family": "statistical",
+      "top_family_elo": 1659.93,
+      "top_family_champ_rate": 0.0
+    }
+  ]
+}

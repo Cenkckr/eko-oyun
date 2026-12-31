@@ -32,6 +32,24 @@ class GameConfig:
     violation_penalty: float = 10.0
     tie_epsilon: float = 1e-6
 
+    # Faz 1: Sezon içi İtibar (Reputation) sistemi
+    reputation_enabled: bool = True
+    initial_reputation: float = 0.65
+    reputation_ema_alpha: float = 0.35
+    reputation_tax_threshold: float = 0.45
+    reputation_tax_max: float = 1.5
+
+    # Faz 1: Periyodik Üretim / Uzmanlaşma bonusu
+    production_enabled: bool = True
+    production_interval: int = 5
+    production_bonus: float = 16.0
+
+    # Faz 1: Deterministik Makro Piyasa Şokları
+    market_shocks_enabled: bool = True
+    market_shock_prob: float = 0.20
+    shock_price_delta: float = 2.5
+    shock_trade_bonus: float = 1.5
+
     def __post_init__(self) -> None:
         r = self.payoff_mutual_coop
         t = self.payoff_temptation
@@ -51,6 +69,14 @@ class GameConfig:
             raise ValueError("min_price, max_price değerinden küçük olmalı.")
         if self.max_trade_qty < 1:
             raise ValueError("max_trade_qty en az 1 olmalı.")
+        if not (0.0 <= self.initial_reputation <= 1.0):
+            raise ValueError("initial_reputation [0, 1] aralığında olmalı.")
+        if not (0.0 <= self.reputation_ema_alpha <= 1.0):
+            raise ValueError("reputation_ema_alpha [0, 1] aralığında olmalı.")
+        if self.production_interval < 1:
+            raise ValueError("production_interval en az 1 olmalı.")
+        if not (0.0 <= self.market_shock_prob <= 1.0):
+            raise ValueError("market_shock_prob [0, 1] aralığında olmalı.")
 
 
 @dataclass(frozen=True)
@@ -82,6 +108,7 @@ class EvolutionConfig:
     mutation_rate: float = 0.35
     mutation_sigma: float = 0.15
     seed: int = 42
+    include_advanced_agents: bool = False
 
     def __post_init__(self) -> None:
         if self.seasons < 1:

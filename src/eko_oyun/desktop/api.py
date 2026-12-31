@@ -8,11 +8,22 @@ import re
 from pathlib import Path
 from typing import Any, Literal, cast
 
-from eko_oyun.agents.base import BaseAgent
-from eko_oyun.agents.baselines import create_baseline_anchors
-from eko_oyun.agents.evolutionary import GenomeAgent, StrategyGenome
+from eko_oyun.agents import (
+    BaseAgent,
+    GenomeAgent,
+    StrategyGenome,
+    create_advanced_agents,
+    create_baseline_anchors,
+    load_custom_agents,
+)
 from eko_oyun.config import EvolutionConfig, GameConfig, TournamentConfig
-from eko_oyun.engine import _derive_seed, resolve_round_step, step_market_price
+from eko_oyun.engine import (
+    _derive_seed,
+    apply_market_event_price,
+    resolve_round_step,
+    sample_market_event,
+    step_market_price,
+)
 from eko_oyun.models import (
     AgentAction,
     MatchReplay,
@@ -26,6 +37,7 @@ from eko_oyun.models import (
     TradeSide,
 )
 from eko_oyun.report_html import generate_html_report
+from eko_oyun.sweep import run_multi_seed_sweep, run_what_if_ablation
 from eko_oyun.tournament import ArenaRunner, ArenaRunResult
 from eko_oyun.validator import validate_action
 
@@ -79,10 +91,17 @@ class HumanMatchSession:
         }
         self._round_num = 1
         self._current_resource = Resource.ENERGY
-        self._current_price = step_market_price(
+        base_p = step_market_price(
             self._market_prices[self._current_resource], self._rng, self.config
         )
+        self._current_event = sample_market_event(
+            self._round_num, self._current_resource, self._rng, self.config
+        )
+        self._current_price = apply_market_event_price(
+            base_p, self._current_resource, self._current_event, self.config
+        )
         self._market_prices[self._current_resource] = self._current_price
+        self._traded_in_cycle = False
 
         self._history_human: list[PublicRoundSummary] = []
         self._history_bot: list[PublicRoundSummary] = []
@@ -101,6 +120,7 @@ class HumanMatchSession:
             "total_rounds": self.config.rounds_per_match,
             "finished": self.finished,
             "round_resource": self._current_resource.value,
+            "market_event": self._current_event.value,
             "market_price": round(self._current_price, 2),
             "market_prices": {
                 Resource.ENERGY.value: round(self._market_prices[Resource.ENERGY], 2),
@@ -225,6 +245,9 @@ class HumanMatchSession:
                 Resource.DATA: self._bot.v_data,
             },
             history=tuple(self._history_bot),
+            own_reputation=self.config.initial_reputation,
+            opp_reputation=self.config.initial_reputation,
+            market_event=self._current_event,
         )
         raw_bot_action = self.opponent.decide(obs_bot)
         bot_errors = validate_action(
@@ -251,8 +274,15 @@ class HumanMatchSession:
             viol_a=(),
             viol_b=bot_errors,
             config=self.config,
+            market_event=self._current_event,
+            traded_recently_a=self._traded_in_cycle,
+            traded_recently_b=self._traded_in_cycle,
         )
         self._records.append(record)
+        if record.trade_executed:
+            self._traded_in_cycle = True
+        if self.config.production_enabled and self._round_num % self.config.production_interval == 0:
+            self._traded_in_cycle = False
 
         self._history_human.append(
             PublicRoundSummary(
@@ -294,8 +324,14 @@ class HumanMatchSession:
             self._current_resource = (
                 Resource.ENERGY if self._round_num % 2 == 1 else Resource.DATA
             )
-            self._current_price = step_market_price(
+            base_p = step_market_price(
                 self._market_prices[self._current_resource], self._rng, self.config
+            )
+            self._current_event = sample_market_event(
+                self._round_num, self._current_resource, self._rng, self.config
+            )
+            self._current_price = apply_market_event_price(
+                base_p, self._current_resource, self._current_event, self.config
             )
             self._market_prices[self._current_resource] = self._current_price
 
@@ -317,6 +353,8 @@ class DesktopApi:
         self._human_session: HumanMatchSession | None = None
 
     def _build_opponents_list(self) -> list[dict[str, Any]]:
+        cfg = GameConfig()
+        built_in = [*create_baseline_anchors(cfg), *create_advanced_agents(cfg)]
         opponents = [
             {
                 "agent_id": a.agent_id,
@@ -324,7 +362,7 @@ class DesktopApi:
                 "family": a.family,
                 "is_champion": False,
             }
-            for a in create_baseline_anchors(GameConfig())
+            for a in built_in
         ]
         if self._champion_meta is not None:
             opponents.append(
@@ -338,9 +376,9 @@ class DesktopApi:
         return opponents
 
     def _resolve_opponent(self, opponent_id: str, config: GameConfig) -> BaseAgent | None:
-        for anchor in create_baseline_anchors(config):
-            if anchor.agent_id == opponent_id:
-                return anchor
+        for agent in [*create_baseline_anchors(config), *create_advanced_agents(config)]:
+            if agent.agent_id == opponent_id:
+                return agent
 
         if self._champion_meta is not None and self._champion_meta["agent_id"] == opponent_id:
             genome_data = self._champion_meta.get("genome")
@@ -370,6 +408,11 @@ class DesktopApi:
                 "payoff_temptation": 15.0,
                 "payoff_mutual_coop": 8.0,
                 "trade_exploit_surcharge": 2.0,
+                "reputation_enabled": True,
+                "production_enabled": True,
+                "market_shocks_enabled": True,
+                "include_advanced_agents": True,
+                "agent_dir": "",
             },
             "opponents": self._build_opponents_list(),
         }
@@ -391,6 +434,11 @@ class DesktopApi:
             payoff_t = float(p.get("payoff_temptation", 15.0))
             payoff_r = float(p.get("payoff_mutual_coop", 8.0))
             surcharge = float(p.get("trade_exploit_surcharge", 2.0))
+            rep_enabled = bool(p.get("reputation_enabled", True))
+            prod_enabled = bool(p.get("production_enabled", True))
+            shocks_enabled = bool(p.get("market_shocks_enabled", True))
+            include_adv = bool(p.get("include_advanced_agents", True))
+            agent_dir_raw = str(p.get("agent_dir", "")).strip()
 
             if not (1 <= seasons <= 20):
                 raise ValueError("Sezon sayısı 1 ile 20 arasında olmalıdır.")
@@ -404,6 +452,9 @@ class DesktopApi:
                 payoff_temptation=payoff_t,
                 payoff_mutual_coop=payoff_r,
                 trade_exploit_surcharge=surcharge,
+                reputation_enabled=rep_enabled,
+                production_enabled=prod_enabled,
+                market_shocks_enabled=shocks_enabled,
             )
             tour_cfg = TournamentConfig(format=fmt)
             evo_cfg = EvolutionConfig(
@@ -412,11 +463,15 @@ class DesktopApi:
                 eliminate_count=eliminate,
                 mutation_rate=mutation_rate,
                 seed=seed,
+                include_advanced_agents=include_adv,
             )
-        except (TypeError, ValueError) as exc:
+            extra_agents = (
+                load_custom_agents(Path(agent_dir_raw), game_cfg) if agent_dir_raw else None
+            )
+        except (TypeError, ValueError, FileNotFoundError) as exc:
             return {"ok": False, "error": str(exc)}
 
-        runner = ArenaRunner(game_cfg, tour_cfg, evo_cfg)
+        runner = ArenaRunner(game_cfg, tour_cfg, evo_cfg, extra_agents=extra_agents)
         result = runner.run()
         self._last_result = result
         self._replays_by_id = {r.match_id: r for r in result.all_replays}
@@ -502,6 +557,63 @@ class DesktopApi:
                 "html": str(html_path),
             },
         }
+
+    def run_sweep(self, params: dict[str, Any] | None = None) -> dict[str, Any]:
+        """Çoklu-seed istatistiksel kıyaslama çalıştırır."""
+        p = params or {}
+        try:
+            seed_count = max(1, min(30, int(p.get("seed_count", 6))))
+            base_seed = int(p.get("base_seed", 100))
+            seasons = max(1, min(10, int(p.get("seasons", 4))))
+            rounds = max(4, min(40, int(p.get("rounds", 16))))
+            include_adv = bool(p.get("include_advanced_agents", True))
+            agent_dir_raw = str(p.get("agent_dir", "")).strip()
+
+            game_cfg = GameConfig(rounds_per_match=rounds)
+            tour_cfg = TournamentConfig(format="round_robin")
+            evo_cfg = EvolutionConfig(
+                seasons=seasons,
+                evolvable_count=6,
+                eliminate_count=3,
+                seed=base_seed,
+                include_advanced_agents=include_adv,
+            )
+            seeds = [base_seed + i for i in range(seed_count)]
+            sweep_res = run_multi_seed_sweep(
+                game_cfg,
+                tour_cfg,
+                evo_cfg,
+                seeds=seeds,
+                custom_agent_dir=Path(agent_dir_raw) if agent_dir_raw else None,
+            )
+            return {"ok": True, "sweep": sweep_res}
+        except (TypeError, ValueError, FileNotFoundError) as exc:
+            return {"ok": False, "error": str(exc)}
+
+    def run_what_if(self, params: dict[str, Any] | None = None) -> dict[str, Any]:
+        """4 ekonomi senaryosu için What-If duyarlılık karşılaştırması yapar."""
+        p = params or {}
+        try:
+            seed_count = max(1, min(15, int(p.get("seed_count", 4))))
+            base_seed = int(p.get("base_seed", 100))
+            seasons = max(1, min(8, int(p.get("seasons", 4))))
+            rounds = max(4, min(40, int(p.get("rounds", 16))))
+            include_adv = bool(p.get("include_advanced_agents", True))
+
+            game_cfg = GameConfig(rounds_per_match=rounds)
+            tour_cfg = TournamentConfig(format="round_robin")
+            evo_cfg = EvolutionConfig(
+                seasons=seasons,
+                evolvable_count=6,
+                eliminate_count=3,
+                seed=base_seed,
+                include_advanced_agents=include_adv,
+            )
+            seeds = [base_seed + i for i in range(seed_count)]
+            scenarios = run_what_if_ablation(game_cfg, tour_cfg, evo_cfg, seeds=seeds)
+            return {"ok": True, "scenarios": scenarios, "seeds": seeds}
+        except (TypeError, ValueError) as exc:
+            return {"ok": False, "error": str(exc)}
 
     def start_human_match(
         self,

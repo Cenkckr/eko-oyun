@@ -13,6 +13,10 @@ FAMILY_COLORS: dict[str, str] = {
     "rule_based": "#2563eb",
     "statistical": "#059669",
     "evolutionary": "#d97706",
+    "rl": "#06b6d4",
+    "bandit": "#ec4899",
+    "neuro_evolution": "#8b5cf6",
+    "custom": "#14b8a6",
 }
 
 ANCHOR_LINE_COLORS: dict[str, str] = {
@@ -256,6 +260,93 @@ def _select_featured_replays(result: ArenaRunResult) -> list[dict[str, Any]]:
     return featured
 
 
+def _render_lineage_svg(result: ArenaRunResult) -> str:
+    """Evrimsel ajanların nesiller arası soy ağacını inline SVG olarak çizer."""
+    evo_nodes = [
+        meta
+        for meta in result.agent_directory.values()
+        if not meta.get("is_anchor", False)
+    ]
+    if not evo_nodes:
+        return "<p class='sub'>Evrimsel ajan yok.</p>"
+
+    gens = sorted({int(m.get("generation", 1)) for m in evo_nodes})
+    by_gen: dict[int, list[dict[str, Any]]] = {g: [] for g in gens}
+    for m in evo_nodes:
+        by_gen[int(m.get("generation", 1))].append(m)
+    for g in gens:
+        by_gen[g].sort(key=lambda x: str(x.get("agent_id", "")))
+
+    max_rows = max(len(v) for v in by_gen.values())
+    width = max(560, 140 * len(gens) + 80)
+    height = max(210, 48 * max_rows + 70)
+    pad_x, pad_y = 70, 42
+    col_step = (width - 2 * pad_x) / max(1, len(gens) - 1) if len(gens) > 1 else 0.0
+
+    final_ids = {s.agent_id for s in result.seasons[-1].standings}
+    champ_id = result.seasons[-1].standings[0].agent_id
+    pos: dict[str, tuple[float, float]] = {}
+
+    for ci, g in enumerate(gens):
+        nodes = by_gen[g]
+        cx = pad_x + ci * col_step
+        row_step = (height - 2 * pad_y) / max(1, len(nodes) - 1) if len(nodes) > 1 else 0.0
+        for ri, m in enumerate(nodes):
+            cy = (height / 2.0) if len(nodes) == 1 else (pad_y + ri * row_step)
+            pos[str(m["agent_id"])] = (cx, cy)
+
+    parts: list[str] = [
+        f'<svg viewBox="0 0 {width} {height}" class="chart-svg" role="img" aria-label="Evrim soyağacı">',
+        '<rect x="0" y="0" width="100%" height="100%" fill="#0f172a" rx="10"/>',
+    ]
+
+    for ci, g in enumerate(gens):
+        cx = pad_x + ci * col_step
+        parts.append(
+            f'<text x="{cx:.1f}" y="20" text-anchor="middle" fill="#94a3b8" font-size="11">Nesil G{g}</text>'
+        )
+
+    # Ebeveyn -> yavru bağlantıları
+    for m in evo_nodes:
+        cid = str(m["agent_id"])
+        if cid not in pos:
+            continue
+        x2, y2 = pos[cid]
+        for pid in m.get("parents", []):
+            p_str = str(pid)
+            if p_str in pos:
+                x1, y1 = pos[p_str]
+                parts.append(
+                    f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" '
+                    'stroke="#334155" stroke-width="1.3" stroke-opacity="0.75"/>'
+                )
+
+    # Düğümler
+    for m in evo_nodes:
+        aid = str(m["agent_id"])
+        name = str(m.get("name", aid))
+        x, y = pos[aid]
+        if aid == champ_id:
+            fill = "#f59e0b"
+        elif aid in final_ids:
+            fill = "#10b981"
+        else:
+            fill = "#ef4444"
+        pts = result.elo_history.get(aid, [])
+        last_elo = f"{pts[-1]['elo']:.1f} Elo" if pts else "—"
+        parts.append(
+            f'<circle cx="{x:.1f}" cy="{y:.1f}" r="9" fill="{fill}" fill-opacity="0.88" stroke="#020617" stroke-width="1.5">'
+            f'<title>{html.escape(name)} ({last_elo})</title></circle>'
+        )
+        parts.append(
+            f'<text x="{x:.1f}" y="{y + 20:.1f}" text-anchor="middle" fill="#cbd5e1" font-size="9.5">'
+            f'{html.escape(name)}</text>'
+        )
+
+    parts.append("</svg>")
+    return "\n".join(parts)
+
+
 def generate_html_report(result: ArenaRunResult, output_path: Path) -> Path:
     """Tüm sezon sonuçlarını tek, bağımsız HTML rapor dosyasına yazar."""
     output_path.parent.mkdir(parents=True, exist_ok=True)
@@ -286,6 +377,8 @@ def generate_html_report(result: ArenaRunResult, output_path: Path) -> Path:
             f"<td>{s.wins}/{s.draws}/{s.losses}</td>"
             f"<td>{s.avg_net_gain:+.1f}</td>"
             f"<td>%{s.cooperation_rate * 100:.1f}</td>"
+            f"<td>%{s.reputation * 100:.0f}</td>"
+            f"<td>+{s.production_bonus_total:.0f}</td>"
             f"<td>{s.trades_made}</td>"
             "</tr>"
         )
@@ -389,6 +482,10 @@ def generate_html_report(result: ArenaRunResult, output_path: Path) -> Path:
   .badge-rule_based {{ background: rgba(37, 99, 235, 0.25); color: #93c5fd; }}
   .badge-statistical {{ background: rgba(5, 150, 105, 0.25); color: #6ee7b7; }}
   .badge-evolutionary {{ background: rgba(217, 119, 6, 0.25); color: #fcd34d; }}
+  .badge-rl {{ background: rgba(6, 182, 212, 0.25); color: #67e8f9; }}
+  .badge-bandit {{ background: rgba(236, 72, 153, 0.25); color: #f9a8d4; }}
+  .badge-neuro_evolution {{ background: rgba(139, 92, 246, 0.25); color: #c4b5fd; }}
+  .badge-custom {{ background: rgba(20, 184, 166, 0.25); color: #5eead4; }}
   .pos {{ color: #34d399; font-weight: 600; }}
   .neg {{ color: #f87171; font-weight: 600; }}
   .evo-grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }}
@@ -429,7 +526,7 @@ def generate_html_report(result: ArenaRunResult, output_path: Path) -> Path:
     <h2>Sezon {final_season.season} Final Sıralaması</h2>
     <table>
       <thead>
-        <tr><th>Sıra</th><th>Ajan</th><th>Aile</th><th>Rol</th><th>Elo (Δ)</th><th>G/B/M</th><th>Ort. Kazanç</th><th>İşbirliği</th><th>Ticaret</th></tr>
+        <tr><th>Sıra</th><th>Ajan</th><th>Aile</th><th>Rol</th><th>Elo (Δ)</th><th>G/B/M</th><th>Ort. Kazanç</th><th>İşbirliği</th><th>İtibar</th><th>Üretim</th><th>Ticaret</th></tr>
       </thead>
       <tbody>{"".join(standings_rows)}</tbody>
     </table>
@@ -454,6 +551,8 @@ def generate_html_report(result: ArenaRunResult, output_path: Path) -> Path:
   </div>
 
   <div class="panel">
+    <h2>Evrimsel Soyağacı (Sarı: Şampiyon · Yeşil: Finalde · Kırmızı: Elendi)</h2>
+    {_render_lineage_svg(result)}
     <h2>Evrim Günlüğü (Eleme &amp; Çaprazlama)</h2>
     <div class="evo-grid">{"".join(evo_log_blocks) or "<p class='sub'>Tek sezon koşuldu; eleme kaydı yok.</p>"}</div>
   </div>

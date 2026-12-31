@@ -8,8 +8,10 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
+from eko_oyun.agents import load_custom_agents
 from eko_oyun.config import EvolutionConfig, GameConfig, TournamentConfig
 from eko_oyun.report_html import generate_html_report
+from eko_oyun.sweep import run_multi_seed_sweep, run_what_if_ablation
 from eko_oyun.tournament import ArenaRunner
 
 
@@ -40,11 +42,35 @@ def _build_parser() -> argparse.ArgumentParser:
         help="Her sezon sonunda elenecek evrimsel ajan sayısı (varsayılan: 3)",
     )
     run_p.add_argument(
+        "--advanced-agents",
+        action="store_true",
+        help="QLearning, UCBTrader ve TinyMLP gelişmiş ajan ailelerini dahil eder.",
+    )
+    run_p.add_argument(
+        "--agent-dir",
+        type=Path,
+        default=None,
+        help="Dışarıdan özel *.py botlarının yükleneceği klasör.",
+    )
+    run_p.add_argument(
         "--output-dir",
         type=Path,
         default=Path("reports/arena_run"),
         help="JSON ve HTML çıktı dizini (varsayılan: reports/arena_run)",
     )
+
+    sw_p = sub.add_parser("sweep", help="Çoklu-seed istatistiksel kıyaslama ve What-If analizi yapar.")
+    sw_p.add_argument("--seeds", type=int, default=10, help="Çalıştırılacak seed sayısı (varsayılan: 10)")
+    sw_p.add_argument("--base-seed", type=int, default=100, help="Başlangıç seed (varsayılan: 100)")
+    sw_p.add_argument("--seasons", type=int, default=5, help="Her koşumdaki sezon sayısı (varsayılan: 5)")
+    sw_p.add_argument("--format", choices=("round_robin", "swiss"), default="round_robin")
+    sw_p.add_argument("--rounds", type=int, default=20)
+    sw_p.add_argument("--evolvable", type=int, default=6)
+    sw_p.add_argument("--eliminate", type=int, default=3)
+    sw_p.add_argument("--advanced-agents", action="store_true")
+    sw_p.add_argument("--agent-dir", type=Path, default=None)
+    sw_p.add_argument("--what-if", action="store_true", help="4 ekonomi senaryosunu karşılaştırır.")
+    sw_p.add_argument("--output-dir", type=Path, default=Path("reports/sweep_run"))
 
     rep_p = sub.add_parser("replay", help="Kaydedilmiş bir maçın tur-tur tekrarını gösterir.")
     rep_p.add_argument("--file", type=Path, required=True, help="replays.json dosya yolu")
@@ -62,9 +88,13 @@ def _cmd_run(args: argparse.Namespace) -> int:
         evolvable_count=args.evolvable,
         eliminate_count=args.eliminate,
         seed=args.seed,
+        include_advanced_agents=args.advanced_agents,
     )
 
-    runner = ArenaRunner(game_cfg, tour_cfg, evo_cfg)
+    extra_agents = (
+        load_custom_agents(args.agent_dir, game_cfg) if args.agent_dir is not None else None
+    )
+    runner = ArenaRunner(game_cfg, tour_cfg, evo_cfg, extra_agents=extra_agents)
     result = runner.run()
 
     out_dir: Path = args.output_dir
@@ -150,11 +180,64 @@ def _cmd_replay(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_sweep(args: argparse.Namespace) -> int:
+    game_cfg = GameConfig(rounds_per_match=args.rounds)
+    tour_cfg = TournamentConfig(format=args.format)
+    evo_cfg = EvolutionConfig(
+        seasons=args.seasons,
+        evolvable_count=args.evolvable,
+        eliminate_count=args.eliminate,
+        seed=args.base_seed,
+        include_advanced_agents=args.advanced_agents,
+    )
+    seeds = [args.base_seed + i for i in range(args.seeds)]
+    sweep_res = run_multi_seed_sweep(
+        game_cfg,
+        tour_cfg,
+        evo_cfg,
+        seeds=seeds,
+        custom_agent_dir=args.agent_dir,
+    )
+    if args.what_if:
+        sweep_res["what_if"] = run_what_if_ablation(
+            game_cfg, tour_cfg, evo_cfg, seeds=seeds
+        )
+
+    out_dir: Path = args.output_dir
+    out_dir.mkdir(parents=True, exist_ok=True)
+    out_file = out_dir / "sweep_summary.json"
+    out_file.write_text(json.dumps(sweep_res, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    print(
+        f"Eko Oyun Sweep — {len(seeds)} seed × {args.seasons} sezon "
+        f"(Ort. İşbirliği: %{sweep_res['overall']['mean_final_cooperation_rate'] * 100:.1f}, "
+        f"Ort. Final Hacim: {sweep_res['overall']['mean_final_trade_volume']:.1f})"
+    )
+    print(f"\n{'Aile':<18}{'Ort.Elo':>10}{'±%95 GA':>10}{'Şamp.%':>10}{'İşb.%':>9}")
+    for row in sweep_res["family_stats"]:
+        print(
+            f"{row['family']:<18}{row['mean_elo']:>10.1f}{row['ci95_elo']:>10.1f}"
+            f"{row['champion_rate'] * 100:>9.1f}%{row['mean_coop_rate'] * 100:>8.1f}%"
+        )
+    if "what_if" in sweep_res:
+        print("\n=== What-If Duyarlılık Analizi ===")
+        print(f"{'Senaryo':<30}{'İşb.%':>9}{'Hacim':>9}{'Lider Aile':>18}{'Elo':>9}")
+        for w in sweep_res["what_if"]:
+            print(
+                f"{w['scenario']:<30}{w['mean_coop_rate'] * 100:>8.1f}%"
+                f"{w['mean_final_volume']:>9.1f}{w['top_family']:>18}{w['top_family_elo']:>9.1f}"
+            )
+    print(f"\nÇıktı: {out_file}")
+    return 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = _build_parser()
     args = parser.parse_args(argv)
     if args.command == "run":
         return _cmd_run(args)
+    if args.command == "sweep":
+        return _cmd_sweep(args)
     if args.command == "replay":
         return _cmd_replay(args)
     if args.command == "app":

@@ -7,11 +7,12 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any
 
-from eko_oyun.agents.base import BaseAgent
-from eko_oyun.agents.baselines import create_baseline_anchors
-from eko_oyun.agents.evolutionary import (
+from eko_oyun.agents import (
+    BaseAgent,
     GenomeAgent,
     StrategyGenome,
+    create_advanced_agents,
+    create_baseline_anchors,
     create_initial_evolvable_pool,
 )
 from eko_oyun.config import EvolutionConfig, GameConfig, TournamentConfig
@@ -45,6 +46,8 @@ class AgentStanding:
     total_net_gain: float
     cooperation_rate: float
     trades_made: int
+    reputation: float = 0.65
+    production_bonus_total: float = 0.0
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -64,6 +67,8 @@ class AgentStanding:
             "total_net_gain": round(self.total_net_gain, 2),
             "cooperation_rate": round(self.cooperation_rate, 4),
             "trades_made": self.trades_made,
+            "reputation": round(self.reputation, 4),
+            "production_bonus_total": round(self.production_bonus_total, 2),
         }
 
 
@@ -244,11 +249,17 @@ class TournamentManager:
         *,
         season: int,
         seed: int,
+        reputations: dict[str, float] | None = None,
     ) -> SeasonResult:
         rng = random.Random(seed)
+        cfg = self.engine.config
         start_ratings = {a.agent_id: ratings.get(a.agent_id, self.config.initial_elo) for a in agents}
         for aid, r in start_ratings.items():
             ratings[aid] = r
+
+        rep_map: dict[str, float] = reputations if reputations is not None else {}
+        for a in agents:
+            rep_map.setdefault(a.agent_id, cfg.initial_reputation)
 
         stats: dict[str, dict[str, float | int]] = {
             a.agent_id: {
@@ -261,6 +272,7 @@ class TournamentManager:
                 "total_actions": 0,
                 "trades_made": 0,
                 "points": 0.0,
+                "production_bonus_total": 0.0,
             }
             for a in agents
         }
@@ -284,6 +296,8 @@ class TournamentManager:
                 match_id=match_id,
                 season=season,
                 fixed_valuations=fixed_valuations,
+                rep_a=rep_map[agent_a.agent_id],
+                rep_b=rep_map[agent_b.agent_id],
             )
             replays.append(replay)
 
@@ -295,6 +309,12 @@ class TournamentManager:
             sb["total_net_gain"] = float(sb["total_net_gain"]) + replay.net_gain_b
             sa["trades_made"] = int(sa["trades_made"]) + replay.total_trades_executed
             sb["trades_made"] = int(sb["trades_made"]) + replay.total_trades_executed
+            sa["production_bonus_total"] = (
+                float(sa["production_bonus_total"]) + replay.total_production_bonus_a
+            )
+            sb["production_bonus_total"] = (
+                float(sb["production_bonus_total"]) + replay.total_production_bonus_b
+            )
 
             coop_a = sum(1 for r in replay.rounds if r.action_a.stance == Stance.COOPERATE)
             coop_b = sum(1 for r in replay.rounds if r.action_b.stance == Stance.COOPERATE)
@@ -302,6 +322,17 @@ class TournamentManager:
             sa["total_actions"] = int(sa["total_actions"]) + len(replay.rounds)
             sb["coop_actions"] = int(sb["coop_actions"]) + coop_b
             sb["total_actions"] = int(sb["total_actions"]) + len(replay.rounds)
+
+            # Maç sonu sezon içi itibar EMA güncellemesi
+            if cfg.reputation_enabled and replay.rounds:
+                n_r = float(len(replay.rounds))
+                alpha = cfg.reputation_ema_alpha
+                rep_map[agent_a.agent_id] = (1.0 - alpha) * rep_map[agent_a.agent_id] + alpha * (
+                    coop_a / n_r
+                )
+                rep_map[agent_b.agent_id] = (1.0 - alpha) * rep_map[agent_b.agent_id] + alpha * (
+                    coop_b / n_r
+                )
 
             if replay.winner_id == agent_a.agent_id:
                 score_a = 1.0
@@ -376,6 +407,8 @@ class TournamentManager:
                     total_net_gain=float(st["total_net_gain"]),
                     cooperation_rate=(int(st["coop_actions"]) / tot_act) if tot_act > 0 else 0.0,
                     trades_made=int(st["trades_made"]),
+                    reputation=rep_map[a.agent_id],
+                    production_bonus_total=float(st["production_bonus_total"]),
                 )
             )
 
@@ -401,6 +434,8 @@ class TournamentManager:
                 total_net_gain=s.total_net_gain,
                 cooperation_rate=s.cooperation_rate,
                 trades_made=s.trades_made,
+                reputation=s.reputation,
+                production_bonus_total=s.production_bonus_total,
             )
             for idx, s in enumerate(standings_raw, start=1)
         )
@@ -426,6 +461,7 @@ class ArenaRunner:
         tournament_config: TournamentConfig | None = None,
         evolution_config: EvolutionConfig | None = None,
         anchors: Sequence[BaseAgent] | None = None,
+        extra_agents: Sequence[BaseAgent] | None = None,
     ) -> None:
         self.game_config = game_config or GameConfig()
         self.tournament_config = tournament_config or TournamentConfig()
@@ -433,6 +469,7 @@ class ArenaRunner:
         self.engine = MatchEngine(self.game_config)
         self.tournament = TournamentManager(self.engine, self.tournament_config)
         self._custom_anchors = list(anchors) if anchors is not None else None
+        self._extra_agents = list(extra_agents) if extra_agents is not None else []
 
     def run(self) -> ArenaRunResult:
         evo_cfg = self.evolution_config
@@ -443,16 +480,27 @@ class ArenaRunner:
             if self._custom_anchors is not None
             else create_baseline_anchors(self.game_config)
         )
+        if evo_cfg.include_advanced_agents:
+            anchors.extend(create_advanced_agents(self.game_config, seed=evo_cfg.seed))
+        if self._extra_agents:
+            existing_ids = {a.agent_id for a in anchors}
+            for extra in self._extra_agents:
+                if extra.agent_id not in existing_ids:
+                    extra.is_anchor = True
+                    anchors.append(extra)
+                    existing_ids.add(extra.agent_id)
         evolvable: list[GenomeAgent] = create_initial_evolvable_pool(
             evo_cfg.evolvable_count, master_rng, self.game_config
         )
 
         ratings: dict[str, float] = {}
+        reputations: dict[str, float] = {}
         agent_directory: dict[str, dict[str, Any]] = {}
         elo_history: dict[str, list[dict[str, Any]]] = {}
 
         for a in [*anchors, *evolvable]:
             ratings[a.agent_id] = self.tournament_config.initial_elo
+            reputations[a.agent_id] = self.game_config.initial_reputation
             agent_directory[a.agent_id] = a.metadata()
             elo_history[a.agent_id] = []
 
@@ -464,9 +512,15 @@ class ArenaRunner:
             season_seed = master_rng.randint(1, 2_000_000_000)
 
             s_result = self.tournament.run_season(
-                roster, ratings, season=season, seed=season_seed
+                roster, ratings, season=season, seed=season_seed, reputations=reputations
             )
             all_replays.extend(s_result.replays)
+
+            # Sezonlar arası yumuşak itibar regresyonu
+            for aid in list(reputations.keys()):
+                reputations[aid] = (
+                    0.5 * reputations[aid] + 0.5 * self.game_config.initial_reputation
+                )
 
             for st in s_result.standings:
                 elo_history.setdefault(st.agent_id, []).append(
@@ -539,6 +593,7 @@ class ArenaRunner:
                     )
                     new_children.append(child)
                     ratings[child_id] = self.tournament_config.initial_elo
+                    reputations[child_id] = self.game_config.initial_reputation
                     agent_directory[child_id] = child.metadata()
                     elo_history[child_id] = []
                     spawned_events.append(

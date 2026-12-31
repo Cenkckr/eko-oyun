@@ -1,4 +1,4 @@
-"""Eko Oyun — Deterministik çok ajanlı oyun motoru."""
+"""Eko Oyun — Deterministik çok ajanlı oyun motoru (İtibar, Üretim Bonusu, Makro Şoklar)."""
 
 from __future__ import annotations
 
@@ -9,6 +9,7 @@ from typing import Protocol
 from eko_oyun.config import GameConfig
 from eko_oyun.models import (
     AgentAction,
+    MarketEvent,
     MatchReplay,
     PlayerState,
     PublicRoundSummary,
@@ -54,6 +55,70 @@ def step_market_price(
     return max(config.market_min_price, min(config.market_max_price, round(next_price, 2)))
 
 
+def sample_market_event(
+    round_num: int,
+    round_resource: Resource,
+    rng: random.Random,
+    config: GameConfig,
+) -> MarketEvent:
+    """Tur başında deterministik makro piyasa şoku örnekler."""
+    if not config.market_shocks_enabled or round_num < 2:
+        return MarketEvent.NONE
+    if rng.random() >= config.market_shock_prob:
+        return MarketEvent.NONE
+    primary = (
+        MarketEvent.ENERGY_CRISIS
+        if round_resource == Resource.ENERGY
+        else MarketEvent.DATA_BOOM
+    )
+    return rng.choice((primary, MarketEvent.TARIFF_SURGE, MarketEvent.ENERGY_CRISIS, MarketEvent.DATA_BOOM))
+
+
+def apply_market_event_price(
+    price: float,
+    round_resource: Resource,
+    event: MarketEvent,
+    config: GameConfig,
+) -> float:
+    """Aktif makro şokun ilgili kaynağın piyasa fiyatına etkisini uygular."""
+    if (event == MarketEvent.ENERGY_CRISIS and round_resource == Resource.ENERGY) or (
+        event == MarketEvent.DATA_BOOM and round_resource == Resource.DATA
+    ):
+        shifted = round(price + config.shock_price_delta, 2)
+        return max(config.min_price, min(config.max_price, shifted))
+    return price
+
+
+def compute_reputation_tax(reputation: float, config: GameConfig) -> float:
+    """Düşük kamusal itibarlı oyunculara uygulanan güvensizlik vergisi."""
+    if (
+        not config.reputation_enabled
+        or config.reputation_tax_threshold <= 0.0
+        or reputation >= config.reputation_tax_threshold
+    ):
+        return 0.0
+    ratio = (config.reputation_tax_threshold - reputation) / config.reputation_tax_threshold
+    return round(config.reputation_tax_max * max(0.0, min(1.0, ratio)), 4)
+
+
+def compute_production_bonus(
+    player: PlayerState,
+    *,
+    traded_recently: bool,
+    config: GameConfig,
+) -> float:
+    """Uzmanlaşma (gizli yüksek değerli kaynak birikimi) veya dengeli ticaret bonusu."""
+    if not config.production_enabled:
+        return 0.0
+    if player.v_energy > player.v_data + 1e-6:
+        surplus = max(0, player.energy - config.initial_energy)
+        return round(min(config.production_bonus, surplus * (config.production_bonus / 4.0)), 4)
+    if player.v_data > player.v_energy + 1e-6:
+        surplus = max(0, player.data - config.initial_data)
+        return round(min(config.production_bonus, surplus * (config.production_bonus / 4.0)), 4)
+    return round(config.production_bonus * 0.6, 4) if traded_recently else 0.0
+
+
 def resolve_round_step(
     state_a: PlayerState,
     state_b: PlayerState,
@@ -66,8 +131,13 @@ def resolve_round_step(
     viol_a: Sequence[str],
     viol_b: Sequence[str],
     config: GameConfig,
+    rep_a: float | None = None,
+    rep_b: float | None = None,
+    market_event: MarketEvent = MarketEvent.NONE,
+    traded_recently_a: bool = False,
+    traded_recently_b: bool = False,
 ) -> RoundRecord:
-    """Tek bir turun ticaret mutabakatını ve IPD ödemelerini hesaplar."""
+    """Tek bir turun ticaret mutabakatını, IPD ödemelerini, şok/itibar ve üretim etkilerini çözer."""
     gold_before_a = state_a.gold
     gold_before_b = state_b.gold
 
@@ -87,6 +157,7 @@ def resolve_round_step(
     clearing_price: float | None = None
     buyer_id: str | None = None
     exploit_surcharge_paid = 0.0
+    shock_trade_bonus_paid = 0.0
 
     side_a = action_a.trade.side
     side_b = action_b.trade.side
@@ -117,22 +188,37 @@ def resolve_round_step(
                     buyer_state.add_resource(round_resource, qty)
                     seller_state.add_resource(round_resource, -qty)
 
-    # 2) IPD tutum ödemeleri
+    # Kıtlık/talep patlamasında likidite sağlayan iki tarafa da bonus
+    if trade_executed and (
+        (market_event == MarketEvent.ENERGY_CRISIS and round_resource == Resource.ENERGY)
+        or (market_event == MarketEvent.DATA_BOOM and round_resource == Resource.DATA)
+    ):
+        shock_trade_bonus_paid = round(config.shock_trade_bonus * trade_qty, 4)
+        state_a.gold += shock_trade_bonus_paid
+        state_b.gold += shock_trade_bonus_paid
+
+    # 2) IPD tutum ödemeleri (TARIFF_SURGE sırasında işbirliği +3.0, sömürü ücreti 2x)
+    surcharge_rate = (
+        config.trade_exploit_surcharge * 2.0
+        if market_event == MarketEvent.TARIFF_SURGE
+        else config.trade_exploit_surcharge
+    )
     if action_a.stance == Stance.COOPERATE and action_b.stance == Stance.COOPERATE:
-        ipd_a = config.payoff_mutual_coop
-        ipd_b = config.payoff_mutual_coop
+        coop_bonus = 3.0 if market_event == MarketEvent.TARIFF_SURGE else 0.0
+        ipd_a = config.payoff_mutual_coop + coop_bonus
+        ipd_b = config.payoff_mutual_coop + coop_bonus
     elif action_a.stance == Stance.DEFECT and action_b.stance == Stance.COOPERATE:
         ipd_a = config.payoff_temptation
         ipd_b = config.payoff_sucker
         if trade_executed:
-            exploit_surcharge_paid = config.trade_exploit_surcharge * trade_qty
+            exploit_surcharge_paid = surcharge_rate * trade_qty
             state_a.gold += exploit_surcharge_paid
             state_b.gold -= exploit_surcharge_paid
     elif action_a.stance == Stance.COOPERATE and action_b.stance == Stance.DEFECT:
         ipd_a = config.payoff_sucker
         ipd_b = config.payoff_temptation
         if trade_executed:
-            exploit_surcharge_paid = config.trade_exploit_surcharge * trade_qty
+            exploit_surcharge_paid = surcharge_rate * trade_qty
             state_b.gold += exploit_surcharge_paid
             state_a.gold -= exploit_surcharge_paid
     else:
@@ -141,6 +227,31 @@ def resolve_round_step(
 
     state_a.gold += ipd_a
     state_b.gold += ipd_b
+
+    # 3) Sezon içi kamusal itibar güvensizlik vergisi
+    eff_rep_a = config.initial_reputation if rep_a is None else rep_a
+    eff_rep_b = config.initial_reputation if rep_b is None else rep_b
+    rep_tax_a = compute_reputation_tax(eff_rep_a, config)
+    rep_tax_b = compute_reputation_tax(eff_rep_b, config)
+    state_a.gold -= rep_tax_a
+    state_b.gold -= rep_tax_b
+
+    # 4) Periyodik üretim / uzmanlaşma bonusu
+    prod_a = 0.0
+    prod_b = 0.0
+    if config.production_enabled and round_num % config.production_interval == 0:
+        prod_a = compute_production_bonus(
+            state_a,
+            traded_recently=(traded_recently_a or trade_executed),
+            config=config,
+        )
+        prod_b = compute_production_bonus(
+            state_b,
+            traded_recently=(traded_recently_b or trade_executed),
+            config=config,
+        )
+        state_a.gold += prod_a
+        state_b.gold += prod_b
 
     gold_delta_a = state_a.gold - gold_before_a
     gold_delta_b = state_b.gold - gold_before_b
@@ -171,6 +282,12 @@ def resolve_round_step(
         net_worth_b=state_b.net_worth(),
         violations_a=tuple(viol_a),
         violations_b=tuple(viol_b),
+        market_event=market_event,
+        production_bonus_a=prod_a,
+        production_bonus_b=prod_b,
+        reputation_tax_a=rep_tax_a,
+        reputation_tax_b=rep_tax_b,
+        shock_trade_bonus_paid=shock_trade_bonus_paid,
     )
 
 
@@ -190,11 +307,15 @@ class MatchEngine:
         season: int = 1,
         fixed_valuations: tuple[tuple[float, float], tuple[float, float]] | None = None,
         strict_validation: bool = False,
+        rep_a: float | None = None,
+        rep_b: float | None = None,
     ) -> MatchReplay:
         cfg = self.config
         rng = random.Random(seed)
 
-        # Her ajana kendi izole seed'i verilir.
+        eff_rep_a = cfg.initial_reputation if rep_a is None else rep_a
+        eff_rep_b = cfg.initial_reputation if rep_b is None else rep_b
+
         agent_a.reset(_derive_seed(seed, 1))
         agent_b.reset(_derive_seed(seed, 2))
 
@@ -238,10 +359,18 @@ class MatchEngine:
         total_coops = 0
         total_trades_executed = 0
         total_trade_volume = 0
+        total_prod_a = 0.0
+        total_prod_b = 0.0
+        macro_shocks = 0
+        traded_in_cycle = False
 
         for round_num in range(1, cfg.rounds_per_match + 1):
             round_resource = Resource.ENERGY if round_num % 2 == 1 else Resource.DATA
-            next_price = step_market_price(market_prices[round_resource], rng, cfg)
+            base_next_price = step_market_price(market_prices[round_resource], rng, cfg)
+            event = sample_market_event(round_num, round_resource, rng, cfg)
+            if event != MarketEvent.NONE:
+                macro_shocks += 1
+            next_price = apply_market_event_price(base_next_price, round_resource, event, cfg)
             market_prices[round_resource] = next_price
 
             obs_a = RoundObservation(
@@ -254,6 +383,9 @@ class MatchEngine:
                 own_data=state_a.data,
                 own_valuation={Resource.ENERGY: state_a.v_energy, Resource.DATA: state_a.v_data},
                 history=tuple(history_a),
+                own_reputation=eff_rep_a,
+                opp_reputation=eff_rep_b,
+                market_event=event,
             )
             obs_b = RoundObservation(
                 round_num=round_num,
@@ -265,6 +397,9 @@ class MatchEngine:
                 own_data=state_b.data,
                 own_valuation={Resource.ENERGY: state_b.v_energy, Resource.DATA: state_b.v_data},
                 history=tuple(history_b),
+                own_reputation=eff_rep_b,
+                opp_reputation=eff_rep_a,
+                market_event=event,
             )
 
             raw_a = agent_a.decide(obs_a)
@@ -288,6 +423,11 @@ class MatchEngine:
                 viol_a=viol_a,
                 viol_b=viol_b,
                 config=cfg,
+                rep_a=eff_rep_a,
+                rep_b=eff_rep_b,
+                market_event=event,
+                traded_recently_a=traded_in_cycle,
+                traded_recently_b=traded_in_cycle,
             )
             records.append(record)
 
@@ -298,6 +438,12 @@ class MatchEngine:
             if record.trade_executed:
                 total_trades_executed += 1
                 total_trade_volume += record.trade_qty
+                traded_in_cycle = True
+
+            total_prod_a += record.production_bonus_a
+            total_prod_b += record.production_bonus_b
+            if cfg.production_enabled and round_num % cfg.production_interval == 0:
+                traded_in_cycle = False
 
             history_a.append(
                 PublicRoundSummary(
@@ -369,6 +515,9 @@ class MatchEngine:
             cooperation_rate=coop_rate,
             total_trades_executed=total_trades_executed,
             total_trade_volume=total_trade_volume,
+            total_production_bonus_a=total_prod_a,
+            total_production_bonus_b=total_prod_b,
+            macro_shocks_triggered=macro_shocks,
         )
 
     def _resolve_validation(

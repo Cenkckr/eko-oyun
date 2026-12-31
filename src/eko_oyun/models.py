@@ -29,6 +29,15 @@ class Resource(StrEnum):
     DATA = "data"
 
 
+class MarketEvent(StrEnum):
+    """Tur başında tüm oyunculara duyurulan makro piyasa şoku."""
+
+    NONE = "none"
+    ENERGY_CRISIS = "energy_crisis"
+    DATA_BOOM = "data_boom"
+    TARIFF_SURGE = "tariff_surge"
+
+
 @dataclass(frozen=True)
 class TradeOrder:
     """Bir ajanın tur için verdiği kaynak alım/satım emri."""
@@ -122,6 +131,9 @@ class RoundObservation:
     own_data: int
     own_valuation: dict[Resource, float]
     history: tuple[PublicRoundSummary, ...]
+    own_reputation: float = 0.65
+    opp_reputation: float = 0.65
+    market_event: MarketEvent = MarketEvent.NONE
 
     @property
     def market_price(self) -> float:
@@ -165,12 +177,19 @@ class RoundRecord:
     net_worth_b: float
     violations_a: tuple[str, ...]
     violations_b: tuple[str, ...]
+    market_event: MarketEvent = MarketEvent.NONE
+    production_bonus_a: float = 0.0
+    production_bonus_b: float = 0.0
+    reputation_tax_a: float = 0.0
+    reputation_tax_b: float = 0.0
+    shock_trade_bonus_paid: float = 0.0
 
     def to_dict(self) -> dict[str, Any]:
         return {
             "round_num": self.round_num,
             "round_resource": self.round_resource.value,
             "market_price": round(self.market_price, 4),
+            "market_event": self.market_event.value,
             "action_a": self.action_a.to_dict(),
             "action_b": self.action_b.to_dict(),
             "trade_executed": self.trade_executed,
@@ -181,6 +200,11 @@ class RoundRecord:
             ),
             "buyer_id": self.buyer_id,
             "exploit_surcharge_paid": round(self.exploit_surcharge_paid, 4),
+            "shock_trade_bonus_paid": round(self.shock_trade_bonus_paid, 4),
+            "production_bonus_a": round(self.production_bonus_a, 4),
+            "production_bonus_b": round(self.production_bonus_b, 4),
+            "reputation_tax_a": round(self.reputation_tax_a, 4),
+            "reputation_tax_b": round(self.reputation_tax_b, 4),
             "ipd_payoff_a": round(self.ipd_payoff_a, 4),
             "ipd_payoff_b": round(self.ipd_payoff_b, 4),
             "gold_delta_a": round(self.gold_delta_a, 4),
@@ -224,6 +248,9 @@ class MatchReplay:
     cooperation_rate: float
     total_trades_executed: int
     total_trade_volume: int
+    total_production_bonus_a: float = 0.0
+    total_production_bonus_b: float = 0.0
+    macro_shocks_triggered: int = 0
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -254,5 +281,8 @@ class MatchReplay:
             "cooperation_rate": round(self.cooperation_rate, 4),
             "total_trades_executed": self.total_trades_executed,
             "total_trade_volume": self.total_trade_volume,
+            "total_production_bonus_a": round(self.total_production_bonus_a, 4),
+            "total_production_bonus_b": round(self.total_production_bonus_b, 4),
+            "macro_shocks_triggered": self.macro_shocks_triggered,
             "rounds": [r.to_dict() for r in self.rounds],
         }

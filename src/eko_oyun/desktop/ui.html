@@ -113,6 +113,10 @@
   .badge-rule_based { background: rgba(37, 99, 235, 0.25); color: #93c5fd; }
   .badge-statistical { background: rgba(16, 185, 129, 0.25); color: #6ee7b7; }
   .badge-evolutionary { background: rgba(245, 158, 11, 0.25); color: #fde68a; }
+  .badge-rl { background: rgba(6, 182, 212, 0.25); color: #67e8f9; }
+  .badge-bandit { background: rgba(236, 72, 153, 0.25); color: #f9a8d4; }
+  .badge-neuro_evolution { background: rgba(139, 92, 246, 0.25); color: #c4b5fd; }
+  .badge-custom { background: rgba(20, 184, 166, 0.25); color: #5eead4; }
   .pos { color: #34d399; font-weight: 600; }
   .neg { color: #f87171; font-weight: 600; }
   .muted { color: var(--muted); }
@@ -175,6 +179,7 @@
     <button class="active" data-tab="arena">Arena &amp; Sezonlar</button>
     <button data-tab="meta">Meta &amp; Matris</button>
     <button data-tab="replay">Replay Oynatıcı</button>
+    <button data-tab="lab">Lab &amp; Sweep</button>
     <button data-tab="play">İnsan vs Bot (Oyna)</button>
   </nav>
 
@@ -199,6 +204,13 @@
           <div class="field"><label for="pR">İşbirliği (R)</label><input id="pR" type="number" step="0.5" value="8"></div>
           <div class="field"><label for="pSurcharge">Sömürü Ücreti</label><input id="pSurcharge" type="number" step="0.5" value="2"></div>
         </div>
+        <div class="row-bar" style="margin-top:10px;margin-bottom:0;">
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input id="pRepOn" type="checkbox" checked> İtibar Sistemi</label>
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input id="pProdOn" type="checkbox" checked> Üretim Bonusu</label>
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input id="pShockOn" type="checkbox" checked> Makro Şoklar</label>
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input id="pAdvOn" type="checkbox" checked> RL / UCB / Nöro Ajanlar</label>
+          <input id="pAgentDir" type="text" placeholder="Özel bot klasörü (ör. examples/custom_agents)" style="min-width:250px;flex:1;">
+        </div>
       </div>
 
       <div id="kpiGrid" class="kpi-grid"></div>
@@ -211,7 +223,7 @@
         <div id="seasonPills" class="season-pills"></div>
         <table>
           <thead>
-            <tr><th>Sıra</th><th>Ajan</th><th>Aile</th><th>Rol</th><th>Elo (Δ)</th><th>G/B/M</th><th>Ort. Kazanç</th><th>İşbirliği</th><th>Ticaret</th></tr>
+            <tr><th>Sıra</th><th>Ajan</th><th>Aile</th><th>Rol</th><th>Elo (Δ)</th><th>G/B/M</th><th>Ort. Kazanç</th><th>İşbirliği</th><th>İtibar</th><th>Üretim +</th><th>Ticaret</th></tr>
           </thead>
           <tbody id="standingsBody"></tbody>
         </table>
@@ -249,8 +261,50 @@
         <div id="familyMatrix"></div>
       </div>
       <div class="card">
+        <h2>Evrimsel Soyağacı (Sarı: Şampiyon · Yeşil: Finalde · Kırmızı: Elendi)</h2>
+        <div id="lineageChart" class="svg-wrap"></div>
+      </div>
+      <div class="card">
         <h2>Tüm Sezonlar Evrim Günlüğü (Eleme &amp; Soy Ağacı)</h2>
         <div id="evoLog" class="evo-grid"></div>
+      </div>
+    </section>
+
+    <!-- SEKME 4: LAB & SWEEP -->
+    <section id="tab-lab" class="tab-panel">
+      <div class="card">
+        <h2>Çoklu-Seed İstatistiksel Kıyaslama &amp; What-If Laboratuvarı</h2>
+        <div class="row-bar">
+          <div class="field" style="width:110px;"><label for="swCount">Seed Sayısı</label><input id="swCount" type="number" min="2" max="20" value="6"></div>
+          <div class="field" style="width:120px;"><label for="swBaseSeed">Başlangıç Seed</label><input id="swBaseSeed" type="number" value="100"></div>
+          <div class="field" style="width:100px;"><label for="swSeasons">Sezon</label><input id="swSeasons" type="number" min="1" max="8" value="4"></div>
+          <button id="btnRunSweep" class="primary" style="align-self:flex-end;">Sweep Çalıştır</button>
+          <button id="btnRunWhatIf" class="success" style="align-self:flex-end;">What-If Karşılaştır</button>
+        </div>
+        <div id="labStatus" class="muted"></div>
+      </div>
+      <div class="chart-grid">
+        <div class="card">
+          <h2>Aile Bazlı Elo ± %95 Güven Aralığı</h2>
+          <table>
+            <thead><tr><th>Aile</th><th>Ort. Elo</th><th>±%95 GA</th><th>Şamp.%</th><th>İşbirliği</th></tr></thead>
+            <tbody id="swFamilyBody"></tbody>
+          </table>
+        </div>
+        <div class="card">
+          <h2>Sabit Ajan İstatistikleri</h2>
+          <table>
+            <thead><tr><th>Ajan</th><th>Aile</th><th>Ort. Elo</th><th>±%95 GA</th><th>Şamp.%</th></tr></thead>
+            <tbody id="swAgentBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <h2>What-If Ekonomi Duyarlılık Analizi</h2>
+        <table>
+          <thead><tr><th>Senaryo</th><th>Ort. İşbirliği</th><th>Ort. Final Hacim</th><th>Lider Aile</th><th>Lider Elo</th></tr></thead>
+          <tbody id="whatIfBody"></tbody>
+        </table>
       </div>
     </section>
 
@@ -353,7 +407,7 @@
 </div>
 
 <script>
-const FAMILY_COLORS = { rule_based: "#3b82f6", statistical: "#10b981", evolutionary: "#f59e0b" };
+const FAMILY_COLORS = { rule_based: "#3b82f6", statistical: "#10b981", evolutionary: "#f59e0b", rl: "#06b6d4", bandit: "#ec4899", neuro_evolution: "#8b5cf6", custom: "#14b8a6" };
 const ANCHOR_COLORS = { fair_trader: "#38bdf8", shark_bot: "#ef4444", bayesian_merchant: "#10b981", adaptive_grim: "#a855f7" };
 
 const state = {
@@ -433,6 +487,11 @@ function readParams() {
     payoff_temptation: Number($("pT").value),
     payoff_mutual_coop: Number($("pR").value),
     trade_exploit_surcharge: Number($("pSurcharge").value),
+    reputation_enabled: $("pRepOn").checked,
+    production_enabled: $("pProdOn").checked,
+    market_shocks_enabled: $("pShockOn").checked,
+    include_advanced_agents: $("pAdvOn").checked,
+    agent_dir: $("pAgentDir").value.trim(),
   };
 }
 
@@ -497,6 +556,8 @@ function renderSeasonStandings(summary, seasonNum) {
     tr.appendChild(makeEl("td", `${st.wins}/${st.draws}/${st.losses}`));
     tr.appendChild(makeEl("td", `${st.avg_net_gain >= 0 ? "+" : ""}${st.avg_net_gain.toFixed(1)}`));
     tr.appendChild(makeEl("td", `%${(st.cooperation_rate * 100).toFixed(1)}`));
+    tr.appendChild(makeEl("td", `%${((st.reputation ?? 0.65) * 100).toFixed(0)}`));
+    tr.appendChild(makeEl("td", `+${(st.production_bonus_total ?? 0).toFixed(0)}`));
     tr.appendChild(makeEl("td", String(st.trades_made)));
     body.appendChild(tr);
   }
@@ -826,6 +887,66 @@ function renderReplayFrame() {
   });
 }
 
+function renderLineageChart(summary) {
+  const wrap = $("lineageChart");
+  if (!wrap) return;
+  clearEl(wrap);
+  const evoNodes = Object.values(summary.agent_directory || {}).filter((m) => !m.is_anchor);
+  if (!evoNodes.length) {
+    wrap.appendChild(makeEl("p", "Evrimsel ajan yok.", "muted"));
+    return;
+  }
+  const gens = [...new Set(evoNodes.map((m) => m.generation || 1))].sort((a, b) => a - b);
+  const byGen = {};
+  for (const g of gens) byGen[g] = [];
+  for (const m of evoNodes) byGen[m.generation || 1].push(m);
+  for (const g of gens) byGen[g].sort((a, b) => String(a.agent_id).localeCompare(String(b.agent_id)));
+
+  const maxRows = Math.max(...gens.map((g) => byGen[g].length));
+  const W = Math.max(580, 145 * gens.length + 70), H = Math.max(210, 48 * maxRows + 70);
+  const padX = 70, padY = 40;
+  const colStep = gens.length > 1 ? (W - 2 * padX) / (gens.length - 1) : 0;
+  const finalIds = new Set(summary.seasons[summary.seasons.length - 1].standings.map((s) => s.agent_id));
+  const champId = summary.seasons[summary.seasons.length - 1].standings[0].agent_id;
+  const pos = {};
+  const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}` });
+
+  gens.forEach((g, ci) => {
+    const cx = padX + ci * colStep;
+    const t = svgEl("text", { x: cx, y: 20, "text-anchor": "middle", fill: "#94a3b8", "font-size": 11 });
+    t.textContent = `Nesil G${g}`;
+    svg.appendChild(t);
+    const list = byGen[g];
+    const rowStep = list.length > 1 ? (H - 2 * padY) / (list.length - 1) : 0;
+    list.forEach((m, ri) => {
+      pos[m.agent_id] = [cx, list.length === 1 ? H / 2 : padY + ri * rowStep];
+    });
+  });
+
+  for (const m of evoNodes) {
+    const p2 = pos[m.agent_id];
+    if (!p2) continue;
+    for (const pid of (m.parents || [])) {
+      const p1 = pos[pid];
+      if (p1) svg.appendChild(svgEl("line", { x1: p1[0], y1: p1[1], x2: p2[0], y2: p2[1], stroke: "#334155", "stroke-width": 1.3 }));
+    }
+  }
+  for (const m of evoNodes) {
+    const [x, y] = pos[m.agent_id];
+    const fill = m.agent_id === champId ? "#f59e0b" : (finalIds.has(m.agent_id) ? "#10b981" : "#ef4444");
+    const c = svgEl("circle", { cx: x, cy: y, r: 9, fill, stroke: "#020617", "stroke-width": 1.5 });
+    const title = svgEl("title");
+    const pts = (summary.elo_history || {})[m.agent_id] || [];
+    title.textContent = `${m.name} (${pts.length ? pts[pts.length - 1].elo.toFixed(1) + " Elo" : "—"})`;
+    c.appendChild(title);
+    svg.appendChild(c);
+    const lbl = svgEl("text", { x, y: y + 20, "text-anchor": "middle", fill: "#cbd5e1", "font-size": 9.5 });
+    lbl.textContent = m.name;
+    svg.appendChild(lbl);
+  }
+  wrap.appendChild(svg);
+}
+
 function renderAll(summary) {
   state.summary = summary;
   state.selectedSeason = 1;
@@ -844,6 +965,7 @@ function renderAll(summary) {
   const famIds = Object.keys(summary.global_family_matrix).sort();
   const famLabels = Object.fromEntries(famIds.map((f) => [f, f]));
   renderMatrix("familyMatrix", famIds, famLabels, summary.global_family_matrix);
+  renderLineageChart(summary);
   renderEvoLog(summary);
   populateReplayFilters(summary);
 }
@@ -898,7 +1020,9 @@ function renderHumanState(hs) {
   const left = document.createElement("div");
   left.appendChild(makeEl("strong", `Tur ${hs.round_num} / ${hs.total_rounds}  `));
   left.appendChild(makeEl("span", hs.round_resource === "energy" ? "ENERJİ" : "VERİ", "resource-tag"));
-  left.appendChild(makeEl("span", `   Piyasa: ${hs.market_price.toFixed(2)}   ·   Rakip: ${hs.opponent.name}`, "muted"));
+  const EVENT_LABELS = { none: "Normal", energy_crisis: "ENERJİ KRİZİ", data_boom: "VERİ PATLAMASI", tariff_surge: "TARİFE ARTIŞI" };
+  const evLabel = EVENT_LABELS[hs.market_event] || hs.market_event || "Normal";
+  left.appendChild(makeEl("span", `   Piyasa: ${hs.market_price.toFixed(2)} · Olay: ${evLabel} · Rakip: ${hs.opponent.name}`, "muted"));
   const right = document.createElement("div");
   right.appendChild(makeEl("strong", `Altın: ${hs.human.gold.toFixed(1)} | Enerji: ${hs.human.energy} (Değ:${hs.human.v_energy}) | Veri: ${hs.human.data} (Değ:${hs.human.v_data}) | Net: ${hs.human.net_worth.toFixed(1)}`));
   banner.appendChild(left);
@@ -1000,8 +1124,80 @@ $("btnStanceD").addEventListener("click", () => { state.humanStance = "DEFECT"; 
 $("btnSideBuy").addEventListener("click", () => { state.humanSide = "BUY"; updatePlayToggles(); });
 $("btnSideSell").addEventListener("click", () => { state.humanSide = "SELL"; updatePlayToggles(); });
 $("btnSideHold").addEventListener("click", () => { state.humanSide = "HOLD"; updatePlayToggles(); });
+async function runSweepAction() {
+  if (!window.pywebview?.api) return;
+  $("labStatus").textContent = "Çoklu-seed sweep koşuyor...";
+  $("btnRunSweep").disabled = true;
+  try {
+    const res = await window.pywebview.api.run_sweep({
+      seed_count: Number($("swCount").value),
+      base_seed: Number($("swBaseSeed").value),
+      seasons: Number($("swSeasons").value),
+      rounds: Number($("pRounds").value),
+      include_advanced_agents: $("pAdvOn").checked,
+      agent_dir: $("pAgentDir").value.trim(),
+    });
+    if (!res.ok) { $("labStatus").textContent = "Hata: " + res.error; return; }
+    const sw = res.sweep;
+    $("labStatus").textContent = `${sw.seed_count} seed tamamlandı · Ort. İşbirliği: %${(sw.overall.mean_final_cooperation_rate * 100).toFixed(1)} · Ort. Final Hacim: ${sw.overall.mean_final_trade_volume.toFixed(1)}`;
+    const fb = $("swFamilyBody"); clearEl(fb);
+    for (const r of sw.family_stats) {
+      const tr = document.createElement("tr");
+      const tdF = document.createElement("td"); tdF.appendChild(makeEl("span", r.family, "badge badge-" + r.family)); tr.appendChild(tdF);
+      tr.appendChild(makeEl("td", r.mean_elo.toFixed(1)));
+      tr.appendChild(makeEl("td", "±" + r.ci95_elo.toFixed(1)));
+      tr.appendChild(makeEl("td", `%${(r.champion_rate * 100).toFixed(1)}`));
+      tr.appendChild(makeEl("td", `%${(r.mean_coop_rate * 100).toFixed(1)}`));
+      fb.appendChild(tr);
+    }
+    const ab = $("swAgentBody"); clearEl(ab);
+    for (const r of sw.agent_stats) {
+      const tr = document.createElement("tr");
+      tr.appendChild(makeEl("td", r.name));
+      const tdF = document.createElement("td"); tdF.appendChild(makeEl("span", r.family, "badge badge-" + r.family)); tr.appendChild(tdF);
+      tr.appendChild(makeEl("td", r.mean_elo.toFixed(1)));
+      tr.appendChild(makeEl("td", "±" + r.ci95_elo.toFixed(1)));
+      tr.appendChild(makeEl("td", `%${(r.champion_rate * 100).toFixed(1)}`));
+      ab.appendChild(tr);
+    }
+  } finally {
+    $("btnRunSweep").disabled = false;
+  }
+}
+
+async function runWhatIfAction() {
+  if (!window.pywebview?.api) return;
+  $("labStatus").textContent = "What-If senaryoları karşılaştırılıyor...";
+  $("btnRunWhatIf").disabled = true;
+  try {
+    const res = await window.pywebview.api.run_what_if({
+      seed_count: Math.min(8, Number($("swCount").value)),
+      base_seed: Number($("swBaseSeed").value),
+      seasons: Number($("swSeasons").value),
+      rounds: Number($("pRounds").value),
+      include_advanced_agents: $("pAdvOn").checked,
+    });
+    if (!res.ok) { $("labStatus").textContent = "Hata: " + res.error; return; }
+    const wb = $("whatIfBody"); clearEl(wb);
+    for (const w of res.scenarios) {
+      const tr = document.createElement("tr");
+      tr.appendChild(makeEl("td", w.scenario));
+      tr.appendChild(makeEl("td", `%${(w.mean_coop_rate * 100).toFixed(1)}`));
+      tr.appendChild(makeEl("td", w.mean_final_volume.toFixed(1)));
+      const tdF = document.createElement("td"); tdF.appendChild(makeEl("span", w.top_family, "badge badge-" + w.top_family)); tr.appendChild(tdF);
+      tr.appendChild(makeEl("td", w.top_family_elo.toFixed(1)));
+      wb.appendChild(tr);
+    }
+    $("labStatus").textContent = `What-If tamamlandı (${res.seeds.length} seed × 4 senaryo).`;
+  } finally {
+    $("btnRunWhatIf").disabled = false;
+  }
+}
+
 $("btnStartPlay").addEventListener("click", startHumanMatch);
 $("btnSubmitTurn").addEventListener("click", submitHumanTurn);
+$("btnRunSweep").addEventListener("click", runSweepAction);
+$("btnRunWhatIf").addEventListener("click", runWhatIfAction);
 
 async function bootstrap() {
   updatePlayToggles();

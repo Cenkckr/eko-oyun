@@ -149,6 +149,8 @@ def compute_season_meta(
     total_rounds = sum(len(r.rounds) for r in replays)
     total_trades = sum(r.total_trades_executed for r in replays)
     total_volume = sum(r.total_trade_volume for r in replays)
+    total_prod = sum(r.total_production_bonus_a + r.total_production_bonus_b for r in replays)
+    total_shocks = sum(r.macro_shocks_triggered for r in replays)
     avg_coop = sum(r.cooperation_rate for r in replays) / len(replays)
     avg_gain = sum((r.net_gain_a + r.net_gain_b) / 2.0 for r in replays) / len(replays)
     trade_rate = (total_trades / total_rounds) if total_rounds > 0 else 0.0
@@ -182,6 +184,8 @@ def compute_season_meta(
         "bilateral_trade_rate": round(trade_rate, 4),
         "avg_trades_per_match": round(total_trades / len(replays), 2),
         "total_trade_volume": total_volume,
+        "total_production_bonus": round(total_prod, 2),
+        "macro_shocks_triggered": total_shocks,
         "avg_net_gain": round(avg_gain, 2),
         "top_counters": counters[:5],
         "avg_genome": compute_average_genome(agents),

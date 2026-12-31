@@ -4,6 +4,20 @@ Bu dosya; seanslar boyunca tamamlanan kilometre taşlarını, mimari kararları,
 
 ---
 
+## [2026-12-31 14:56] — Faz 1 (Ekonomi & Denge) + Faz 2 (Yeni Ajanlar, Lab & SVG Soyağacı)
+- **Durum:** Tamamlandı
+- **Kapsam:**
+  - **Faz 1:** Sezon içi kamusal itibar (EMA + güvensizlik vergisi), periyodik üretim/uzmanlaşma bonusu (her 5 turda), deterministik makro piyasa şokları (`ENERGY_CRISIS`, `DATA_BOOM`, `TARIFF_SURGE`), `StrategyGenome` 11. gen (`reputation_threshold`).
+  - **Faz 2:** `QLearningAgent` (`rl`), `UCBTrader` (`bandit`), `TinyMLPAgent` (`neuro_evolution`, saf Python 6→6→4 MLP), `--agent-dir` özel bot yükleyici (`examples/custom_agents/sample_momentum_bot.py`), çoklu-seed `sweep` & `what-if` (`src/eko_oyun/sweep.py`), inline SVG evrimsel soyağacı (`report_html.py` + `ui.html`), 5 sekmeli masaüstü arayüzü (`Lab & Sweep` sekmesi eklendi).
+- **Doğrulama:**
+  - `pytest -v`: `29 passed in 1.90s`
+  - `ruff check src tests examples`: `All checks passed!`
+  - `mypy src tests`: `Success: no issues found in 31 source files`
+  - `reports/season5_v2/` (14 ajan, 5 sezon, `seed=42`): İşbirliği `%47.8`, Hacim `558` (v1: `%31.4`, `127`); ilk 5'te 5 farklı aile (`TinyMLP` 1909.9, `SharkBot` 1741.7, `UCBTrader` 1663.0, `Evo-G2-02` 1638.8, `BayesianMerchant` 1602.4 Elo).
+  - `reports/sweep_demo/` (6 seed × 4 sezon + What-If): `statistical` `1667.1 ± 41.9 Elo`, `evolutionary` `1604.0 ± 20.9 Elo` (`%50.0` şampiyonluk).
+
+---
+
 ## [2026-12-31 14:49] — `pywebview` (WebView2) Masaüstü Uygulaması
 - **Durum:** Tamamlandı
 - **Kapsam:**
