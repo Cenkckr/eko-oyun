@@ -30,7 +30,7 @@ eko-oyun-app = "eko_oyun.desktop.launcher:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-eko_oyun = ["desktop/*.html", "desktop/*.js"]
+eko_oyun = ["desktop/*.html", "desktop/*.js", "desktop/*.css"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

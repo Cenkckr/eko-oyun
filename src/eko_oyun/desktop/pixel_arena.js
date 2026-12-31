@@ -399,14 +399,17 @@
     ctx.restore();
   }
 
-  // 8-bit Web Audio Synth (sıfır harici ses dosyası)
+  // 8-bit Web Audio Synth + 16-bit Chiptune BGM (sıfır harici ses dosyası)
   class PixelSFX {
     constructor() {
       this.enabled = true;
+      this.bgmEnabled = true;
       this.ctx = null;
+      this._bgmTimer = null;
+      this._bgmStep = 0;
     }
-    _ensureCtx() {
-      if (!this.enabled) return null;
+    _ensureCtx(force) {
+      if (!force && !this.enabled) return null;
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return null;
       if (!this.ctx) {
@@ -421,8 +424,8 @@
       }
       return this.ctx;
     }
-    _tone(freq, dur, type, startOffset, vol) {
-      const ctx = this._ensureCtx();
+    _tone(freq, dur, type, startOffset, vol, force) {
+      const ctx = this._ensureCtx(force);
       if (!ctx) return;
       const now = ctx.currentTime + (startOffset || 0);
       const osc = ctx.createOscillator();
@@ -435,6 +438,48 @@
       gain.connect(ctx.destination);
       osc.start(now);
       osc.stop(now + dur);
+    }
+    startBgm() {
+      if (!this.bgmEnabled || this._bgmTimer) return;
+      const melody = [392, 440, 523, 440, 587, 523, 440, 330, 392, 523, 659, 523, 587, 440, 392, 330];
+      const bass = [196, 0, 196, 0, 220, 0, 165, 0, 196, 0, 262, 0, 220, 0, 196, 0];
+      this._bgmTimer = setInterval(() => {
+        if (!this.bgmEnabled) return;
+        const i = this._bgmStep % melody.length;
+        this._bgmStep += 1;
+        this._tone(melody[i], 0.19, "triangle", 0, 0.018, true);
+        if (bass[i] > 0) this._tone(bass[i], 0.24, "square", 0, 0.008, true);
+      }, 280);
+    }
+    stopBgm() {
+      if (this._bgmTimer) {
+        clearInterval(this._bgmTimer);
+        this._bgmTimer = null;
+      }
+    }
+    toggleBgm() {
+      this.bgmEnabled = !this.bgmEnabled;
+      if (this.bgmEnabled) this.startBgm();
+      else this.stopBgm();
+      return this.bgmEnabled;
+    }
+    tap() { this._tone(480, 0.04, "square", 0, 0.025); }
+    cardSelect() { this._tone(620, 0.05, "triangle", 0, 0.035); }
+    coinGain() {
+      this._tone(988, 0.06, "square", 0, 0.03);
+      this._tone(1319, 0.11, "square", 0.05, 0.03);
+    }
+    relicPickup() {
+      this._tone(523, 0.07, "triangle", 0, 0.05);
+      this._tone(659, 0.07, "triangle", 0.07, 0.05);
+      this._tone(784, 0.07, "triangle", 0.14, 0.05);
+      this._tone(1047, 0.2, "triangle", 0.21, 0.055);
+    }
+    victory() {
+      [523, 659, 784, 1047].forEach((f, idx) => this._tone(f, 0.16, "triangle", idx * 0.09, 0.055));
+    }
+    defeat() {
+      [330, 294, 247, 196].forEach((f, idx) => this._tone(f, 0.2, "sawtooth", idx * 0.11, 0.04));
     }
     playCoop() {
       this._tone(523, 0.07, "triangle", 0, 0.05);
@@ -467,7 +512,136 @@
 
   const sfx = new PixelSFX();
 
-  // Canlı 1v1 Pixel-Art Düello Sahnesi (Replay + İnsan vs Bot)
+  // 7 farklı 16-bit arena biyomu
+  const BIOMES = {
+    tavern: { top: "#150e1c", bot: "#241926", tileA: "#3b2920", tileB: "#2d1f18", table: "#78350f", label: "Han" },
+    harbor: { top: "#071b30", bot: "#0f2942", tileA: "#3f2e21", tileB: "#332419", table: "#6b4226", label: "Liman" },
+    london: { top: "#101724", bot: "#182130", tileA: "#27303f", tileB: "#1f2733", table: "#475569", label: "Sisli Sokak" },
+    throne: { top: "#220c14", bot: "#1a1118", tileA: "#33222a", tileB: "#261820", table: "#7f1d1d", label: "Taht Salonu" },
+    dune: { top: "#3b1f0f", bot: "#6e3d1d", tileA: "#a1622a", tileB: "#8c5323", table: "#5c3416", label: "Arrakis Çölü" },
+    shadows: { top: "#140a24", bot: "#1a122e", tileA: "#241a3d", tileB: "#1c1330", table: "#3b0764", label: "Gölgeler" },
+    matrix: { top: "#02140c", bot: "#041c12", tileA: "#0a2e1f", tileB: "#072116", table: "#14532d", label: "Zion Çekirdeği" },
+  };
+
+  function drawBiomeBackground(ctx, W, H, biomeKey, marketEvent, tick, rainCols) {
+    const b = BIOMES[biomeKey] || BIOMES.tavern;
+    let bgTop = b.top;
+    let bgBot = b.bot;
+    if (marketEvent === "energy_crisis") {
+      bgTop = tick % 40 < 20 ? "#2a0b12" : "#1a070c";
+    } else if (marketEvent === "data_boom") {
+      bgTop = "#031a12";
+    } else if (marketEvent === "tariff_surge") {
+      bgTop = "#1f1606";
+    }
+    ctx.fillStyle = bgTop;
+    ctx.fillRect(0, 0, W, 74);
+    ctx.fillStyle = bgBot;
+    ctx.fillRect(0, 74, W, H - 74);
+
+    if (biomeKey === "matrix" || marketEvent === "data_boom") {
+      ctx.fillStyle = "rgba(34, 197, 94, 0.36)";
+      for (const col of rainCols) {
+        col.y = (col.y + col.sp) % 74;
+        ctx.fillRect(col.x, col.y, 2, 7);
+        ctx.fillRect(col.x, (col.y - 10 + 74) % 74, 2, 4);
+      }
+    } else if (biomeKey === "dune") {
+      // İkiz ay ve kumullar
+      ctx.fillStyle = "#fde68a";
+      ctx.fillRect(236, 12, 12, 12);
+      ctx.fillStyle = "#fed7aa";
+      ctx.fillRect(258, 22, 6, 6);
+      ctx.fillStyle = "#9a5824";
+      ctx.fillRect(0, 56, 120, 20);
+      ctx.fillRect(190, 58, 130, 18);
+      ctx.fillStyle = "#7c4218";
+      ctx.fillRect(85, 62, 145, 14);
+    } else if (biomeKey === "harbor") {
+      // Dalgalar ve ay
+      ctx.fillStyle = "#e0f2fe";
+      ctx.fillRect(262, 10, 10, 10);
+      ctx.fillStyle = "#0369a1";
+      ctx.fillRect(0, 58, W, 18);
+      ctx.fillStyle = "#38bdf8";
+      const wave = Math.sin(tick * 0.06) * 4;
+      for (let wx = 0; wx < W; wx += 26) {
+        ctx.fillRect(Math.round(wx + wave), 63, 10, 2);
+      }
+    } else if (biomeKey === "throne") {
+      // Kızıl bayraklar
+      for (const bx of [40, 106, 210, 276]) {
+        ctx.fillStyle = "#991b1b";
+        ctx.fillRect(bx, 10, 10, 42);
+        ctx.fillStyle = "#f59e0b";
+        ctx.fillRect(bx + 3, 18, 4, 10);
+        ctx.fillRect(bx, 52, 4, 4);
+        ctx.fillRect(bx + 6, 52, 4, 4);
+      }
+    } else if (biomeKey === "london") {
+      // Sis ve sokak lambaları
+      ctx.fillStyle = "rgba(148, 163, 184, 0.14)";
+      const fogX = (tick * 0.25) % 80;
+      ctx.fillRect(-40 + fogX, 50, 120, 14);
+      ctx.fillRect(140 - fogX * 0.5, 44, 140, 14);
+      for (const lx of [34, 282]) {
+        ctx.fillStyle = "#334155";
+        ctx.fillRect(lx, 30, 3, 46);
+        ctx.fillStyle = "rgba(253, 224, 71, 0.22)";
+        ctx.fillRect(lx - 8, 22, 19, 18);
+        ctx.fillStyle = "#fde047";
+        ctx.fillRect(lx - 1, 26, 5, 6);
+      }
+    } else if (biomeKey === "shadows") {
+      // Mor sütunlar ve süzülen ışıklar
+      for (const px of [28, 92, 224, 288]) {
+        ctx.fillStyle = "#2e1065";
+        ctx.fillRect(px, 6, 8, 70);
+      }
+      ctx.fillStyle = "rgba(192, 132, 252, 0.45)";
+      for (let i = 0; i < 8; i++) {
+        const fx = (i * 39 + 18) % W;
+        const fy = 18 + Math.round(Math.sin(tick * 0.04 + i) * 10);
+        ctx.fillRect(fx, fy, 2, 2);
+      }
+    } else {
+      // Yıldızlar (Han / varsayılan)
+      ctx.fillStyle = "rgba(226, 232, 240, 0.35)";
+      for (let i = 0; i < 16; i++) {
+        const sx = (i * 47 + 13) % W;
+        const sy = (i * 19 + 5) % 44;
+        if ((tick + i * 7) % 90 > 6) ctx.fillRect(sx, sy, 1, 1);
+      }
+    }
+
+    // Zemin karoları
+    for (let tx = 0; tx < W; tx += 16) {
+      ctx.fillStyle = (tx / 16) % 2 === 0 ? b.tileA : b.tileB;
+      ctx.fillRect(tx, 76, 16, 18);
+      ctx.fillStyle = "#090f1d";
+      ctx.fillRect(tx, 94, 16, Math.max(16, H - 94));
+    }
+
+    // Orta ticaret masası
+    ctx.fillStyle = b.table;
+    ctx.fillRect(136, 68, 48, 8);
+    ctx.fillStyle = "#1c1917";
+    ctx.fillRect(140, 76, 6, 10);
+    ctx.fillRect(174, 76, 6, 10);
+    ctx.fillStyle = "#f59e0b";
+    ctx.fillRect(156, 65, 8, 3);
+
+    // Meşaleler
+    const fCol = tick % 16 < 8 ? "#f59e0b" : "#fde047";
+    ctx.fillStyle = "#451a03";
+    ctx.fillRect(18, 56, 3, 20);
+    ctx.fillRect(299, 56, 3, 20);
+    ctx.fillStyle = fCol;
+    ctx.fillRect(17, 50, 5, 6);
+    ctx.fillRect(298, 50, 5, 6);
+  }
+
+  // Canlı 1v1 Pixel-Art Düello Sahnesi (Replay + İnsan vs Bot + Oyun Modu)
   class DuelCanvasStage {
     constructor(canvasEl) {
       this.canvas = canvasEl;
@@ -475,6 +649,7 @@
       this.W = 320;
       this.H = 110;
       this.scale = 2;
+      this.biome = "tavern";
       this.left = resolvePersona("fair_trader", "Geralt");
       this.right = resolvePersona("bayesian_merchant", "Paul Atreides");
       this.nwLeft = 300;
@@ -491,6 +666,7 @@
       this.floatingTexts = [];
       this.flyingItems = [];
       this.bubbles = [];
+      this.dialogue = null;
       this.rainCols = Array.from({ length: 18 }, (_, i) => ({
         x: i * 18 + 4,
         y: (i * 23) % 100,
@@ -498,6 +674,19 @@
       }));
       this.tick = 0;
       if (this.ctx) this._loop();
+    }
+
+    setBiome(biomeKey) {
+      if (BIOMES[biomeKey]) this.biome = biomeKey;
+    }
+
+    showDialogue(side, text, duration) {
+      if (!text) return;
+      this.dialogue = {
+        side: side === "left" ? "left" : "right",
+        text: String(text).slice(0, 84),
+        life: duration || 220,
+      };
     }
 
     setFighters(leftPersona, rightPersona, nwLeft, nwRight, marketEvent) {
@@ -588,6 +777,34 @@
       }
     }
 
+    setLiveState(state) {
+      if (!state || !state.players) return;
+      const leader = [...state.players].sort((a, b) => (b.trades_filled || 0) - (a.trades_filled || 0))[0];
+      this.players = state.players.slice(0, 4).map((p, idx) => ({
+        agent_id: p.agent_id,
+        persona: resolvePersona(p.agent_id, p.name, p.family, 0, p.is_human ? state.human_theme : ""),
+        nw: p.is_human ? (state.human ? state.human.net_worth : 300) : (typeof p.net_worth === "number" ? p.net_worth : null),
+        rep: p.reputation,
+        isLeader: leader && leader.agent_id === p.agent_id && (p.trades_filled || 0) > 0,
+        seat: this.seats[idx],
+      }));
+      this.flyingItems = [];
+      const last = state.last_round;
+      if (last && Array.isArray(last.fills)) {
+        last.fills.slice(0, 5).forEach((f) => {
+          const b = this.players.find((x) => x.agent_id === f.buyer_id);
+          const s = this.players.find((x) => x.agent_id === f.seller_id);
+          if (b && s) {
+            this.flyingItems.push({
+              fromX: s.seat.x + 16, fromY: s.seat.y + 16,
+              toX: b.seat.x + 16, toY: b.seat.y + 16,
+              t: 0, type: last.round_resource === "energy" ? "energy" : "data",
+            });
+          }
+        });
+      }
+    }
+
     _loop() {
       this.tick += 1;
       const ctx = this.ctx;
@@ -596,67 +813,8 @@
       ctx.imageSmoothingEnabled = false;
       ctx.scale(this.scale, this.scale);
 
-      // Arka plan atmosferi (makro şoklara duyarlı)
-      let bgTop = "#060d1f";
-      let bgBot = "#0f172a";
-      if (this.marketEvent === "energy_crisis") {
-        bgTop = this.tick % 40 < 20 ? "#2a0b12" : "#1a070c";
-        bgBot = "#1e1118";
-      } else if (this.marketEvent === "data_boom") {
-        bgTop = "#031a12";
-        bgBot = "#06211a";
-      } else if (this.marketEvent === "tariff_surge") {
-        bgTop = "#1f1606";
-        bgBot = "#17140d";
-      }
-      ctx.fillStyle = bgTop;
-      ctx.fillRect(0, 0, this.W, 74);
-      ctx.fillStyle = bgBot;
-      ctx.fillRect(0, 74, this.W, this.H - 74);
-
-      // Veri Patlaması: Matrix kod yağmuru
-      if (this.marketEvent === "data_boom") {
-        ctx.fillStyle = "rgba(34, 197, 94, 0.35)";
-        for (const col of this.rainCols) {
-          col.y = (col.y + col.sp) % 74;
-          ctx.fillRect(col.x, col.y, 2, 7);
-          ctx.fillRect(col.x, (col.y - 10 + 74) % 74, 2, 4);
-        }
-      } else {
-        // Yıldızlar
-        ctx.fillStyle = "rgba(226, 232, 240, 0.35)";
-        for (let i = 0; i < 16; i++) {
-          const sx = (i * 47 + 13) % this.W;
-          const sy = (i * 19 + 5) % 44;
-          if ((this.tick + i * 7) % 90 > 6) ctx.fillRect(sx, sy, 1, 1);
-        }
-      }
-
-      // Pazar zemin karoları
-      for (let tx = 0; tx < this.W; tx += 16) {
-        ctx.fillStyle = (tx / 16) % 2 === 0 ? "#1e293b" : "#162032";
-        ctx.fillRect(tx, 76, 16, 18);
-        ctx.fillStyle = "#0f172a";
-        ctx.fillRect(tx, 94, 16, 16);
-      }
-
-      // Orta ticaret masası
-      ctx.fillStyle = "#78350f";
-      ctx.fillRect(136, 68, 48, 8);
-      ctx.fillStyle = "#451a03";
-      ctx.fillRect(140, 76, 6, 10);
-      ctx.fillRect(174, 76, 6, 10);
-      ctx.fillStyle = "#f59e0b";
-      ctx.fillRect(156, 65, 8, 3);
-
-      // Meşaleler
-      const fCol = this.tick % 16 < 8 ? "#f59e0b" : "#fde047";
-      ctx.fillStyle = "#451a03";
-      ctx.fillRect(18, 56, 3, 20);
-      ctx.fillRect(299, 56, 3, 20);
-      ctx.fillStyle = fCol;
-      ctx.fillRect(17, 50, 5, 6);
-      ctx.fillRect(298, 50, 5, 6);
+      // Arka plan atmosferi (biyom + makro şok duyarlı)
+      drawBiomeBackground(ctx, this.W, this.H, this.biome, this.marketEvent, this.tick, this.rainCols);
 
       // Ofset & sönümleme
       this.leftOffset *= 0.9;
@@ -755,6 +913,32 @@
         return true;
       });
 
+      // Diyalog balonu (RPG tarzı)
+      if (this.dialogue && this.dialogue.life > 0) {
+        this.dialogue.life -= 1;
+        const bx = this.dialogue.side === "left" ? 12 : 168;
+        const bw = 140;
+        const by = 14;
+        ctx.fillStyle = "rgba(2, 6, 23, 0.92)";
+        ctx.fillRect(bx, by, bw, 24);
+        ctx.strokeStyle = this.dialogue.side === "left" ? this.left.color : this.right.color;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(bx + 0.5, by + 0.5, bw - 1, 23);
+        ctx.fillStyle = "#f8fafc";
+        ctx.textAlign = "left";
+        ctx.font = "bold 5.6px monospace";
+        const t = this.dialogue.text;
+        const mid = 36;
+        if (t.length <= mid) {
+          ctx.fillText(t, bx + 5, by + 14);
+        } else {
+          const sp = t.lastIndexOf(" ", mid);
+          const cut = sp > 12 ? sp : mid;
+          ctx.fillText(t.slice(0, cut), bx + 5, by + 10);
+          ctx.fillText(t.slice(cut).trim().slice(0, mid), bx + 5, by + 19);
+        }
+      }
+
       if (this.marketEvent !== "none") {
         const EV = { energy_crisis: "⚡ ENERJİ KRİZİ", data_boom: "◈ VERİ PATLAMASI", tariff_surge: "⚖ TARİFE ARTIŞI" };
         ctx.textAlign = "center";
@@ -763,6 +947,78 @@
         ctx.fillText(EV[this.marketEvent] || this.marketEvent, 160, 10);
       }
 
+      ctx.restore();
+      requestAnimationFrame(() => this._loop());
+    }
+  }
+
+  // Ana Menü Hareketli 16-bit Gece Pazar Meydanı
+  class TitleBackdropStage {
+    constructor(canvasEl) {
+      this.canvas = canvasEl;
+      this.ctx = canvasEl ? canvasEl.getContext("2d") : null;
+      this.W = 320;
+      this.H = 140;
+      this.tick = 0;
+      this.alive = true;
+      this.actors = [
+        { sprite: "witcher", x: 38, dir: 1, sp: 0.14, y: 84 },
+        { sprite: "fremen", x: 96, dir: -1, sp: 0.12, y: 86 },
+        { sprite: "pirate", x: 162, dir: 1, sp: 0.18, y: 82 },
+        { sprite: "detective", x: 222, dir: -1, sp: 0.11, y: 86 },
+        { sprite: "matrix", x: 274, dir: -1, sp: 0.15, y: 83 },
+      ];
+      if (this.ctx) this._loop();
+    }
+    destroy() { this.alive = false; }
+    _loop() {
+      if (!this.alive || !this.canvas || !this.canvas.isConnected) return;
+      this.tick += 1;
+      const ctx = this.ctx;
+      ctx.save();
+      ctx.imageSmoothingEnabled = false;
+      ctx.scale(this.canvas.width / this.W, this.canvas.height / this.H);
+
+      ctx.fillStyle = "#040814";
+      ctx.fillRect(0, 0, this.W, this.H);
+      // Yıldızlar
+      for (let i = 0; i < 36; i++) {
+        const sx = (i * 53 + 7) % this.W;
+        const sy = (i * 23 + 4) % 62;
+        ctx.fillStyle = (this.tick + i * 9) % 70 < 10 ? "#fde68a" : "rgba(226,232,240,0.45)";
+        ctx.fillRect(sx, sy, 1, 1);
+      }
+      // Uzak pazar siluetleri
+      ctx.fillStyle = "#0b1428";
+      ctx.fillRect(0, 62, 60, 42);
+      ctx.fillRect(58, 52, 54, 52);
+      ctx.fillRect(116, 46, 88, 58);
+      ctx.fillRect(208, 56, 52, 48);
+      ctx.fillRect(262, 60, 58, 44);
+      // Sıcak pencere ışıkları
+      ctx.fillStyle = "rgba(245, 158, 11, 0.55)";
+      for (const [wx, wy] of [[18, 74], [38, 74], [74, 66], [90, 66], [134, 60], [156, 60], [178, 60], [224, 68], [282, 72]]) {
+        ctx.fillRect(wx, wy, 6, 8);
+      }
+      // Zemin karoları
+      for (let tx = 0; tx < this.W; tx += 16) {
+        ctx.fillStyle = (tx / 16) % 2 === 0 ? "#162033" : "#111929";
+        ctx.fillRect(tx, 102, 16, 38);
+      }
+      // Süzülen kaynak kristalleri
+      const fy = Math.round(Math.sin(this.tick * 0.05) * 3);
+      drawItemIcon(ctx, "coin", 76, 32 + fy, 2);
+      drawItemIcon(ctx, "energy", 156, 22 - fy, 2);
+      drawItemIcon(ctx, "data", 236, 30 + fy, 2);
+
+      // Dolaşan ikonik karakterler
+      const frame = Math.floor(this.tick / 18) % 2;
+      for (const a of this.actors) {
+        a.x += a.dir * a.sp;
+        if (a.x < 12) a.dir = 1;
+        if (a.x > 292) a.dir = -1;
+        drawSprite(ctx, a.sprite, a.x, a.y, 1.5, a.dir < 0, frame, {});
+      }
       ctx.restore();
       requestAnimationFrame(() => this._loop());
     }
@@ -815,6 +1071,34 @@
       });
     }
 
+    setLiveState(state) {
+      if (!state || !state.players) return;
+      const leader = [...state.players].sort((a, b) => (b.trades_filled || 0) - (a.trades_filled || 0))[0];
+      this.players = state.players.slice(0, 4).map((p, idx) => ({
+        agent_id: p.agent_id,
+        persona: resolvePersona(p.agent_id, p.name, p.family, 0, p.is_human ? state.human_theme : ""),
+        nw: p.is_human ? (state.human ? state.human.net_worth : 300) : (typeof p.net_worth === "number" ? p.net_worth : null),
+        rep: p.reputation,
+        isLeader: leader && leader.agent_id === p.agent_id && (p.trades_filled || 0) > 0,
+        seat: this.seats[idx],
+      }));
+      this.flyingItems = [];
+      const last = state.last_round;
+      if (last && Array.isArray(last.fills)) {
+        last.fills.slice(0, 5).forEach((f) => {
+          const b = this.players.find((x) => x.agent_id === f.buyer_id);
+          const s = this.players.find((x) => x.agent_id === f.seller_id);
+          if (b && s) {
+            this.flyingItems.push({
+              fromX: s.seat.x + 16, fromY: s.seat.y + 16,
+              toX: b.seat.x + 16, toY: b.seat.y + 16,
+              t: 0, type: last.round_resource === "energy" ? "energy" : "data",
+            });
+          }
+        });
+      }
+    }
+
     _loop() {
       this.tick += 1;
       const ctx = this.ctx;
@@ -855,7 +1139,7 @@
         ctx.fillStyle = "#e2e8f0";
         ctx.fillText(p.persona.name.slice(0, 14), s.x + 16, s.y + 38);
         ctx.fillStyle = p.persona.color;
-        ctx.fillText(`Net:${p.nw.toFixed(0)}`, s.x + 16, s.y + 46);
+        ctx.fillText(p.nw !== null ? `Net:${p.nw.toFixed(0)}` : `Güven:%${Math.round((p.rep || 0.65) * 100)}`, s.x + 16, s.y + 46);
       });
 
       this.flyingItems.forEach((it) => {
@@ -902,10 +1186,12 @@
     PERSONAS,
     AVATAR_META,
     SPRITE_TEMPLATES,
+    BIOMES,
     resolvePersona,
     renderPortraitDataUrl,
     DuelCanvasStage,
     MarketCanvasStage,
+    TitleBackdropStage,
     renderStudioPreview,
     sfx,
   };

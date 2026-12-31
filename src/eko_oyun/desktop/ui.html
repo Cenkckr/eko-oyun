@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Eko Oyun — Strateji &amp; Ekonomi Arenası</title>
+<link rel="stylesheet" href="game.css">
 <style>
   :root {
     color-scheme: dark;
@@ -222,7 +223,8 @@
 </style>
 </head>
 <body>
-<div class="app-shell">
+<div id="gameModeRoot" class="game-mode-root"></div>
+<div id="simModeRoot" class="app-shell">
   <header>
     <div class="brand">
       <span class="brand-dot"></span>
@@ -233,6 +235,7 @@
     </div>
     <div class="header-actions">
       <span id="statusPill" class="status-pill">Hazır</span>
+      <button id="btnSwitchToGame" class="primary" type="button">🎮 Oyun Modu</button>
       <button id="btnSound" type="button" title="8-bit ses efektlerini aç/kapat">🔊 Ses: Açık</button>
       <button id="btnRules" type="button">? Kurallar &amp; Rehber</button>
       <button id="btnRunHeader" class="primary">Turnuvayı Çalıştır</button>
@@ -1797,13 +1800,48 @@ window.addEventListener("keydown", (e) => {
   if (e.key === "Escape") rulesModal.classList.remove("open");
 });
 
-async function bootstrap() {
-  updatePlayToggles();
-  if (!window.pywebview?.api) return;
+let simBootstrapped = false;
+
+async function ensureSimBootstrapped() {
+  if (simBootstrapped || !window.pywebview?.api) return;
+  simBootstrapped = true;
   const defaults = await window.pywebview.api.get_defaults();
   populateOpponents(defaults.opponents || []);
   await initStudio();
   await runTournamentAction();
+}
+
+function setAppMode(mode, simTab) {
+  const gameRoot = $("gameModeRoot");
+  const simRoot = $("simModeRoot");
+  if (mode === "sim") {
+    if (gameRoot) gameRoot.classList.remove("active");
+    if (simRoot) simRoot.style.display = "flex";
+    ensureSimBootstrapped().then(() => {
+      if (simTab) switchTab(simTab);
+    });
+  } else {
+    if (simRoot) simRoot.style.display = "none";
+    if (gameRoot) gameRoot.classList.add("active");
+    if (window.GameApp) window.GameApp.init();
+  }
+}
+
+window.EkoAppMode = { setMode: setAppMode };
+
+const btnSwitchToGame = $("btnSwitchToGame");
+if (btnSwitchToGame) {
+  btnSwitchToGame.addEventListener("click", () => setAppMode("game"));
+}
+
+async function bootstrap() {
+  updatePlayToggles();
+  if (!window.pywebview?.api) return;
+  let initialMode = "game";
+  if (typeof window.pywebview.api.get_initial_mode === "function") {
+    initialMode = await window.pywebview.api.get_initial_mode();
+  }
+  setAppMode(initialMode === "sim" ? "sim" : "game");
 }
 
 if (window.pywebview?.api) {
@@ -1812,5 +1850,6 @@ if (window.pywebview?.api) {
   window.addEventListener("pywebviewready", bootstrap);
 }
 </script>
+<script src="game_app.js"></script>
 </body>
 </html>

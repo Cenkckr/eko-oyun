@@ -4,6 +4,23 @@ Bu dosya; seanslar boyunca tamamlanan kilometre taşlarını, mimari kararları,
 
 ---
 
+## [2026-12-31 15:29] — Eko Oyun v4: Tam Ekran 16-bit Pixel-Art Tıkla-Oyna Oyun Modu
+- **Durum:** Tamamlandı
+- **Kapsam:**
+  - `src/eko_oyun/desktop/game_service.py`: `PLAYABLE_HEROES` (8 kahraman), `CAMPAIGN_STAGES` (7 aşama / 7 biyom), `RELIC_CATALOG` (8 relic), `GUILD_CONTRACTS` (3 kontrat), `GameDuelSession`, `HumanMarketSession` (oynanabilir 4 oyunculu ortak emir defterli Pazar Masası), `GameProfileManager` (`saves/profile.json`), `GameService`.
+  - `src/eko_oyun/desktop/api.py`, `launcher.py`, `cli.py`: `get_initial_mode()`, 14 `game_*` JS-API metodu, `eko-oyun app --mode game|sim`.
+  - `src/eko_oyun/desktop/pixel_arena.js`: 7 16-bit arena biyomu (`tavern`, `harbor`, `london`, `throne`, `dune`, `shadows`, `matrix`), `TitleBackdropStage`, `DuelCanvasStage.setBiome`/`showDialogue`, `MarketCanvasStage.setLiveState`, 16-bit pentatonik Web Audio BGM ve yeni SFX'ler.
+  - `src/eko_oyun/desktop/game.css`, `game_app.js`, `ui.html`: tam ekran mobil-tarzı tıkla-oyna oyun UI'ı (Ana Menü, Kahraman Seçimi, Şampiyona Haritası, Roguelike + 3'lü Relic Draft, Lonca & 4'lü Pazar, Hızlı Düello, Kartlı Düello Arenası, Zafer/Yenilgi kartı) + tek tıkla **Oyun Modu ⇄ Simülatör Modu** geçişi.
+  - `pyproject.toml`, `EkoOyun.spec`, `.gitignore`: `*.css` paketleme, `game.css`/`game_app.js` PyInstaller datas, `saves/` ignore.
+  - `tests/test_game_mode.py`: 6 yeni test.
+- **Doğrulama:**
+  - `pytest -v`: `48 passed in 2.18s`
+  - `mypy src tests`: `Success: no issues found in 38 source files`
+  - `ruff check src tests`: `All checks passed!`
+  - `pyinstaller --noconfirm EkoOyun.spec`: `dist\EkoOyun.exe` (`12,114,993` bayt)
+
+---
+
 ## [2026-12-31 15:20] — Pixel-Art Arena, İkonik Karakter Kadrosu & 8-Bit SFX
 - **Durum:** Tamamlandı
 - **Kapsam:**

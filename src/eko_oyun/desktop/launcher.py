@@ -8,7 +8,7 @@ from pathlib import Path
 from eko_oyun.desktop.api import DesktopApi
 
 
-def launch_app(workspace_root: Path | None = None) -> int:
+def launch_app(workspace_root: Path | None = None, start_mode: str = "game") -> int:
     """Eko Oyun WebView2 masaüstü penceresini açar."""
     try:
         import webview
@@ -29,7 +29,7 @@ def launch_app(workspace_root: Path | None = None) -> int:
         print(f"Hata: Arayüz dosyası bulunamadı: {ui_path}", file=sys.stderr)
         return 1
 
-    api = DesktopApi(workspace_root=workspace_root or Path.cwd())
+    api = DesktopApi(workspace_root=workspace_root or Path.cwd(), start_mode=start_mode)
     webview.create_window(
         "Eko Oyun — Strateji & Ekonomi Arenası",
         url=str(ui_path),

@@ -18,6 +18,7 @@ from eko_oyun.agents import (
     load_custom_agents,
 )
 from eko_oyun.config import EvolutionConfig, GameConfig, TournamentConfig
+from eko_oyun.desktop.game_service import GameService
 from eko_oyun.desktop.studio import (
     AVATAR_THEMES,
     STUDIO_PRESETS,
@@ -395,12 +396,22 @@ class HumanMatchSession:
 class DesktopApi:
     """pywebview üzerinden JS katmanına açılan saf Python köprü sınıfı."""
 
-    def __init__(self, workspace_root: Path | None = None) -> None:
+    def __init__(self, workspace_root: Path | None = None, start_mode: str = "game") -> None:
         self._workspace_root = (workspace_root or Path.cwd()).resolve()
+        self._start_mode = "sim" if start_mode == "sim" else "game"
         self._last_result: ArenaRunResult | None = None
         self._replays_by_id: dict[str, MatchReplay] = {}
         self._champion_meta: dict[str, Any] | None = None
         self._human_session: HumanMatchSession | None = None
+        self._game = GameService(
+            workspace_root=self._workspace_root,
+            resolve_opponent=self._resolve_opponent,
+            list_opponents=self._build_opponents_list,
+        )
+
+    def get_initial_mode(self) -> str:
+        """Uygulama açılış modunu döner ('game' veya 'sim')."""
+        return self._start_mode
 
     def _custom_dir(self) -> Path:
         return self._workspace_root / "examples" / "custom_agents"
@@ -787,3 +798,74 @@ class DesktopApi:
         if self._human_session is None:
             return {"ok": False, "errors": ["Önce yeni bir maç başlatın."]}
         return self._human_session.play_turn(stance, side, quantity, limit_price, signal)
+
+    # ------------------------------------------------------------------
+    # Eko Oyun v4 — Tam Ekran Pixel-Art Oyun Modu JS-API
+    # ------------------------------------------------------------------
+
+    def game_get_overview(self) -> dict[str, Any]:
+        return self._game.get_overview()
+
+    def game_update_profile(self, nickname: str, hero_theme: str) -> dict[str, Any]:
+        return self._game.update_profile(nickname, hero_theme)
+
+    def game_start_campaign(self, stage_id: str) -> dict[str, Any]:
+        return self._game.start_campaign_stage(stage_id)
+
+    def game_start_quick_duel(
+        self,
+        opponent_id: str,
+        rounds: int = 12,
+        biome: str = "tavern",
+        seed: int = 42,
+    ) -> dict[str, Any]:
+        return self._game.start_quick_duel(opponent_id, rounds=rounds, biome=biome, seed=seed)
+
+    def game_submit_duel_turn(
+        self,
+        stance: str,
+        side: str,
+        quantity: int,
+        limit_price: float,
+        signal: str = "none",
+    ) -> dict[str, Any]:
+        return self._game.submit_duel_turn(stance, side, quantity, limit_price, signal)
+
+    def game_roguelike_start(self, seed: int = 42) -> dict[str, Any]:
+        return self._game.start_roguelike(seed=seed)
+
+    def game_roguelike_battle(self) -> dict[str, Any]:
+        return self._game.start_roguelike_battle()
+
+    def game_roguelike_pick_relic(self, relic_id: str) -> dict[str, Any]:
+        return self._game.pick_roguelike_relic(relic_id)
+
+    def game_market_start(
+        self,
+        opponent_ids: list[str] | None = None,
+        rounds: int = 12,
+        seed: int = 42,
+    ) -> dict[str, Any]:
+        return self._game.start_market_match(opponent_ids=opponent_ids, rounds=rounds, seed=seed)
+
+    def game_market_turn(
+        self,
+        stance: str,
+        side: str,
+        quantity: int,
+        limit_price: float,
+        signal: str = "none",
+    ) -> dict[str, Any]:
+        return self._game.submit_market_turn(stance, side, quantity, limit_price, signal)
+
+    def game_guild_recruit(self, agent_id: str) -> dict[str, Any]:
+        return self._game.recruit_trader(agent_id)
+
+    def game_guild_upgrade(self) -> dict[str, Any]:
+        return self._game.upgrade_guild()
+
+    def game_guild_expedition(self, seed: int = 42) -> dict[str, Any]:
+        return self._game.run_guild_expedition(seed=seed)
+
+    def game_claim_contract(self, contract_id: str) -> dict[str, Any]:
+        return self._game.claim_contract(contract_id)

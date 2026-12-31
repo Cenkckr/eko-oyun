@@ -1,0 +1,444 @@
+/* Eko Oyun v4 — 16-bit Pixel-Art Tıkla-Oyna Oyun Modu Stilleri (Çevrimdışı) */
+
+.game-mode-root {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: #040814;
+  color: #f1f5f9;
+  display: none;
+  flex-direction: column;
+  overflow: hidden;
+  font-family: "Segoe UI", "Trebuchet MS", system-ui, sans-serif;
+}
+
+.game-mode-root.active {
+  display: flex;
+}
+
+/* Üst Oyun HUD Barı */
+.gm-hud {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 14px;
+  background: #0b1224;
+  border-bottom: 3px solid #1e293b;
+  box-shadow: 0 3px 0 #020617;
+  z-index: 5;
+  flex-wrap: wrap;
+}
+
+.gm-hud-left,
+.gm-hud-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.gm-logo {
+  font-weight: 900;
+  font-size: 1rem;
+  letter-spacing: 0.06em;
+  color: #facc15;
+  text-shadow: 2px 2px 0 #78350f;
+  cursor: pointer;
+  margin-right: 4px;
+}
+
+.gm-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  background: #0f172a;
+  border: 2px solid #334155;
+  box-shadow: 0 2px 0 #020617;
+  border-radius: 6px;
+  font-weight: 700;
+  font-size: 0.82rem;
+}
+
+.gm-pill.gold { color: #fde047; border-color: #b45309; }
+.gm-pill.trophy { color: #67e8f9; border-color: #0e7490; }
+
+.gm-avatar-sm {
+  width: 24px;
+  height: 24px;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  border: 2px solid #38bdf8;
+  border-radius: 4px;
+  background: #020617;
+}
+
+/* 3D Retro Tıkla-Oyna Butonlar */
+.gm-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 7px;
+  border: 2px solid #475569;
+  background: #1e293b;
+  color: #f8fafc;
+  font-weight: 800;
+  font-size: 0.82rem;
+  cursor: pointer;
+  box-shadow: 0 3px 0 #0f172a;
+  transition: transform 0.06s, box-shadow 0.06s, filter 0.1s;
+  user-select: none;
+}
+
+.gm-btn:hover:not(:disabled) { filter: brightness(1.12); }
+.gm-btn:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 0 0 #0f172a; }
+.gm-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+.gm-btn.primary { background: #0284c7; border-color: #38bdf8; box-shadow: 0 3px 0 #075985; }
+.gm-btn.gold { background: #d97706; border-color: #fcd34d; color: #0f172a; box-shadow: 0 3px 0 #78350f; }
+.gm-btn.green { background: #059669; border-color: #34d399; box-shadow: 0 3px 0 #064e3b; }
+.gm-btn.red { background: #dc2626; border-color: #fca5a5; box-shadow: 0 3px 0 #7f1d1d; }
+.gm-btn.purple { background: #7c3aed; border-color: #c4b5fd; box-shadow: 0 3px 0 #4c1d95; }
+
+.gm-btn.lg { padding: 12px 22px; font-size: 1rem; border-width: 3px; }
+.gm-btn.selected { outline: 3px solid #facc15; outline-offset: 1px; filter: brightness(1.15); }
+
+/* Ana Ekran Alanı */
+.gm-body {
+  position: relative;
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 16px 20px 28px;
+}
+
+.gm-screen {
+  max-width: 1180px;
+  margin: 0 auto;
+  position: relative;
+  z-index: 2;
+}
+
+/* Ana Menü Arka Planı */
+.gm-backdrop-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  z-index: 0;
+  opacity: 0.48;
+  pointer-events: none;
+}
+
+.gm-hero-banner {
+  text-align: center;
+  padding: 14px 10px 18px;
+}
+
+.gm-title-big {
+  margin: 0;
+  font-size: 2.35rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  color: #facc15;
+  text-shadow: 4px 4px 0 #78350f, 0 0 24px rgba(250, 204, 21, 0.35);
+}
+
+.gm-subtitle {
+  margin: 6px 0 0;
+  color: #cbd5e1;
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+/* 4 Büyük Mod Kartı */
+.gm-mode-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 14px;
+  margin-top: 12px;
+}
+
+.gm-mode-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 18px 16px;
+  border-radius: 12px;
+  border: 3px solid #334155;
+  background: rgba(15, 23, 42, 0.92);
+  box-shadow: 0 5px 0 #020617;
+  cursor: pointer;
+  text-align: left;
+  color: #f8fafc;
+  transition: transform 0.08s, border-color 0.12s;
+}
+
+.gm-mode-card:hover { transform: translateY(-3px); border-color: #facc15; }
+.gm-mode-card:active { transform: translateY(3px); box-shadow: 0 1px 0 #020617; }
+.gm-mode-card .gm-mc-icon { font-size: 2rem; }
+.gm-mode-card h3 { margin: 0; font-size: 1.12rem; color: #f8fafc; }
+.gm-mode-card p { margin: 0; font-size: 0.82rem; color: #94a3b8; line-height: 1.4; }
+.gm-mode-card .gm-mc-tag {
+  display: inline-block; align-self: flex-start; padding: 3px 9px; border-radius: 999px;
+  font-size: 0.72rem; font-weight: 800; background: #1e293b; color: #fde047;
+}
+
+.gm-mode-card.c-gold { border-color: #d97706; }
+.gm-mode-card.c-red { border-color: #ef4444; }
+.gm-mode-card.c-green { border-color: #10b981; }
+.gm-mode-card.c-blue { border-color: #38bdf8; }
+
+.gm-home-footer {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 20px;
+}
+
+/* Piksel Panel */
+.gm-panel {
+  background: rgba(15, 23, 42, 0.95);
+  border: 3px solid #334155;
+  box-shadow: 0 4px 0 #020617;
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin-bottom: 14px;
+}
+
+.gm-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.gm-panel-head h2 { margin: 0; font-size: 1.2rem; color: #facc15; }
+
+/* Grid Kartları (Kahraman, Aşama, Relic, Lonca) */
+.gm-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+  gap: 12px;
+}
+
+.gm-card {
+  background: #0b1120;
+  border: 2px solid #334155;
+  border-radius: 10px;
+  padding: 12px;
+  box-shadow: 0 3px 0 #020617;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.gm-card.locked { opacity: 0.5; filter: grayscale(0.7); }
+.gm-card.selected { border-color: #facc15; box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.35), 0 3px 0 #78350f; }
+.gm-card.boss { border-color: #ef4444; background: #1a0d16; }
+
+.gm-portrait-lg {
+  width: 64px;
+  height: 64px;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  border-radius: 6px;
+  border: 2px solid #475569;
+  background: #020617;
+  align-self: center;
+}
+
+.gm-stars { color: #facc15; font-size: 1.05rem; letter-spacing: 2px; }
+
+/* Düello Arenası */
+.gm-duel-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.gm-duel-canvas {
+  width: 100%;
+  max-height: 290px;
+  height: auto;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  border: 3px solid #334155;
+  border-radius: 10px;
+  background: #020617;
+  display: block;
+}
+
+.gm-stats-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+  gap: 8px;
+  margin: 10px 0;
+}
+
+.gm-stat-tile {
+  background: #0b1120;
+  border: 2px solid #334155;
+  border-radius: 8px;
+  padding: 7px 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 800;
+}
+
+.gm-stat-tile .lbl { color: #94a3b8; font-size: 0.74rem; }
+.gm-stat-tile .val { font-size: 0.96rem; color: #f8fafc; }
+
+/* Tıkla-Oyna Aksiyon Destesi */
+.gm-deck {
+  background: #0b1224;
+  border: 3px solid #334155;
+  border-radius: 10px;
+  padding: 12px;
+  box-shadow: 0 4px 0 #020617;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.gm-deck-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.gm-deck-label {
+  min-width: 72px;
+  font-weight: 800;
+  font-size: 0.76rem;
+  text-transform: uppercase;
+  color: #94a3b8;
+  letter-spacing: 0.04em;
+}
+
+.gm-play-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-top: 6px;
+  border-top: 2px solid #1e293b;
+}
+
+.gm-preview {
+  flex: 1;
+  font-size: 0.82rem;
+  color: #bae6fd;
+  font-weight: 600;
+}
+
+.gm-chips {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+
+.gm-chip {
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: #0f172a;
+  border: 1px solid #334155;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #cbd5e1;
+}
+
+.gm-chip.good { border-color: #10b981; color: #6ee7b7; }
+.gm-chip.bad { border-color: #ef4444; color: #fca5a5; }
+.gm-chip.warn { border-color: #f59e0b; color: #fde68a; }
+
+.gm-relic-bar {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.gm-relic-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: #1e1b4b;
+  border: 2px solid #8b5cf6;
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: #e9d5ff;
+}
+
+/* Zafer / Yenilgi Kartı */
+.gm-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(2, 6, 23, 0.84);
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+}
+
+.gm-result-card {
+  width: 100%;
+  max-width: 540px;
+  background: #0f172a;
+  border: 4px solid #facc15;
+  box-shadow: 0 8px 0 #020617;
+  border-radius: 14px;
+  padding: 20px;
+  text-align: center;
+}
+
+.gm-result-card.loss { border-color: #ef4444; }
+.gm-result-card h2 { margin: 0 0 8px; font-size: 1.65rem; color: #facc15; }
+.gm-result-card.loss h2 { color: #fca5a5; }
+
+.gm-toast {
+  position: fixed;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #0f172a;
+  border: 2px solid #facc15;
+  color: #fef08a;
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-weight: 800;
+  font-size: 0.84rem;
+  z-index: 95;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6);
+}
+
+.gm-text-input {
+  background: #020617;
+  border: 2px solid #334155;
+  border-radius: 7px;
+  padding: 7px 10px;
+  color: #f8fafc;
+  font-weight: 700;
+  font-size: 0.88rem;
+}
+
+.gm-heart { font-size: 1.05rem; }
+.gm-muted { color: #94a3b8; font-size: 0.82rem; }

@@ -93,7 +93,13 @@ def _build_parser() -> argparse.ArgumentParser:
     rep_p.add_argument("--file", type=Path, required=True, help="replays.json dosya yolu")
     rep_p.add_argument("--match-id", type=str, required=True, help="Görüntülenecek match_id")
 
-    sub.add_parser("app", help="pywebview (WebView2) masaüstü uygulamasını başlatır.")
+    app_p = sub.add_parser("app", help="pywebview (WebView2) masaüstü uygulamasını başlatır.")
+    app_p.add_argument(
+        "--mode",
+        choices=("game", "sim"),
+        default="game",
+        help="Açılış modu: game (Pixel-Art oyun) veya sim (metin/analiz paneli)",
+    )
     return parser
 
 
@@ -293,5 +299,5 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.command == "app":
         from eko_oyun.desktop.launcher import launch_app
 
-        return launch_app()
+        return launch_app(start_mode=args.mode)
     return 2
