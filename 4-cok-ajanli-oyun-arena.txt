@@ -1,0 +1,11 @@
+Stratejilerin birbiriyle yarıştığı ve sezonlar boyunca evrimleştiği çok ajanlı bir oyun/ekonomi simülasyon arenası kurmak istiyorum (Python).
+
+Amaç: Kuralları net, tam bilgi içermeyen veya stratejik derinliği olan bir oyunda (ör. basitleştirilmiş Poker, Iterated Prisoner's Dilemma + kaynak ticareti veya yapay borsa piyasası) ajan botlarını turnuva usulü yarıştırmak, Elo/skor hesaplamak ve her sezon sonunda kaybedenleri eleyip kazanan stratejileri mutasyon/çaprazlama ile geliştirmek.
+
+Gereksinimler:
+- Deterministik (seed destekli) oyun motoru ve kural doğrulayıcı.
+- Ortak ajan arayüzü: kural tabanlı, istatistiksel ve evrimleşen stratejiler aynı arenada yarışabilsin.
+- Turnuva yöneticisi: round-robin / İsviçre usulü maçlar, Elo sıralaması, maç tekrar kayıtları (replay) ve meta analizi (hangi strateji hangisini yeniyor).
+- Basit bir CLI veya hafif web/HTML rapor çıktısı ile sezonlar arası meta değişimini görselleştirme.
+
+Önce oyun kurallarını netleştirip çekirdek motoru ve 4 farklı başlangıç ajanını kur, ardından 5 sezonluk örnek turnuvayı çalıştırıp sonuçları doğrula.
