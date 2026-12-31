@@ -10,7 +10,7 @@
 ## 📝 Canlı Çalışma Notları (Active Workspace Log)
 *(Aktif görev yürütülürken buraya yazılır; görev doğrulanıp kapanınca aşağıdaki 4 satıra sıfırlanır)*
 
-- **Son Tamamlanan Görev:** Proje başlangıç kurulumu (2026-12-31 14:28)
-- **Son Güncelleme:** 2026-12-31 14:28
-- **Doğrulama Özeti:** İlk proje iskeleti oluşturuldu ve doğrulandı.
+- **Son Tamamlanan Görev:** v1 Çekirdek Arena, 4+6 Hibrit Evrim ve 5 Sezonluk Demo (2026-12-31 14:38)
+- **Son Güncelleme:** 2026-12-31 14:38
+- **Doğrulama Özeti:** `pytest` 13 passed, `ruff check` temiz, `mypy` 0 hata, 5 sezonluk demo (450 maç) ve `replay`/İsviçre smoke koşumu geçti.
 - **Durum:** Hazır / Temiz

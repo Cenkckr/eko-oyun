@@ -8,7 +8,7 @@
 
 ## 1. Proje Özeti
 
-<Projenin amacını, teknoloji yığınını ve ana giriş noktasını 1 kısa paragrafta özetle.>
+**Eko Oyun**, deterministik (seed destekli), eksik-bilgili ve hibrit evrimsel çok ajanlı kaynak ticaretli strateji (IPD + bilateral kaynak takası) simülasyon arenasıdır. Saf Python 3.12 standart kütüphanesiyle geliştirilmiştir (`pyproject.toml`, `src/eko_oyun/`). Ana giriş noktası `eko-oyun` (`python -m eko_oyun run` / `replay`) CLI'ıdır; her turnuva sonunda `tournament_summary.json`, `replays.json` ve çevrimdışı çalışan tek dosyalık `arena_report.html` üretir.
 
 ---
 
@@ -16,12 +16,12 @@
 
 Ajanlar aşağıdaki doğrulama ve geliştirme komutlarını kullanıcı onayı sormadan çalıştırabilir:
 
-- **install:** `<ör. pnpm install / pip install -e .>`
-- **dev:** `<ör. pnpm dev>`
-- **test:** `<ör. pnpm test / pytest>`
-- **typecheck:** `<ör. pnpm tsc --noEmit / mypy .>`
-- **lint:** `<ör. pnpm lint / ruff check .>`
-- **build:** `<ör. pnpm build>`
+- **install:** `.venv\Scripts\python.exe -m pip install -e ".[dev]"`
+- **dev:** `.venv\Scripts\python.exe -m eko_oyun run --seasons 5 --seed 42 --output-dir reports/season5_demo`
+- **test:** `.venv\Scripts\pytest.exe -v`
+- **typecheck:** `.venv\Scripts\mypy.exe src tests`
+- **lint:** `.venv\Scripts\ruff.exe check src tests`
+- **build:** `.venv\Scripts\python.exe -m eko_oyun --help`
 
 ---
 
@@ -38,9 +38,9 @@ Ajanlar aşağıdaki doğrulama ve geliştirme komutlarını kullanıcı onayı 
 
 Paralel çalışmada her worker yalnızca atandığı kulvara yazar:
 
-- `<ör. src/api/>` → `@api`
-- `<ör. src/ui/>` → `@ui`
-- `<ör. tests/>` → `@tests`
+- `src/eko_oyun/` → `@engine` (motor, modeller, doğrulayıcı, ajanlar, turnuva, meta, HTML rapor, CLI)
+- `tests/` → `@tests` (pytest doğrulama paketi)
+- `reports/` → `@reports` (turnuva çıktıları ve ilerleme arşivi)
 - **Korumalı Yollar:** `CONST.md`, `.env*`, `auth/`, `billing/`, `migrations/` ve altyapı/CI dosyaları `@verifier` veya kullanıcı onayı olmadan değiştirilemez.
 
 ---

@@ -7,6 +7,4 @@
 ---
 
 ## Ham Fikirler ve Tartışma Notları
-- **[2026-12-31 14:28] Proje Başlangıç Beyin Fırtınası:**
-  - Proje adı: eko oyun
-  - Başlangıç vizyonu ve ilk araştırma notları buraya eklenir.
+- *(Şu an açık ham fikir yok; ilk vizyon `4-cok-ajanli-oyun-arena.txt` üzerinden v1 uygulamasına dönüştürüldü ve backlog'a taşındı.)*
