@@ -4,6 +4,20 @@ Bu dosya; seanslar boyunca tamamlanan kilometre taşlarını, mimari kararları,
 
 ---
 
+## [2026-12-31 15:42] — Eko Oyun v4.2: 24×24 HD 16-bit Pixel-Art Karakter Yükseltmesi
+- **Durum:** Tamamlandı
+- **Kapsam:**
+  - `src/eko_oyun/desktop/pixel_arena.js`: 10 karakter sprite'ı (`witcher`, `fremen`, `noble`, `lannister`, `matrix`, `pirate`, `detective`, `assassin`, `evo`, `cyber`) 16×16'dan el yapımı 24×24 HD 16-bit pixel-art'a yükseltildi (3 tonlu gölgelendirme + ikonik detaylar). `drawSprite` içine otomatik 1-piksel koyu kontur (`#050811`), zemin gölgesi, ayakları yerde sabit nefes alma (`torsoCut`) ve canlı parıltı efektleri eklendi. `renderPortraitDataUrl` 96×96 degrade + aura çerçeveli RPG portre üretiyor.
+  - `src/eko_oyun/desktop/game_app.js`, `game.css`: 96×96 portreler, 84×84 keskin kart portreleri, `max-height: 320px` düello sahnesi.
+  - `tests/test_pixel_arena.py`: `test_all_sprites_are_24x24_hd_pixel_art` eklendi.
+- **Doğrulama:**
+  - `pytest -v`: `53 passed in 2.38s`
+  - `mypy src tests`: `Success: no issues found in 40 source files`
+  - `ruff check src tests`: `All checks passed!`
+  - `pyinstaller --noconfirm EkoOyun.spec`: `dist\EkoOyun.exe` (`12,135,837` bayt)
+
+---
+
 ## [2026-12-31 15:40] — Eko Oyun v4.1: `📺 Eko Dizi` Canlı Sezon İzleyici Modu (Ana Mod)
 - **Durum:** Tamamlandı
 - **Kapsam:**

@@ -2,252 +2,358 @@
 (function () {
   "use strict";
 
-  // 16x16 el yapımı piksel karakter şablonları ('.' saydam)
+  // 24x24 el yapımı HD 16-bit piksel karakter şablonları ('.' saydam)
   const SPRITE_TEMPLATES = {
     witcher: {
       palette: {
-        H: "#f1f5f9", h: "#cbd5e1", S: "#e2b89b", E: "#facc15",
-        A: "#1e293b", a: "#334155", M: "#64748b", B: "#78350f",
-        W: "#e2e8f0", G: "#d97706",
+        H: "#f8fafc", h: "#cbd5e1", d: "#94a3b8",
+        S: "#eac5a6", s: "#c99b7a", K: "#991b1b",
+        E: "#facc15", e: "#713f12",
+        A: "#1e293b", a: "#334155", n: "#0f172a",
+        M: "#94a3b8", m: "#475569", W: "#f1f5f9",
+        B: "#78350f", b: "#451a03", G: "#f59e0b",
       },
       rows: [
-        "....HHHHH...W...",
-        "...HHHHHHH.W....",
-        "..HHhSSShH.W.M..",
-        "..HhSESEShW.M...",
-        "...hSSSSSh.M....",
-        "...hhSSShh.B....",
-        "..GAAAAAAAG.....",
-        ".AAAaAAAaAAA....",
-        ".AAaAAMAaAAA....",
-        ".AAaAAAAAaAA....",
-        ".B.BBBBBBB.B....",
-        "...AA...AA......",
-        "...AA...AA......",
-        "...aA...Aa......",
-        "..BBB...BBB.....",
-        "................",
+        "..................W.M...",
+        "........HHHHH....W..M...",
+        ".......HHHHHHH..W..M....",
+        "......HHhhhhhHHW..M.....",
+        ".....HHhSSSSShHW.M......",
+        ".....HhSEeSeEShWM.......",
+        ".....HhSKSSSSShhB.......",
+        "......hSSSSsSSh.b.......",
+        "......dhSSsSShd.........",
+        ".....GGdAAAAAdGG........",
+        "....AAAaAAMAAaAAA.......",
+        "...AAaAAaAMAaAAaAA......",
+        "...AAaAAAAAAAAAaAA......",
+        "...nAaAAaAAAaAAaAn......",
+        "...AA.BBBBGBBBB.AA......",
+        "...nB.bbAAAAAbb.Bn......",
+        "......AAAAAAAAA.........",
+        "......AAaAAAaAA.........",
+        "......AAa...aAA.........",
+        "......AAA...AAA.........",
+        "......nAn...nAn.........",
+        "......BBB...BBB.........",
+        ".....BBBB...BBBB........",
+        "........................",
       ],
     },
     fremen: {
       palette: {
-        H: "#3b2314", S: "#d4a574", E: "#38bdf8", e: "#0284c7",
-        C: "#92623a", c: "#6b4226", A: "#1f2937", a: "#374151",
-        T: "#60a5fa", B: "#0f172a",
+        C: "#a1622a", c: "#784421", d: "#4a2711",
+        H: "#3b2314", h: "#5c3820",
+        S: "#ddb082", s: "#b58458",
+        E: "#38bdf8", e: "#e0f2fe",
+        A: "#1f2937", a: "#374151", n: "#0f172a",
+        T: "#60a5fa", K: "#e2e8f0", G: "#d97706",
       },
       rows: [
-        "....CCCCC.......",
-        "...CHHHHCC......",
-        "..CHCSSSCC......",
-        "..CCcESECc......",
-        "...CSSTSSc......",
-        "...CCCCCCc......",
-        "..CCAAAAACC.....",
-        ".CCCAAaAACCC....",
-        ".CC.AAaAA.CC....",
-        ".C..AAAAA..C....",
-        "....AaAaA.......",
-        "...AA...AA......",
-        "...AA...AA......",
-        "...BB...BB......",
-        "..BBB...BBB.....",
-        "................",
+        "........................",
+        "........CCCCCC..........",
+        ".......CCccccCC.........",
+        "......CCHhhhhHCC........",
+        ".....CCCHSSSSSCC........",
+        ".....CCcSeESeEcC........",
+        ".....CCcSSSSSsCC........",
+        "......CCsTTTSsC.........",
+        "......cCCccccCC.........",
+        ".....CCCCAAAACCC........",
+        "....CCCcAAaAAcCCC.......",
+        "...CCCcAAaTaAAcCCC......",
+        "...CCc.AAAAAAA.cCC......",
+        "...CC..AAaAaAA..CC......",
+        "...c...nAAAAAn..K.......",
+        ".......BBGGGBB..K.......",
+        ".......AAaAaAA..G.......",
+        ".......AA...AA..........",
+        ".......AA...AA..........",
+        ".......aA...Aa..........",
+        ".......nn...nn..........",
+        ".......AA...AA..........",
+        "......nAA...AAn.........",
+        "........................",
       ],
     },
     noble: {
       palette: {
-        H: "#1f2937", h: "#4b5563", S: "#e2b89b", E: "#0f172a",
-        C: "#581c87", c: "#3b0764", G: "#f59e0b", A: "#1e1b4b",
-        R: "#be123c", B: "#0f172a",
+        H: "#1e293b", h: "#475569",
+        S: "#ecc7a8", s: "#c49674",
+        E: "#0f172a", e: "#475569",
+        C: "#6b21a8", c: "#4c1d95", d: "#2e1065",
+        G: "#facc15", g: "#b45309",
+        A: "#1e1b4b", a: "#312e81",
+        R: "#be123c", M: "#cbd5e1",
       },
       rows: [
-        "....HHHHH.......",
-        "...HHhhhHH......",
-        "...HSSSSSH......",
-        "...HSE.ESH......",
-        "...HSSHSSH......",
-        "....SSSSS.......",
-        "..CCHCGCHCC.....",
-        ".CCCARARACCC....",
-        ".CCcAAAAAACC....",
-        ".CCcAAAAAcCC....",
-        "..CcRRRRRcC.....",
-        "...AA...AA......",
-        "...AA...AA......",
-        "...cA...Ac......",
-        "..BBB...BBB.....",
-        "................",
+        "........................",
+        "........HHHHH...........",
+        ".......HHhhhHH..........",
+        "......HHhHHHhhH.........",
+        "......HHSSSSSHH.........",
+        "......HSEeSeESH.........",
+        "......HSSSSSSSH.........",
+        ".......SSsHsSS..........",
+        ".......sSsHsSs..........",
+        ".....CCdCGGGCdCC........",
+        "....CCCcARARAcCCC.......",
+        "...CCCcAARARAAcCCC......",
+        "...CCc.AAgGgAA.cCC......",
+        "...CCc.AAAAAAA.cCC...M..",
+        "...Cc..AaAAAaA..cC..M...",
+        "...c...dRRRRRd..G..M....",
+        ".......AAAAAAA..........",
+        ".......AA...AA..........",
+        ".......AA...AA..........",
+        ".......aA...Aa..........",
+        ".......dd...dd..........",
+        ".......AA...AA..........",
+        "......ddd...ddd.........",
+        "........................",
       ],
     },
     lannister: {
       palette: {
-        H: "#facc15", h: "#ca8a04", S: "#e8be9e", E: "#16a34a",
-        R: "#991b1b", r: "#7f1d1d", G: "#f59e0b", g: "#fef08a",
-        B: "#451a03",
+        H: "#facc15", h: "#eab308", d: "#a16207",
+        S: "#ecc7a8", s: "#c99b7a", K: "#991b1b",
+        E: "#16a34a", e: "#052e16",
+        R: "#b91c1c", r: "#7f1d1d", n: "#450a0a",
+        G: "#f59e0b", g: "#fef08a", B: "#451a03",
       },
       rows: [
-        "................",
-        "....HHHHH.......",
-        "...HHhhhHH......",
-        "...HSSSSSH......",
-        "...HSE.ESH......",
-        "...HSSHSSH......",
-        "....SSSSS...g...",
-        "..GRRRRRRG.GGG..",
-        ".RRRGRGRRR..G...",
-        ".RRrRRRRrR..G...",
-        "..GrRRRRrG......",
-        "...rR...Rr......",
-        "...rR...Rr......",
-        "...BB...BB......",
-        "..BBB...BBB.....",
-        "................",
+        "........................",
+        "........................",
+        "........................",
+        "........HHHHH...........",
+        ".......HHhhhHH..........",
+        "......HHdHHHddH.........",
+        "......HHSSSSSHH.........",
+        "......HSEeSeESH.........",
+        "......HSSKSSSSH.........",
+        ".......sSSsSSs.....g....",
+        ".......dSSSSSd....GGG...",
+        ".....GGRRRRRRRGG..gGg...",
+        "....RRRGRGRGRRRR...G....",
+        "...RRRrRRRRRRrRRR..G....",
+        "...RRRrRGGGGGRrRR..G....",
+        "...nn..rRRRRRr..G.......",
+        ".......BBBBBBB..........",
+        ".......rR...Rr..........",
+        ".......rR...Rr..........",
+        ".......nn...nn..........",
+        ".......BB...BB..........",
+        "......BBB...BBB.........",
+        "......nnn...nnn.........",
+        "........................",
       ],
     },
     matrix: {
       palette: {
-        H: "#09090b", S: "#e5c29f", E: "#22c55e", G: "#020617",
-        C: "#111827", c: "#1f2937", T: "#0f172a", g: "#16a34a",
+        H: "#09090b", h: "#27272a",
+        S: "#ecc7a8", s: "#c49674",
+        G: "#020617", g: "#22c55e", e: "#86efac",
+        C: "#111827", c: "#1f2937", d: "#030712",
+        T: "#0f172a", M: "#334155",
       },
       rows: [
-        "....HHHHH.......",
-        "...HHHHHHH......",
-        "...HSSSSSH......",
-        "...GGGGGGG......",
-        "...GGeSeGG......",
-        "....SSSSS.......",
-        "..CCCCCCCCc.....",
-        ".CCCcCCCcCCC....",
-        ".CCCcTgTcCCC....",
-        ".CCCcCCCcCCC....",
-        ".CCCc...cCCC....",
-        ".CCC.....CCC....",
-        "..CC.....CC.....",
-        "..TT.....TT.....",
-        ".TTT.....TTT....",
-        "................",
+        "........................",
+        "........HHHHH...........",
+        ".......HHhhhHH..........",
+        "......HHHHHHHHH.........",
+        "......HHSSSSSHH.........",
+        "......GGGGGGGGG.........",
+        "......GGgSSgSGG.........",
+        ".......SSSSsSS..........",
+        ".......sSSSSSs..........",
+        ".....dCCCCCCCCCd........",
+        "....CCCcCCgCCcCCC.......",
+        "...CCCcCCCTCTcCCCC......",
+        "...CCCcCCTTTTcCCCC......",
+        "...CCCcCCCMMCcCCCC......",
+        "...CCCdCCCCCCCdCCC......",
+        "...CCC..cCCCc..CCC......",
+        "...CCC..c...c..CCC......",
+        "...CCC..C...C..CCC......",
+        "...CCC..C...C..CCC......",
+        "...dCC..c...c..CCd......",
+        "........T...T...........",
+        "........T...T...........",
+        ".......TT...TT..........",
+        "........................",
       ],
     },
     pirate: {
       palette: {
-        H: "#1c1917", h: "#44403c", R: "#dc2626", S: "#d6a47d",
-        E: "#0f172a", G: "#f59e0b", W: "#f1f5f9", C: "#78350f",
-        B: "#292524",
+        H: "#1c1917", h: "#44403c",
+        R: "#dc2626", r: "#991b1b",
+        S: "#dba980", s: "#b07d56",
+        E: "#0f172a", G: "#facc15", g: "#b45309",
+        W: "#f8fafc", w: "#cbd5e1",
+        C: "#78350f", c: "#451a03", B: "#292524",
       },
       rows: [
-        "..HHHHHHHHH.....",
-        ".HHHhGGGhHHH....",
-        "..RRRRRRRRR.....",
-        "..HSSSSSSSH.....",
-        "..HSE.E.ESH.....",
-        "..H.SHSHS.H.....",
-        "..H.SSSSS.H.....",
-        "..CWWWWWWWC.....",
-        ".CCCWWGWWCCC....",
-        ".CC.WWWWW.CC....",
-        "....BBGBB.......",
-        "...CC...CC......",
-        "...CC...CC......",
-        "...BB...BB......",
-        "..BBB...BBB.....",
-        "................",
+        "........................",
+        "......HHHHHHHHH.........",
+        "....HHHHhGGGhHHHH.......",
+        "...HHhHHHHHHHHHhHH......",
+        ".....RRRRrRrRRRR........",
+        ".....HHSSSSSSSHH........",
+        ".....HhSE.S.EShH........",
+        ".....HhSSsSsSShH........",
+        ".....H.sSHSHSs.H........",
+        ".....H..SSSSS..H........",
+        ".....CCWWWWWWWCC........",
+        "....CCCwWWGWWwCCC.......",
+        "...CCCcWWWWWWWcCCC......",
+        "...CCc.wWWWWWw.cCC......",
+        "...cc..BBBGBBB..cc......",
+        ".......cCBBBCc..........",
+        ".......CC...CC..........",
+        ".......CC...CC..........",
+        ".......cC...Cc..........",
+        ".......BB...BB..........",
+        ".......BB...BB..........",
+        "......BBB...BBB.........",
+        "......ccc...ccc.........",
+        "........................",
       ],
     },
     detective: {
       palette: {
-        H: "#78350f", h: "#92400e", S: "#e8be9e", E: "#0f172a",
-        C: "#57534e", c: "#44403c", G: "#f59e0b", L: "#bae6fd",
-        B: "#292524",
+        H: "#92400e", h: "#b45309", d: "#78350f",
+        S: "#ecc7a8", s: "#c49674",
+        E: "#0f172a", C: "#78716c", c: "#57534e", n: "#292524",
+        G: "#facc15", L: "#bae6fd", l: "#e0f2fe",
+        B: "#451a03", M: "#cbd5e1",
       },
       rows: [
-        "...HHHHHHH......",
-        "..HHhhhhhHH.....",
-        ".HHHHHHHHHHH....",
-        "...SSSSSSS......",
-        "...SE.E.ES...GG.",
-        "...SSSSSSS..GLLG",
-        "....SSSSS...GLLG",
-        "..CCCCCCCCC..GG.",
-        ".CCCcCCCcCCC.B..",
-        ".CCCcCCGcCCC....",
-        ".CC.cCCCc.CC....",
-        "...CC...CC......",
-        "...CC...CC......",
-        "...BB...BB......",
-        "..BBB...BBB.....",
-        "................",
+        "........................",
+        ".......HHHHHHH..........",
+        "......HHhhhhhHH.........",
+        ".....HHhHHHHHhHH........",
+        "....dddHHHHHHHddd.......",
+        "......SSSSSSSSS.........",
+        "......SSE.S.ESS.....GG..",
+        "......SSsSSSsSS....GLLG.",
+        ".......SSSSSSS....GlLLG.",
+        ".......sSSBBsS.....GLlG.",
+        ".....CCCCCCCCCCC...GGG..",
+        "....CCCcCCCCCcCCC...B...",
+        "...CCCcCCcGcCCcCCC.B....",
+        "...CCc.CCcCcCC.cCC......",
+        "...nn..CCnCnCC..nn......",
+        ".......CCCcCCC..........",
+        ".......CC...CC..........",
+        ".......CC...CC..........",
+        ".......cC...Cc..........",
+        ".......nn...nn..........",
+        ".......BB...BB..........",
+        "......BBB...BBB.........",
+        "......nnn...nnn.........",
+        "........................",
       ],
     },
     assassin: {
       palette: {
-        W: "#f8fafc", w: "#cbd5e1", S: "#d6a47d", E: "#0f172a",
-        R: "#dc2626", r: "#991b1b", A: "#e2e8f0", B: "#334155",
+        W: "#f8fafc", w: "#cbd5e1", d: "#64748b",
+        S: "#dba980", s: "#9c6d4a",
+        E: "#0f172a", R: "#dc2626", r: "#991b1b",
+        A: "#e2e8f0", B: "#334155", M: "#e2e8f0",
       },
       rows: [
-        ".....WWW........",
-        "....WWWWW.......",
-        "...WWWwWWW......",
-        "..WWSSWSSWW.....",
-        "..WwSE.ESwW.....",
-        "..WwSSSSSwW.....",
-        "..WWWWWWWWW.....",
-        ".AAwRRRRRwAA....",
-        ".AA.RAAAR.AA....",
-        ".AA.AAAAA.AA....",
-        "...rRRRRRr......",
-        "...WW...WW......",
-        "...wW...Ww......",
-        "...BB...BB......",
-        "..BBB...BBB.....",
-        "................",
+        "........................",
+        ".........WWW............",
+        "........WWWWW...........",
+        ".......WWWwWWW..........",
+        "......WWwwWwwWW.........",
+        "......WWdSSSdWW.........",
+        "......WdSE.ESdW.........",
+        "......WdSSSSSdW.........",
+        ".......wSSsSSw..........",
+        ".....WWWdRRRdWWW........",
+        "....AAAwRRRRRwAAA.......",
+        "...AAAwwRAWARwwAAA......",
+        "...AAw.AAAAAAA.wAA......",
+        "...AAw.AAwAwAA.wAA..M...",
+        "...d...rRRRRRr..M..M....",
+        ".......rRRRRRr...M......",
+        ".......WW...WW..........",
+        ".......WW...WW..........",
+        ".......wW...Ww..........",
+        ".......dB...Bd..........",
+        ".......BB...BB..........",
+        "......BBB...BBB.........",
+        "......ddd...ddd.........",
+        "........................",
       ],
     },
     evo: {
       palette: {
-        H: "#94a3b8", S: "#d6b89c", E: "#fef08a", A: "#475569",
-        a: "#334155", G: "#f59e0b", C: "#cbd5e1", B: "#0f172a",
+        H: "#cbd5e1", h: "#94a3b8", d: "#475569",
+        S: "#ddb896", E: "#fef08a",
+        A: "#64748b", a: "#334155", n: "#1e293b",
+        G: "#facc15", g: "#b45309", B: "#0f172a",
       },
       rows: [
-        "...G.G.G.G......",
-        "...GGGGGGG......",
-        "...HHHHHHH......",
-        "..HHSSSSSHH.....",
-        "..HHE.E.EHH.....",
-        "...SSSSSSS......",
-        "..AAAAAAAAA.....",
-        ".AAAaGGGaaAA....",
-        ".AA.AAAAA.AA....",
-        ".A..aAAAa..A....",
-        "....GGGGG.......",
-        "...AA...AA......",
-        "...AA...AA......",
-        "...BB...BB......",
-        "..BBB...BBB.....",
-        "................",
+        "........................",
+        ".....G..G.G.G..G........",
+        ".....GGGGGGGGGGG........",
+        "......gGGGGGGGg.........",
+        "......HHHHHHHHH.........",
+        ".....HHhSSSSShHH........",
+        ".....HhSE.S.EShH........",
+        ".....HhSSSSSSShH........",
+        "......dhHHHHHhd.........",
+        ".....GGAAAAAAAAAGG......",
+        "....AAAaAAGAAaAAA.......",
+        "...AAAaAAGGGAaAAAA......",
+        "...AAaAAaAGAaAAaAA......",
+        "...nn..AAAAAAAA.nn......",
+        ".......nGGGGGGn.........",
+        ".......AAAAAAAA.........",
+        ".......AA...AA..........",
+        ".......AA...AA..........",
+        ".......aA...Aa..........",
+        ".......nn...nn..........",
+        ".......BB...BB..........",
+        "......BBB...BBB.........",
+        "......nnn...nnn.........",
+        "........................",
       ],
     },
     cyber: {
       palette: {
-        H: "#0f172a", V: "#a855f7", v: "#38bdf8", A: "#1e293b",
-        a: "#334155", S: "#94a3b8", B: "#020617",
+        H: "#0f172a", h: "#334155",
+        V: "#a855f7", v: "#38bdf8", e: "#e0f2fe",
+        S: "#94a3b8", s: "#64748b",
+        A: "#1e293b", a: "#475569", n: "#020617",
       },
       rows: [
-        "....HHHHH.......",
-        "...HvvvvvH......",
-        "..HHSSSSSHH.....",
-        "..HVVVVVVVH.....",
-        "..HVvVvVvVH.....",
-        "...HSSSSSH......",
-        "..AAAaAaAAA.....",
-        ".AAAaVvVaAAA....",
-        ".AA.AAAAA.AA....",
-        ".A..aAAAa..A....",
-        "....vvvvv.......",
-        "...AA...AA......",
-        "...AA...AA......",
-        "...BB...BB......",
-        "..BBB...BBB.....",
-        "................",
+        "........................",
+        "........HHHHH...........",
+        ".......HHvvvHH..........",
+        "......HHhvvvhHH.........",
+        "......HHSSSSSHH.........",
+        "......VVVVVVVVV.........",
+        "......VVveVeVvv.........",
+        "......HHSSsSSHH.........",
+        ".......nHHHHHn..........",
+        ".....vvAAAAAAAAvv.......",
+        "....AAAaAAvAAaAAA.......",
+        "...AAAaAAvVvAAaAAA......",
+        "...AAaAAaAAAaAAaAA......",
+        "...nn..aAAAAAa..nn......",
+        ".......vvvvvvvv.........",
+        ".......AAAaAAAA.........",
+        ".......AA...AA..........",
+        ".......AA...AA..........",
+        ".......aA...Aa..........",
+        ".......nn...nn..........",
+        ".......HH...HH..........",
+        "......nHH...HHn.........",
+        "......nnn...nnn.........",
+        "........................",
       ],
     },
   };
@@ -328,18 +434,59 @@
 
   function drawSprite(ctx, spriteKey, x, y, scale, flipX, frame, opts) {
     const tpl = SPRITE_TEMPLATES[spriteKey] || SPRITE_TEMPLATES.witcher;
-    const bob = frame % 2 === 1 ? -1 : 0;
+    const rows = tpl.rows;
+    const h = rows.length;
+    const w = rows[0].length;
+    const s = scale || 2;
     const flashRed = opts && opts.flashRed;
     const accent = opts && opts.accentOverride;
+    const useOutline = !opts || opts.outline !== false;
+    const useShadow = !opts || opts.shadow !== false;
+    const tick = (opts && opts.tick) || 0;
+    const torsoCut = Math.floor(h * 0.72);
+    const breathShift = frame % 2 === 1 ? -1 : 0;
+
     ctx.save();
-    ctx.translate(Math.round(x), Math.round(y + bob));
+    ctx.translate(Math.round(x), Math.round(y));
+
+    // Zemin gölgesi (ayakların altında piksel elips)
+    if (useShadow) {
+      const shW = Math.round(w * 0.56 * s);
+      const shX = Math.round((w * s - shW) / 2);
+      const shY = Math.round((h - 1.5) * s);
+      ctx.fillStyle = "rgba(2, 6, 23, 0.52)";
+      ctx.fillRect(shX + s, shY - s * 0.5, shW - s * 2, s * 2);
+      ctx.fillRect(shX, shY, shW, s);
+    }
+
     if (flipX) {
-      ctx.translate(16 * scale, 0);
+      ctx.translate(w * s, 0);
       ctx.scale(-1, 1);
     }
-    for (let r = 0; r < tpl.rows.length; r++) {
-      const row = tpl.rows[r];
-      for (let c = 0; c < row.length; c++) {
+
+    // 1) Otomatik 1-piksel koyu kontur (SNES/GBA netliği)
+    if (useOutline) {
+      ctx.fillStyle = flashRed ? "#7f1d1d" : "#050811";
+      for (let r = 0; r < h; r++) {
+        const dy = r < torsoCut ? breathShift : 0;
+        const row = rows[r];
+        for (let c = 0; c < w; c++) {
+          if (row[c] === ".") continue;
+          const px = c * s;
+          const py = r * s + dy;
+          if (r === 0 || rows[r - 1][c] === ".") ctx.fillRect(px, py - s, s, s);
+          if (r === h - 1 || rows[r + 1][c] === ".") ctx.fillRect(px, py + s, s, s);
+          if (c === 0 || row[c - 1] === ".") ctx.fillRect(px - s, py, s, s);
+          if (c === w - 1 || row[c + 1] === ".") ctx.fillRect(px + s, py, s, s);
+        }
+      }
+    }
+
+    // 2) Karakter gövdesi (ayaklar yerde sabit, üst gövde nefes alır)
+    for (let r = 0; r < h; r++) {
+      const dy = r < torsoCut ? breathShift : 0;
+      const row = rows[r];
+      for (let c = 0; c < w; c++) {
         const ch = row[c];
         if (ch === ".") continue;
         let color = tpl.palette[ch] || "#ffffff";
@@ -349,7 +496,29 @@
           color = accent;
         }
         ctx.fillStyle = color;
-        ctx.fillRect(c * scale, r * scale, scale, scale);
+        ctx.fillRect(c * s, r * s + dy, s, s);
+      }
+    }
+
+    // 3) Canlı piksel parıltı efektleri
+    if (!flashRed && tick > 0) {
+      const glint = tick % 48;
+      if (spriteKey === "detective") {
+        const smY = (8 - ((tick >> 3) % 7)) * s;
+        ctx.fillStyle = "rgba(226, 232, 240, 0.55)";
+        ctx.fillRect(14 * s, smY, s, s);
+      } else if (spriteKey === "matrix" && glint < 10) {
+        ctx.fillStyle = "#86efac";
+        ctx.fillRect(Math.floor(8 + glint * 0.4) * s, (6 + breathShift) * s, s, s);
+      } else if (spriteKey === "fremen" && glint < 14) {
+        ctx.fillStyle = "#e0f2fe";
+        ctx.fillRect(9 * s, (5 + breathShift) * s, s, s);
+        ctx.fillRect(12 * s, (5 + breathShift) * s, s, s);
+      } else if ((spriteKey === "witcher" || spriteKey === "assassin") && glint < 8) {
+        ctx.fillStyle = "#ffffff";
+        const gx = spriteKey === "witcher" ? 19 : 20;
+        const gy = spriteKey === "witcher" ? 1 : 13;
+        ctx.fillRect(gx * s, (gy + breathShift) * s, s, s);
       }
     }
     ctx.restore();
@@ -357,19 +526,44 @@
 
   const portraitCache = {};
   function renderPortraitDataUrl(persona, size) {
-    const sz = size || 32;
-    const key = `${persona.sprite}|${persona.accentOverride || ""}|${sz}`;
+    const sz = size || 96;
+    const key = `hd24|${persona.sprite}|${persona.accentOverride || ""}|${persona.color || ""}|${sz}`;
     if (portraitCache[key]) return portraitCache[key];
     const c = document.createElement("canvas");
     c.width = sz;
     c.height = sz;
     const ctx = c.getContext("2d");
     ctx.imageSmoothingEnabled = false;
-    ctx.fillStyle = "#0b1120";
+
+    // 3 basamaklı piksel degrade + karakter aura halesi
+    ctx.fillStyle = "#060b18";
     ctx.fillRect(0, 0, sz, sz);
-    drawSprite(ctx, persona.sprite, 0, 0, sz / 16, false, 0, {
+    ctx.fillStyle = "#0c1428";
+    ctx.fillRect(0, Math.floor(sz * 0.35), sz, Math.ceil(sz * 0.35));
+    ctx.fillStyle = "#111c34";
+    ctx.fillRect(0, Math.floor(sz * 0.7), sz, Math.ceil(sz * 0.3));
+    ctx.fillStyle = persona.color || "#38bdf8";
+    ctx.globalAlpha = 0.16;
+    const halo = Math.floor(sz * 0.14);
+    ctx.fillRect(halo, halo, sz - halo * 2, sz - halo * 2);
+    ctx.globalAlpha = 1;
+
+    const sprScale = Math.max(1, Math.floor(sz / 24));
+    const ox = Math.floor((sz - 24 * sprScale) / 2);
+    const oy = Math.floor((sz - 24 * sprScale) / 2);
+    drawSprite(ctx, persona.sprite, ox, oy, sprScale, false, 0, {
       accentOverride: persona.accentOverride,
+      outline: true,
+      shadow: false,
     });
+
+    // İnce iç köşe parıltısı
+    ctx.strokeStyle = persona.color || "#38bdf8";
+    ctx.globalAlpha = 0.45;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(1, 1, sz - 2, sz - 2);
+    ctx.globalAlpha = 1;
+
     const url = c.toDataURL("image/png");
     portraitCache[key] = url;
     return url;
@@ -837,15 +1031,17 @@
       if (this.flashLeft > 0) this.flashLeft -= 1;
       if (this.flashRight > 0) this.flashRight -= 1;
 
-      // Karakter sprite'ları (16x16 @ 2x -> 32x32)
+      // Karakter sprite'ları (24x24 HD @ 2x -> 48x48 + otomatik kontur & gölge)
       const frame = Math.floor(this.tick / 20) % 2;
-      drawSprite(ctx, this.left.sprite, 58 + this.leftOffset, 46, 2, false, frame, {
+      drawSprite(ctx, this.left.sprite, 50 + this.leftOffset, 30, 2, false, frame, {
         flashRed: this.flashLeft % 6 >= 3,
         accentOverride: this.left.accentOverride,
+        tick: this.tick,
       });
-      drawSprite(ctx, this.right.sprite, 230 + this.rightOffset, 46, 2, true, (frame + 1) % 2, {
+      drawSprite(ctx, this.right.sprite, 222 + this.rightOffset, 30, 2, true, (frame + 1) % 2, {
         flashRed: this.flashRight % 6 >= 3,
         accentOverride: this.right.accentOverride,
+        tick: this.tick,
       });
 
       // Savaş bariyeri (D/D)
@@ -1140,8 +1336,9 @@
       const frame = Math.floor(this.tick / 22) % 2;
       this.players.forEach((p, idx) => {
         const s = p.seat;
-        drawSprite(ctx, p.persona.sprite, s.x, s.y, 2, s.flip, (frame + idx) % 2, {
+        drawSprite(ctx, p.persona.sprite, s.x - 4, s.y - 10, 1.5, s.flip, (frame + idx) % 2, {
           accentOverride: p.persona.accentOverride,
+          tick: this.tick,
         });
         if (p.isLeader) {
           ctx.fillStyle = "#facc15";
@@ -1190,10 +1387,10 @@
     ctx.lineWidth = 3;
     ctx.strokeRect(4, 4, W - 8, H - 8);
 
-    const scale = Math.max(2, Math.floor((Math.min(W, H) - 16) / 16));
-    const ox = Math.floor((W - 16 * scale) / 2);
-    const oy = Math.floor((H - 16 * scale) / 2);
-    drawSprite(ctx, themeKey || "witcher", ox, oy, scale, false, 0, {});
+    const scale = Math.max(2, Math.floor((Math.min(W, H) - 16) / 24));
+    const ox = Math.floor((W - 24 * scale) / 2);
+    const oy = Math.floor((H - 24 * scale) / 2);
+    drawSprite(ctx, themeKey || "witcher", ox, oy, scale, false, 0, { outline: true, shadow: true });
     ctx.restore();
   }
 

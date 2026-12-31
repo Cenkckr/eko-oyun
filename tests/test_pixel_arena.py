@@ -62,3 +62,32 @@ def test_studio_persists_avatar_theme(tmp_path: Path) -> None:
     assert saved["avatar_theme"] == "fremen"
     opp = next(o for o in saved["opponents"] if o["name"] == "Gölge Fremen")
     assert opp["avatar_theme"] == "fremen"
+
+
+def test_all_sprites_are_24x24_hd_pixel_art() -> None:
+    import re
+
+    js = Path("src/eko_oyun/desktop/pixel_arena.js").read_text(encoding="utf-8")
+    expected = (
+        "witcher",
+        "fremen",
+        "noble",
+        "lannister",
+        "matrix",
+        "pirate",
+        "detective",
+        "assassin",
+        "evo",
+        "cyber",
+    )
+    for key in expected:
+        m = re.search(rf"{key}:\s*\{{.*?rows:\s*\[(.*?)\]", js, re.S)
+        assert m is not None, f"Sprite bulunamadı: {key}"
+        rows = re.findall(r'"([A-Za-z.]+)"', m.group(1))
+        assert len(rows) == 24, f"{key} satır sayısı 24 değil: {len(rows)}"
+        for idx, row in enumerate(rows):
+            assert len(row) == 24, f"{key} satır {idx} uzunluğu 24 değil: {len(row)}"
+
+    assert "useOutline" in js
+    assert "useShadow" in js
+    assert "torsoCut" in js

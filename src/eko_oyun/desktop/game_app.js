@@ -62,7 +62,7 @@
 
   function portraitFor(id, name, family, generation, theme) {
     const p = PA.resolvePersona(id, name, family, generation, theme);
-    return { persona: p, url: PA.renderPortraitDataUrl(p, 64) };
+    return { persona: p, url: PA.renderPortraitDataUrl(p, 96) };
   }
 
   function ensureBgmOnce() {
