@@ -481,6 +481,14 @@
     defeat() {
       [330, 294, 247, 196].forEach((f, idx) => this._tone(f, 0.2, "sawtooth", idx * 0.11, 0.04));
     }
+    crowdCheer() {
+      this._tone(440, 0.06, "triangle", 0, 0.035);
+      this._tone(554, 0.06, "triangle", 0.05, 0.035);
+      this._tone(659, 0.12, "triangle", 0.1, 0.04);
+    }
+    introJingle() {
+      [392, 523, 659, 784].forEach((f, idx) => this._tone(f, 0.18, "triangle", idx * 0.12, 0.045));
+    }
     playCoop() {
       this._tone(523, 0.07, "triangle", 0, 0.05);
       this._tone(659, 0.1, "triangle", 0.06, 0.05);
@@ -687,6 +695,13 @@
         text: String(text).slice(0, 84),
         life: duration || 220,
       };
+    }
+
+    spawnReaction(emoji) {
+      const rx = 50 + Math.random() * 220;
+      const ry = 76 + Math.random() * 14;
+      this.floatingTexts.push({ x: rx, y: ry, text: emoji, color: "#fde047", life: 70 });
+      this._spawnBurst(rx, ry, "#facc15", 5);
     }
 
     setFighters(leftPersona, rightPersona, nwLeft, nwRight, marketEvent) {

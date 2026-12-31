@@ -19,6 +19,7 @@ from eko_oyun.agents import (
     StrategyGenome,
 )
 from eko_oyun.config import GameConfig
+from eko_oyun.desktop.series_service import SERIES_THEMES, SeriesDirector
 from eko_oyun.engine import (
     _derive_seed,
     apply_market_event_price,
@@ -1098,6 +1099,13 @@ def _default_profile() -> dict[str, Any]:
             "expeditions_run": 0,
             "day": 1,
         },
+        "series": {
+            "current_season": 1,
+            "episodes_watched": 0,
+            "predictions_right": 0,
+            "predictions_total": 0,
+            "streak": 0,
+        },
     }
 
 
@@ -1142,6 +1150,8 @@ class GameProfileManager:
                 base["guild"]["expeditions_run"] = int(g_raw["expeditions_run"])
             if "day" in g_raw:
                 base["guild"]["day"] = int(g_raw["day"])
+        if isinstance(raw.get("series"), dict):
+            base["series"].update(raw["series"])
         return base
 
     def save(self) -> None:
@@ -1192,6 +1202,7 @@ class GameService:
         self._profiles = GameProfileManager(workspace_root)
         self._duel_session: GameDuelSession | None = None
         self._market_session: HumanMarketSession | None = None
+        self._series = SeriesDirector()
 
     def _build_campaign_view(self) -> list[dict[str, Any]]:
         cleared: dict[str, int] = self._profiles.data["campaign"]["cleared_stages"]
@@ -1253,12 +1264,14 @@ class GameService:
                     "expeditions_run": int(p["guild"]["expeditions_run"]),
                     "recruited_ids": list(p["guild"]["recruited_ids"]),
                 },
+                "series": dict(p["series"]),
             },
             "heroes": list(PLAYABLE_HEROES),
             "campaign": self._build_campaign_view(),
             "relics": list(RELIC_CATALOG),
             "contracts": self._build_contracts_view(),
             "guild_roster": self._build_guild_roster(),
+            "series_themes": list(SERIES_THEMES),
         }
 
     def update_profile(self, nickname: str, hero_theme: str) -> dict[str, Any]:
@@ -1668,3 +1681,75 @@ class GameService:
         entry["claimed"] = True
         self._profiles.save()
         return {"ok": True, "reward_gold": reward, "overview": self.get_overview()}
+
+    # ------------------------------------------------------------------
+    # Eko Dizi — Canlı Sezon İzleyici Modu
+    # ------------------------------------------------------------------
+
+    def series_start_season(
+        self,
+        season_num: int = 0,
+        theme: str = "classic",
+        seed: int = 42,
+        include_custom: bool = True,
+    ) -> dict[str, Any]:
+        s_num = (
+            int(season_num)
+            if int(season_num) > 0
+            else int(self._profiles.data["series"]["current_season"])
+        )
+        extras: list[BaseAgent] | None = None
+        if include_custom:
+            custom_dir = self._workspace_root / "examples" / "custom_agents"
+            if custom_dir.is_dir():
+                from eko_oyun.agents import load_custom_agents
+
+                try:
+                    extras = load_custom_agents(custom_dir, GameConfig(rounds_per_match=14))
+                except Exception:
+                    extras = None
+        summary = self._series.generate_season(
+            season_num=s_num,
+            theme=str(theme),
+            seed=int(seed),
+            rounds=14,
+            extra_agents=extras,
+        )
+        self._profiles.data["series"]["current_season"] = s_num
+        self._profiles.save()
+        summary["overview"] = self.get_overview()
+        return summary
+
+    def series_get_episode(self, episode_index: int = 0) -> dict[str, Any]:
+        return self._series.get_episode(int(episode_index))
+
+    def series_predict(self, episode_index: int, agent_id: str) -> dict[str, Any]:
+        return self._series.predict(int(episode_index), str(agent_id))
+
+    def series_complete_episode(self, episode_index: int) -> dict[str, Any]:
+        res = self._series.complete_episode(int(episode_index))
+        if not res.get("ok"):
+            return res
+        s_prof = self._profiles.data["series"]
+        reward_gold = 0
+        if res.get("first_watch"):
+            s_prof["episodes_watched"] = int(s_prof.get("episodes_watched", 0)) + 1
+            pred_res = res.get("prediction_result")
+            if pred_res == "hit":
+                s_prof["predictions_total"] = int(s_prof.get("predictions_total", 0)) + 1
+                s_prof["predictions_right"] = int(s_prof.get("predictions_right", 0)) + 1
+                streak = int(s_prof.get("streak", 0)) + 1
+                s_prof["streak"] = streak
+                reward_gold = 50 + min(30, (streak - 1) * 10)
+                self._profiles.data["guild_gold"] = (
+                    int(self._profiles.data["guild_gold"]) + reward_gold
+                )
+            elif pred_res == "miss":
+                s_prof["predictions_total"] = int(s_prof.get("predictions_total", 0)) + 1
+                s_prof["streak"] = 0
+            if res.get("season_finished"):
+                s_prof["current_season"] = int(res["season_num"]) + 1
+            self._profiles.save()
+        res["reward_gold"] = reward_gold
+        res["overview"] = self.get_overview()
+        return res

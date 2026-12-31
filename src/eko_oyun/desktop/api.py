@@ -869,3 +869,30 @@ class DesktopApi:
 
     def game_claim_contract(self, contract_id: str) -> dict[str, Any]:
         return self._game.claim_contract(contract_id)
+
+    # ------------------------------------------------------------------
+    # Eko Oyun v4.1 — Eko Dizi (Canlı Sezon İzleyici Modu) JS-API
+    # ------------------------------------------------------------------
+
+    def game_series_start_season(
+        self,
+        season_num: int = 0,
+        theme: str = "classic",
+        seed: int = 42,
+        include_custom: bool = True,
+    ) -> dict[str, Any]:
+        return self._game.series_start_season(
+            season_num=season_num,
+            theme=theme,
+            seed=seed,
+            include_custom=include_custom,
+        )
+
+    def game_series_get_episode(self, episode_index: int = 0) -> dict[str, Any]:
+        return self._game.series_get_episode(episode_index=episode_index)
+
+    def game_series_predict(self, episode_index: int, agent_id: str) -> dict[str, Any]:
+        return self._game.series_predict(episode_index=episode_index, agent_id=agent_id)
+
+    def game_series_complete_episode(self, episode_index: int) -> dict[str, Any]:
+        return self._game.series_complete_episode(episode_index=episode_index)

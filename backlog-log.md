@@ -10,7 +10,7 @@
 ## 📝 Canlı Çalışma Notları (Active Workspace Log)
 *(Aktif görev yürütülürken buraya yazılır; görev doğrulanıp kapanınca aşağıdaki 4 satıra sıfırlanır)*
 
-- **Son Tamamlanan Görev:** Eko Oyun v4 — Tam Ekran 16-bit Pixel-Art Tıkla-Oyna Oyun Modu (2026-12-31 15:29)
-- **Son Güncelleme:** 2026-12-31 15:29
-- **Doğrulama Özeti:** `pytest` 48 passed, `mypy` 38 dosya 0 hata, `ruff` All checks passed; `dist/EkoOyun.exe` (12.1 MB) yenilendi.
+- **Son Tamamlanan Görev:** Eko Oyun v4.1 — `📺 Eko Dizi` Canlı Sezon İzleyici Modu (2026-12-31 15:40)
+- **Son Güncelleme:** 2026-12-31 15:40
+- **Doğrulama Özeti:** `pytest` 52 passed, `mypy` 40 dosya 0 hata, `ruff` All checks passed; `dist/EkoOyun.exe` yenilendi.
 - **Durum:** Hazır / Temiz

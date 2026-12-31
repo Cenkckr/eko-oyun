@@ -4,6 +4,21 @@ Bu dosya; seanslar boyunca tamamlanan kilometre taşlarını, mimari kararları,
 
 ---
 
+## [2026-12-31 15:40] — Eko Oyun v4.1: `📺 Eko Dizi` Canlı Sezon İzleyici Modu (Ana Mod)
+- **Durum:** Tamamlandı
+- **Kapsam:**
+  - `src/eko_oyun/desktop/series_service.py`: 4 sezon teması (`classic`, `chaos`, `crisis`, `neuro`), gerçek `ArenaRunner` + `MarketTableEngine` üzerinden 5 bölümlük kürasyon (Açılış Çarpışması, Büyük 4'lü Pazar Krizi, İhanet & Blöf Gecesi, Zirve Finali, Eleme Konseyi), dinamik Türkçe spiker & karakter diyalog scriptleri, spoiler korumalı özet, izleyici tahmin & seri ödülü.
+  - `src/eko_oyun/desktop/game_service.py`, `api.py`: `profile.series` kalıcılığı ve 4 `game_series_*` JS-API metodu.
+  - `src/eko_oyun/desktop/pixel_arena.js`, `game.css`, `game_app.js`: Ana Menü öne çıkan **`EKO DİZİ`** ana mod kartı, açılış jeneriği (`introJingle`), yanıp sönen `CANLI` göstergesi, gerilim barı, TV kumandası (oynat/duraklat, hız `0.75x–4x`, maraton modu), seyirci tepkileri (`spawnReaction` + `crowdCheer`), Eleme Konseyi kürsüsü.
+  - `tests/test_series_mode.py`: 4 yeni test.
+- **Doğrulama:**
+  - `pytest -v`: `52 passed in 2.56s`
+  - `mypy src tests`: `Success: no issues found in 40 source files`
+  - `ruff check src tests`: `All checks passed!`
+  - `pyinstaller --noconfirm EkoOyun.spec`: `dist\EkoOyun.exe` yenilendi.
+
+---
+
 ## [2026-12-31 15:29] — Eko Oyun v4: Tam Ekran 16-bit Pixel-Art Tıkla-Oyna Oyun Modu
 - **Durum:** Tamamlandı
 - **Kapsam:**

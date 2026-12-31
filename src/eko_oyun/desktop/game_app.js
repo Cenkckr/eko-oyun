@@ -16,6 +16,20 @@
     quickRounds: 12,
     marketOpps: ["fair_trader", "shark_bot", "bayesian_merchant"],
     lastExpedition: null,
+    // Eko Dizi (Canlı Sezon İzleyici Modu)
+    seriesSeason: null,
+    seriesTheme: "classic",
+    seriesIncludeCustom: true,
+    seriesEp: null,
+    seriesRoundIdx: 0,
+    seriesPlaying: true,
+    seriesSpeedMs: 1300,
+    seriesMarathon: true,
+    seriesSplash: false,
+    seriesCompletedInfo: null,
+    seriesTimer: null,
+    seriesNextTimer: null,
+    seriesSplashTimer: null,
     // Tıkla-oyna deste seçimleri
     stance: "COOPERATE",
     side: "BUY",
@@ -130,6 +144,18 @@
       gState.backdropStage.destroy();
       gState.backdropStage = null;
     }
+    if (gState.seriesTimer) {
+      clearInterval(gState.seriesTimer);
+      gState.seriesTimer = null;
+    }
+    if (gState.seriesNextTimer) {
+      clearInterval(gState.seriesNextTimer);
+      gState.seriesNextTimer = null;
+    }
+    if (gState.seriesSplashTimer) {
+      clearTimeout(gState.seriesSplashTimer);
+      gState.seriesSplashTimer = null;
+    }
     gState.duelStage = null;
     gState.marketStage = null;
   }
@@ -148,6 +174,8 @@
 
     const body = el("div", "gm-body");
     if (gState.screen === "home") renderHome(body);
+    else if (gState.screen === "series") renderSeriesHub(body);
+    else if (gState.screen === "series_watch") renderSeriesWatch(body);
     else if (gState.screen === "heroes") renderHeroes(body);
     else if (gState.screen === "campaign") renderCampaign(body);
     else if (gState.screen === "roguelike") renderRoguelike(body);
@@ -172,7 +200,31 @@
     wrap.appendChild(banner);
 
     const ov = gState.overview;
-    const p = ov ? ov.profile : { trophies: 0, roguelike: { best_floor: 0 }, guild_level: 1 };
+    const p = ov ? ov.profile : { trophies: 0, roguelike: { best_floor: 0 }, guild_level: 1, series: { current_season: 1, episodes_watched: 0 } };
+    const sInfo = p.series || { current_season: 1, episodes_watched: 0, streak: 0 };
+
+    // 1 numaralı öne çıkan ana mod: EKO DİZİ (İzleyici Modu)
+    const featured = el("button", "gm-featured-series");
+    featured.type = "button";
+    const fLeft = el("div", "");
+    const fBadge = el("span", "gm-mc-tag");
+    fBadge.appendChild(el("span", "gm-live-dot"));
+    fBadge.appendChild(document.createTextNode(`ANA MOD · SEZON ${sInfo.current_season} · İZLEYİCİ MODU`));
+    fLeft.appendChild(fBadge);
+    fLeft.appendChild(el("h2", "", "📺 EKO DİZİ — Canlı Sezon"));
+    fLeft.appendChild(el("p", "", "Arkana yaslan ve izle! Geralt, Paul, Littlefinger, Neo ve özel botların 5 bölümlük sezonunu canlı spiker, diyaloglar ve eleme konseyiyle izle."));
+    featured.appendChild(fLeft);
+    const fRight = el("div", "gm-btn lg gold", "▶ SEZONU İZLE");
+    featured.appendChild(fRight);
+    featured.addEventListener("click", async () => {
+      ensureBgmOnce();
+      PA.sfx.introJingle();
+      if (!gState.seriesSeason) {
+        await loadOrStartSeries(0, gState.seriesTheme);
+      }
+      goScreen("series");
+    });
+    wrap.appendChild(featured);
 
     const grid = el("div", "gm-mode-grid");
     const cards = [
@@ -923,6 +975,442 @@
     card.appendChild(btn);
     ov.appendChild(card);
     document.body.appendChild(ov);
+  }
+
+  async function loadOrStartSeries(seasonNum, theme) {
+    if (!window.pywebview || !window.pywebview.api) return;
+    toast("🎬 Sezon bölümleri çekiliyor...");
+    const seed = Math.floor(Math.random() * 8000) + 100;
+    const res = await window.pywebview.api.game_series_start_season(
+      seasonNum || 0,
+      theme || gState.seriesTheme,
+      seed,
+      gState.seriesIncludeCustom,
+    );
+    if (!res.ok) {
+      toast(res.error || "Sezon oluşturulamadı.");
+      return;
+    }
+    gState.seriesSeason = res;
+    if (res.overview) gState.overview = res.overview;
+    gState.seriesTheme = res.theme;
+  }
+
+  async function openSeriesEpisode(epIndex, autoMarathon) {
+    if (!window.pywebview || !window.pywebview.api) return;
+    const res = await window.pywebview.api.game_series_get_episode(epIndex);
+    if (!res.ok) {
+      toast(res.error || "Bölüm açılamadı.");
+      return;
+    }
+    gState.seriesEp = res.episode;
+    gState.seriesRoundIdx = 0;
+    gState.seriesPlaying = true;
+    gState.seriesSplash = true;
+    gState.seriesCompletedInfo = null;
+    if (typeof autoMarathon === "boolean") gState.seriesMarathon = autoMarathon;
+    PA.sfx.introJingle();
+    goScreen("series_watch");
+  }
+
+  function renderSeriesHub(body) {
+    const ov = gState.overview;
+    const themes = (ov && ov.series_themes) || [
+      { id: "classic", label: "Klasik Entrika", icon: "🎭" },
+      { id: "chaos", label: "Kaos ve İhanet", icon: "🗡️" },
+      { id: "crisis", label: "Büyük Piyasa Krizi", icon: "⚡" },
+      { id: "neuro", label: "Makine Çağı", icon: "🤖" },
+    ];
+    const sProf = (ov && ov.profile && ov.profile.series) || { episodes_watched: 0, predictions_right: 0, predictions_total: 0, streak: 0 };
+    const season = gState.seriesSeason;
+
+    const wrap = el("div", "gm-screen");
+    const panel = el("div", "gm-panel");
+    const head = el("div", "gm-panel-head");
+    head.appendChild(el("h2", "", season ? `📺 Eko Dizi — Sezon ${season.season_num}: ${season.theme_label}` : "📺 Eko Dizi"));
+    const back = el("button", "gm-btn", "⬅ Ana Menü");
+    back.addEventListener("click", () => { PA.sfx.tap(); goScreen("home"); });
+    head.appendChild(back);
+    panel.appendChild(head);
+
+    const stats = el("div", "gm-stats-row");
+    stats.appendChild(statTile("İZLENEN BÖLÜM", String(sProf.episodes_watched || 0)));
+    stats.appendChild(statTile("TAHMİN BAŞARISI", `${sProf.predictions_right || 0}/${sProf.predictions_total || 0}`));
+    stats.appendChild(statTile("TAHMİN SERİSİ", `🔥 ${sProf.streak || 0}`));
+    panel.appendChild(stats);
+
+    const tRow = el("div", "gm-deck-row");
+    tRow.style.marginBottom = "10px";
+    tRow.appendChild(el("span", "gm-deck-label", "Sezon Teması"));
+    for (const t of themes) {
+      const b = el("button", `gm-btn ${gState.seriesTheme === t.id ? "selected purple" : ""}`, `${t.icon} ${t.label}`);
+      b.addEventListener("click", () => { PA.sfx.tap(); gState.seriesTheme = t.id; render(); });
+      tRow.appendChild(b);
+    }
+    panel.appendChild(tRow);
+
+    const actRow = el("div", "gm-deck-row");
+    actRow.style.marginBottom = "14px";
+    if (season && season.episodes && season.episodes.length) {
+      const marathon = el("button", "gm-btn lg gold", "▶ SEZONU BAŞTAN İZLE (MARATON)");
+      marathon.addEventListener("click", () => openSeriesEpisode(0, true));
+      actRow.appendChild(marathon);
+    }
+    const newBtn = el("button", "gm-btn lg purple", season ? `🎬 Yeni Sezon Çek (#${season.season_num + 1})` : "🎬 Sezon 1'i Çek");
+    newBtn.addEventListener("click", async () => {
+      ensureBgmOnce();
+      PA.sfx.cardSelect();
+      await loadOrStartSeries(season ? season.season_num + 1 : 1, gState.seriesTheme);
+      render();
+    });
+    actRow.appendChild(newBtn);
+
+    const customToggle = el("button", `gm-btn ${gState.seriesIncludeCustom ? "selected green" : ""}`, gState.seriesIncludeCustom ? "✓ Özel Botlar Dahil" : "Özel Botlar Hariç");
+    customToggle.addEventListener("click", () => {
+      PA.sfx.tap();
+      gState.seriesIncludeCustom = !gState.seriesIncludeCustom;
+      render();
+    });
+    actRow.appendChild(customToggle);
+    panel.appendChild(actRow);
+
+    if (season && season.episodes) {
+      const grid = el("div", "gm-card-grid");
+      for (const ep of season.episodes) {
+        const card = el("div", `gm-card ${ep.type === "council" ? "boss" : (ep.watched ? "selected" : "")}`);
+        card.appendChild(el("span", "gm-chip", `BÖLÜM ${ep.number} · ${(PA.BIOMES[ep.biome] || {}).label || ep.biome}`));
+        card.appendChild(el("strong", "", ep.title));
+        const portraits = el("div", "gm-deck-row");
+        for (const c of (ep.contenders || []).slice(0, 4)) {
+          const im = el("img", "gm-avatar-sm");
+          im.src = portraitFor(c.agent_id, c.name, c.family, 0, "").url;
+          im.title = c.name;
+          portraits.appendChild(im);
+        }
+        card.appendChild(portraits);
+        card.appendChild(el("span", "gm-muted", ep.teaser));
+        const btn = el("button", `gm-btn ${ep.watched ? "green" : "gold"}`, ep.watched ? "✓ Tekrar İzle" : "▶ İZLE");
+        btn.addEventListener("click", () => openSeriesEpisode(ep.index, gState.seriesMarathon));
+        card.appendChild(btn);
+        grid.appendChild(card);
+      }
+      panel.appendChild(grid);
+    }
+
+    wrap.appendChild(panel);
+    body.appendChild(wrap);
+  }
+
+  function renderSeriesWatch(body) {
+    const ep = gState.seriesEp;
+    if (!ep) { goScreen("series"); return; }
+
+    const wrap = el("div", "gm-screen");
+    const top = el("div", "gm-duel-top");
+    const back = el("button", "gm-btn", "⬅ Sezon");
+    back.addEventListener("click", () => { PA.sfx.tap(); goScreen("series"); });
+    top.appendChild(back);
+
+    const livePill = el("div", "gm-pill");
+    livePill.appendChild(el("span", "gm-live-dot"));
+    livePill.appendChild(document.createTextNode(`S${ep.season_num} · B${ep.number}: ${ep.title}`));
+    top.appendChild(livePill);
+
+    const dramaWrap = el("div", "gm-drama-wrap");
+    dramaWrap.appendChild(el("span", "", "GERİLİM"));
+    const dBar = el("div", "gm-drama-bar");
+    const dFill = el("div", "gm-drama-fill");
+    dFill.id = "seriesDramaFill";
+    dFill.style.width = "20%";
+    dBar.appendChild(dFill);
+    dramaWrap.appendChild(dBar);
+    top.appendChild(dramaWrap);
+    wrap.appendChild(top);
+
+    // ELEME KONSEYİ (Bölüm 5)
+    if (ep.type === "council") {
+      const panel = el("div", "gm-panel");
+      panel.appendChild(el("h2", "", `👑 Sezon ${ep.season_num} Finali & Eleme Konseyi`));
+      panel.appendChild(el("p", "gm-muted", "Şampiyon taç giydi; sezonun en düşük puanlı ajanları elendi ve yeni nesil doğdu."));
+      const standings = ep.standings || [];
+      if (standings.length) {
+        const tbl = el("table", "gm-council-table");
+        const thead = el("thead", "");
+        const hr = el("tr", "");
+        for (const h of ["#", "Ajan", "Aile", "Elo", "İşb.%", "Rol"]) hr.appendChild(el("th", "", h));
+        thead.appendChild(hr);
+        tbl.appendChild(thead);
+        const tb = el("tbody", "");
+        standings.forEach((row, i) => {
+          const tr = el("tr", "");
+          tr.appendChild(el("td", "", i === 0 ? "👑 1" : String(i + 1)));
+          const tdN = el("td", "");
+          const im = el("img", "gm-avatar-sm");
+          im.src = portraitFor(row.agent_id, row.name, row.family, row.generation || 0, "").url;
+          im.style.verticalAlign = "middle";
+          im.style.marginRight = "6px";
+          tdN.appendChild(im);
+          tdN.appendChild(document.createTextNode(row.name));
+          tr.appendChild(tdN);
+          tr.appendChild(el("td", "", row.family));
+          tr.appendChild(el("td", "", Number(row.elo || 1500).toFixed(1)));
+          tr.appendChild(el("td", "", `%${((row.coop_rate || 0) * 100).toFixed(0)}`));
+          tr.appendChild(el("td", "", row.is_anchor ? "Sabit" : "Evrim"));
+          tb.appendChild(tr);
+        });
+        tbl.appendChild(tb);
+        panel.appendChild(tbl);
+      }
+
+      const cGrid = el("div", "gm-council-grid");
+      const eCard = el("div", "gm-card boss");
+      eCard.appendChild(el("strong", "", "❌ Elenenler"));
+      eCard.appendChild(el("div", "gm-muted", (ep.eliminated || []).length ? ep.eliminated.join(", ") : "Eleme olmadı."));
+      cGrid.appendChild(eCard);
+
+      const sCard = el("div", "gm-card selected");
+      sCard.appendChild(el("strong", "", "🧬 Yeni Doğan Nesil"));
+      sCard.appendChild(el("div", "gm-muted", (ep.spawned || []).length ? ep.spawned.join(", ") : "Yeni nesil yok."));
+      cGrid.appendChild(sCard);
+      panel.appendChild(cGrid);
+
+      const foot = el("div", "gm-home-footer");
+      const nextSeasonBtn = el("button", "gm-btn lg gold", `🎬 Sezon ${ep.season_num + 1}'i Çek & İzle!`);
+      nextSeasonBtn.addEventListener("click", async () => {
+        await loadOrStartSeries(ep.season_num + 1, gState.seriesTheme);
+        goScreen("series");
+      });
+      foot.appendChild(nextSeasonBtn);
+      panel.appendChild(foot);
+      wrap.appendChild(panel);
+      body.appendChild(wrap);
+
+      if (!gState.seriesCompletedInfo) {
+        window.pywebview.api.game_series_complete_episode(ep.index).then((res) => {
+          if (res.ok) {
+            gState.seriesCompletedInfo = res;
+            if (res.overview) gState.overview = res.overview;
+            if (gState.seriesSeason && gState.seriesSeason.episodes[ep.index]) {
+              gState.seriesSeason.episodes[ep.index].watched = true;
+            }
+          }
+        });
+      }
+      return;
+    }
+
+    // DÜELLO VEYA 4'LÜ PAZAR TV YAYINI
+    const rounds = (ep.replay && ep.replay.rounds) || [];
+    const totalR = rounds.length;
+    const tvFrame = el("div", "gm-tv-frame");
+    const canvas = el("canvas", "gm-duel-canvas");
+    canvas.width = 640;
+    canvas.height = ep.type === "market" ? 270 : 220;
+    canvas.style.border = "none";
+    tvFrame.appendChild(canvas);
+
+    if (gState.seriesSplash) {
+      const splash = el("div", "gm-ep-splash");
+      splash.appendChild(el("span", "gm-chip", `SEZON ${ep.season_num} · BÖLÜM ${ep.number}`));
+      splash.appendChild(el("h2", "", ep.title));
+      splash.appendChild(el("p", "gm-muted", ep.teaser));
+      splash.appendChild(el("span", "gm-chip warn", "Tıkla veya bekle — yayın başlıyor..."));
+      splash.addEventListener("click", () => {
+        gState.seriesSplash = false;
+        if (gState.seriesSplashTimer) { clearTimeout(gState.seriesSplashTimer); gState.seriesSplashTimer = null; }
+        splash.remove();
+        startSeriesPlayback();
+      });
+      tvFrame.appendChild(splash);
+      gState.seriesSplashTimer = setTimeout(() => {
+        gState.seriesSplash = false;
+        if (splash.isConnected) splash.remove();
+        startSeriesPlayback();
+      }, 1700);
+    }
+    wrap.appendChild(tvFrame);
+
+    // Sahneyi hazırla
+    let pLeft = null;
+    let pRight = null;
+    if (ep.type === "duel") {
+      gState.duelStage = new PA.DuelCanvasStage(canvas);
+      gState.duelStage.setBiome(ep.biome || "tavern");
+      pLeft = PA.resolvePersona(ep.replay.agent_a_id, ep.replay.agent_a_name, ep.replay.agent_a_family, 0, "");
+      pRight = PA.resolvePersona(ep.replay.agent_b_id, ep.replay.agent_b_name, ep.replay.agent_b_family, 0, "");
+      gState.duelStage.setFighters(pLeft, pRight, 300, 300, "none");
+    } else {
+      gState.marketStage = new PA.MarketCanvasStage(canvas);
+      gState.marketStage.setReplay(ep.replay);
+    }
+
+    // Spiker alt yazı kutusu
+    const narratorBox = el("div", "gm-narrator-box");
+    narratorBox.id = "seriesNarratorBox";
+    narratorBox.appendChild(el("span", "gm-chip", "🎙️ SPİKER"));
+    const narText = el("span", "", ep.teaser);
+    narText.id = "seriesNarratorText";
+    narratorBox.appendChild(narText);
+    wrap.appendChild(narratorBox);
+
+    // Opsiyonel Kazanan Tahmini
+    const predRow = el("div", "gm-deck-row");
+    predRow.style.marginTop = "8px";
+    predRow.appendChild(el("span", "gm-deck-label", "Tahmin (+50🪙)"));
+    for (const c of ep.contenders || []) {
+      const pb = el("button", `gm-btn ${ep.prediction === c.agent_id ? "selected gold" : ""}`, c.name);
+      pb.addEventListener("click", async () => {
+        const res = await window.pywebview.api.game_series_predict(ep.index, c.agent_id);
+        if (res.ok) {
+          ep.prediction = c.agent_id;
+          PA.sfx.cardSelect();
+          toast(`Tahminin: ${c.name}!`);
+          pb.parentElement.querySelectorAll("button").forEach((x) => x.classList.remove("selected", "gold"));
+          pb.classList.add("selected", "gold");
+        }
+      });
+      predRow.appendChild(pb);
+    }
+    wrap.appendChild(predRow);
+
+    // TV Kumandası + Seyirci Tepkileri
+    const ctrl = el("div", "gm-tv-controls");
+    const cLeft = el("div", "gm-deck-row");
+    const btnPlay = el("button", "gm-btn gold", gState.seriesPlaying ? "⏸ Duraklat" : "▶ Oynat");
+    btnPlay.id = "btnSeriesPlay";
+    btnPlay.addEventListener("click", () => {
+      gState.seriesPlaying = !gState.seriesPlaying;
+      btnPlay.textContent = gState.seriesPlaying ? "⏸ Duraklat" : "▶ Oynat";
+      if (gState.seriesPlaying) startSeriesPlayback();
+      else if (gState.seriesTimer) { clearInterval(gState.seriesTimer); gState.seriesTimer = null; }
+    });
+    cLeft.appendChild(btnPlay);
+
+    const btnStep = el("button", "gm-btn", "⏭ +1 Tur");
+    btnStep.addEventListener("click", () => advanceSeriesRound());
+    cLeft.appendChild(btnStep);
+
+    for (const [lbl, ms] of [["0.75x", 1800], ["1x", 1300], ["2x", 650], ["4x", 320]]) {
+      const sb = el("button", `gm-btn ${gState.seriesSpeedMs === ms ? "selected primary" : ""}`, lbl);
+      sb.addEventListener("click", () => {
+        gState.seriesSpeedMs = ms;
+        cLeft.querySelectorAll(".speed-b").forEach((x) => x.classList.remove("selected", "primary"));
+        sb.classList.add("selected", "primary");
+        if (gState.seriesPlaying) {
+          if (gState.seriesTimer) { clearInterval(gState.seriesTimer); gState.seriesTimer = null; }
+          startSeriesPlayback();
+        }
+      });
+      sb.classList.add("speed-b");
+      cLeft.appendChild(sb);
+    }
+
+    const marBtn = el("button", `gm-btn ${gState.seriesMarathon ? "selected green" : ""}`, gState.seriesMarathon ? "🔁 Maraton: Açık" : "Maraton: Kapalı");
+    marBtn.addEventListener("click", () => {
+      gState.seriesMarathon = !gState.seriesMarathon;
+      marBtn.textContent = gState.seriesMarathon ? "🔁 Maraton: Açık" : "Maraton: Kapalı";
+      marBtn.classList.toggle("selected", gState.seriesMarathon);
+      marBtn.classList.toggle("green", gState.seriesMarathon);
+    });
+    cLeft.appendChild(marBtn);
+    ctrl.appendChild(cLeft);
+
+    const cRight = el("div", "gm-deck-row");
+    for (const em of ["👏", "😱", "🔥", "💀"]) {
+      const rb = el("button", "gm-btn", em);
+      rb.addEventListener("click", () => {
+        PA.sfx.crowdCheer();
+        if (gState.duelStage && gState.duelStage.spawnReaction) gState.duelStage.spawnReaction(em);
+        else toast(`${em} Seyirci coştu!`);
+      });
+      cRight.appendChild(rb);
+    }
+    if (ep.index + 1 < ep.total_episodes) {
+      const nextEpBtn = el("button", "gm-btn primary", "Sonraki Bölüm ➡");
+      nextEpBtn.addEventListener("click", () => openSeriesEpisode(ep.index + 1, gState.seriesMarathon));
+      cRight.appendChild(nextEpBtn);
+    }
+    ctrl.appendChild(cRight);
+    wrap.appendChild(ctrl);
+
+    const epStatus = el("div", "gm-chips");
+    epStatus.id = "seriesEpStatus";
+    wrap.appendChild(epStatus);
+
+    function advanceSeriesRound() {
+      if (!gState.seriesEp || gState.screen !== "series_watch") return;
+      if (gState.seriesRoundIdx >= totalR) {
+        finishSeriesEpisode();
+        return;
+      }
+      const rec = rounds[gState.seriesRoundIdx];
+      const sc = (ep.script || [])[gState.seriesRoundIdx] || {};
+      gState.seriesRoundIdx += 1;
+
+      const nt = document.getElementById("seriesNarratorText");
+      if (nt) nt.textContent = `[Tur ${gState.seriesRoundIdx}/${totalR}] ${sc.narrator || ""}`;
+      const df = document.getElementById("seriesDramaFill");
+      if (df) df.style.width = `${sc.drama || 25}%`;
+
+      if (ep.type === "duel" && gState.duelStage) {
+        gState.duelStage.triggerRoundAnimation(rec, pLeft, pRight, true);
+        if (sc.speaker_line) gState.duelStage.showDialogue(sc.speaker_side || "right", sc.speaker_line, 110);
+      } else if (ep.type === "market" && gState.marketStage) {
+        const subReplay = Object.assign({}, ep.replay, { rounds: rounds.slice(0, gState.seriesRoundIdx) });
+        gState.marketStage.setReplay(subReplay);
+        if (rec.fills && rec.fills.length) PA.sfx.playTrade();
+        else PA.sfx.tap();
+      }
+      if (gState.seriesRoundIdx >= totalR) finishSeriesEpisode();
+    }
+
+    function startSeriesPlayback() {
+      if (gState.seriesTimer || !gState.seriesPlaying) return;
+      if (gState.seriesRoundIdx >= totalR) return;
+      gState.seriesTimer = setInterval(advanceSeriesRound, gState.seriesSpeedMs);
+    }
+
+    async function finishSeriesEpisode() {
+      if (gState.seriesTimer) { clearInterval(gState.seriesTimer); gState.seriesTimer = null; }
+      if (gState.seriesCompletedInfo) return;
+      const res = await window.pywebview.api.game_series_complete_episode(ep.index);
+      if (!res.ok) return;
+      gState.seriesCompletedInfo = res;
+      if (res.overview) gState.overview = res.overview;
+      if (gState.seriesSeason && gState.seriesSeason.episodes[ep.index]) {
+        gState.seriesSeason.episodes[ep.index].watched = true;
+      }
+      PA.sfx.victory();
+      const box = document.getElementById("seriesEpStatus");
+      if (box) {
+        clear(box);
+        const wCont = (ep.contenders || []).find((c) => c.agent_id === res.winner_id);
+        box.appendChild(el("span", "gm-chip good", `🏆 Bölüm Kazananı: ${wCont ? wCont.name : (res.winner_id || "Berabere")}`));
+        if (res.prediction_result === "hit") {
+          box.appendChild(el("span", "gm-chip warn", `🎯 Tahmin Doğru! +${res.reward_gold}🪙`));
+        } else if (res.prediction_result === "miss") {
+          box.appendChild(el("span", "gm-chip bad", "Tahmin tutmadı."));
+        }
+      }
+      if (gState.seriesMarathon && ep.index + 1 < ep.total_episodes) {
+        let left = 4;
+        const cdChip = el("span", "gm-chip", `⏭ ${left} sn sonra sonraki bölüm...`);
+        if (box) box.appendChild(cdChip);
+        gState.seriesNextTimer = setInterval(() => {
+          left -= 1;
+          if (left <= 0) {
+            clearInterval(gState.seriesNextTimer);
+            gState.seriesNextTimer = null;
+            openSeriesEpisode(ep.index + 1, true);
+          } else {
+            cdChip.textContent = `⏭ ${left} sn sonra sonraki bölüm...`;
+          }
+        }, 1000);
+      }
+    }
+
+    body.appendChild(wrap);
+    if (!gState.seriesSplash && gState.seriesPlaying) startSeriesPlayback();
   }
 
   async function initGame() {
