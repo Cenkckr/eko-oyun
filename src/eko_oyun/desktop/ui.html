@@ -186,6 +186,29 @@
   }
   .agent-guide-card h4 { margin: 0 0 4px; display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 0.86rem; }
   .agent-guide-card p { margin: 0; color: var(--muted); font-size: 0.79rem; }
+  .mini-bar-wrap { margin-top: 5px; display: flex; flex-direction: column; gap: 3px; }
+  .mini-bar-row { display: flex; align-items: center; gap: 6px; font-size: 0.74rem; color: var(--muted); }
+  .mini-bar-track { flex: 1; height: 6px; background: #1e293b; border-radius: 999px; overflow: hidden; }
+  .mini-bar-fill { height: 100%; border-radius: 999px; }
+  .bluff-tag {
+    display: inline-block; padding: 1px 5px; border-radius: 4px; font-size: 0.68rem;
+    font-weight: 700; background: rgba(239, 68, 68, 0.25); color: #fca5a5; margin-left: 4px;
+  }
+  .slider-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px;
+  }
+  .slider-item { background: #020617; border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; }
+  .slider-item label { display: flex; justify-content: space-between; font-size: 0.76rem; color: var(--muted); margin-bottom: 4px; }
+  .slider-item input[type="range"] { width: 100%; padding: 0; }
+  .preview-box {
+    margin-top: 10px; padding: 8px 12px; border-radius: 7px; font-size: 0.8rem;
+    background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.3); color: #bae6fd;
+  }
+  .bot-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .bot-chip {
+    display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px;
+    background: #020617; border: 1px solid var(--border); border-radius: 999px; font-size: 0.78rem;
+  }
 </style>
 </head>
 <body>
@@ -210,8 +233,10 @@
     <button class="active" data-tab="arena">Arena &amp; Sezonlar</button>
     <button data-tab="meta">Meta &amp; Matris</button>
     <button data-tab="replay">Replay Oynatıcı</button>
+    <button data-tab="market">4'lü Pazar</button>
+    <button data-tab="studio">Bot Tasarla</button>
     <button data-tab="lab">Lab &amp; Sweep</button>
-    <button data-tab="play">İnsan vs Bot (Oyna)</button>
+    <button data-tab="play">İnsan vs Bot</button>
   </nav>
 
   <main>
@@ -240,7 +265,12 @@
           <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input id="pProdOn" type="checkbox" checked> Üretim Bonusu</label>
           <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input id="pShockOn" type="checkbox" checked> Makro Şoklar</label>
           <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input id="pAdvOn" type="checkbox" checked> RL / UCB / Nöro Ajanlar</label>
-          <input id="pAgentDir" type="text" placeholder="Özel bot klasörü (ör. examples/custom_agents)" style="min-width:250px;flex:1;">
+          <select id="pEvoMode" title="Evrim modu">
+            <option value="genome">Evrim: Kural Genomu</option>
+            <option value="neuro">Evrim: Nöro-Evrim (TinyMLP)</option>
+            <option value="mixed">Evrim: Karma (Genom vs Nöro)</option>
+          </select>
+          <input id="pAgentDir" type="text" placeholder="Özel bot klasörü (ör. examples/custom_agents)" style="min-width:230px;flex:1;">
         </div>
       </div>
 
@@ -301,7 +331,63 @@
       </div>
     </section>
 
-    <!-- SEKME 4: LAB & SWEEP -->
+    <!-- SEKME 4: 4'LÜ PAZAR MASASI -->
+    <section id="tab-market" class="tab-panel">
+      <div class="card">
+        <h2>4 Oyunculu Ortak Emir Defterli Pazar Masası</h2>
+        <div class="row-bar">
+          <div class="field" style="min-width:170px;"><label for="mkAgent1">Oyuncu 1</label><select id="mkAgent1"></select></div>
+          <div class="field" style="min-width:170px;"><label for="mkAgent2">Oyuncu 2</label><select id="mkAgent2"></select></div>
+          <div class="field" style="min-width:170px;"><label for="mkAgent3">Oyuncu 3</label><select id="mkAgent3"></select></div>
+          <div class="field" style="min-width:170px;"><label for="mkAgent4">Oyuncu 4</label><select id="mkAgent4"></select></div>
+          <div class="field" style="width:90px;"><label for="mkSeed">Seed</label><input id="mkSeed" type="number" value="42"></div>
+          <div class="field" style="width:85px;"><label for="mkRounds">Tur</label><input id="mkRounds" type="number" min="4" max="40" value="20"></div>
+          <button id="btnRunMarket" class="primary" style="align-self:flex-end;">4'lü Pazarı Başlat</button>
+        </div>
+        <div id="marketMeta" class="muted"></div>
+      </div>
+      <div class="chart-grid">
+        <div class="card">
+          <h2>Pazar Sıralaması</h2>
+          <table>
+            <thead><tr><th>Sıra</th><th>Ajan</th><th>Aile</th><th>Net Kazanç</th><th>İşbirliği</th><th>Eşleşme</th><th>Blöf</th></tr></thead>
+            <tbody id="marketStandingsBody"></tbody>
+          </table>
+        </div>
+        <div class="card">
+          <h2>4 Oyunculu Net Değer Eğrisi</h2>
+          <div id="marketChart" class="svg-wrap"></div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Emir Defteri Eşleşme Geçmişi</h2>
+        <div class="scroll-table">
+          <table>
+            <thead><tr><th>Tur</th><th>Kaynak</th><th>Piyasa</th><th>Olay</th><th>Eşleşen Emirler</th><th>Blöfler</th></tr></thead>
+            <tbody id="marketFillsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEKME 5: BOT TASARLA STÜDYOSU -->
+    <section id="tab-studio" class="tab-panel">
+      <div class="card">
+        <h2>Bot Tasarla Stüdyosu (Kodsuz Özel Ajan Üretici)</h2>
+        <div class="row-bar">
+          <div class="field" style="min-width:220px;"><label for="studioName">Bot Adı</label><input id="studioName" type="text" placeholder="ör. Benim Kurtlarim"></div>
+          <div id="studioPresets" style="display:flex;gap:6px;align-self:flex-end;"></div>
+          <button id="btnStudioSave" class="success" style="align-self:flex-end;">Botu Kaydet</button>
+          <button id="btnStudioLaunch" class="primary" style="align-self:flex-end;">Kaydet &amp; Arenaya Sal!</button>
+        </div>
+        <div id="studioStatus" class="muted" style="margin-bottom:8px;"></div>
+        <div id="studioSliders" class="slider-grid"></div>
+        <h3>Mevcut Özel Botlar (<code>examples/custom_agents/</code>)</h3>
+        <div id="studioBotList" class="bot-list"></div>
+      </div>
+    </section>
+
+    <!-- SEKME 6: LAB & SWEEP -->
     <section id="tab-lab" class="tab-panel">
       <div class="card">
         <h2>Çoklu-Seed İstatistiksel Kıyaslama &amp; What-If Laboratuvarı</h2>
@@ -392,6 +478,13 @@
 
       <div id="playArena" class="card" style="display:none;">
         <div id="playBanner" class="play-banner"></div>
+        <div id="oppRepWrap" class="mini-bar-wrap" style="margin-bottom:10px;">
+          <div class="mini-bar-row">
+            <span>Rakip Güveni (İtibar):</span>
+            <div class="mini-bar-track"><div id="oppRepBar" class="mini-bar-fill" style="width:65%;background:#10b981;"></div></div>
+            <span id="oppRepText">%65</span>
+          </div>
+        </div>
         <div class="action-box">
           <div class="field">
             <label>IPD Tutumu</label>
@@ -417,9 +510,20 @@
             <input id="playPrice" type="number" step="0.1" value="10.0">
           </div>
           <div class="field">
+            <label for="playSignal">Sinyal (Blöf/Niyet)</label>
+            <select id="playSignal">
+              <option value="none">Yok</option>
+              <option value="peace">Barış</option>
+              <option value="aggressive">Agresif</option>
+              <option value="seek_energy">Enerji İstiyorum</option>
+              <option value="seek_data">Veri İstiyorum</option>
+            </select>
+          </div>
+          <div class="field">
             <button id="btnSubmitTurn" class="success">Turu Gönder</button>
           </div>
         </div>
+        <div id="playPreview" class="preview-box">Canlı kazanç önizlemesi için aksiyon seçin.</div>
         <div id="playError" class="error-box"></div>
         <div id="playResult" class="result-box"></div>
 
@@ -508,11 +612,13 @@
         </div>
       </div>
 
-      <h3>4. İnsan vs Bot Hızlı İpuçları</h3>
+      <h3>4. Yeni v3 Özellikleri &amp; Hızlı İpuçları</h3>
       <ul>
-        <li>Kendi gizli değerlemesi <strong>yüksek olan kaynağı 14+ birime</strong> çıkararak 5, 10, 15 ve 20. tur üretim bonuslarını yakalamaya çalış.</li>
-        <li>Düşük değerli kaynağını piyasa fiyatının üzerinde satıp yüksek değerli kaynağına nakit aç.</li>
-        <li><code>SharkBot</code> ve <code>TinyMLP</code> gibi agresif rakipler karşısında körü körüne işbirliği yapmak yerine gerektiğinde <code>D</code> ile karşılık ver; <code>TARİFE ARTIŞI</code> turlarında işbirliği (+3.0 bonus) çok kârlıdır.</li>
+        <li><strong>Sinyal &amp; Blöf (Cheap Talk):</strong> <code>Barış</code> sinyali verip ihanet eden (<code>D</code>) oyuncular blöf yapmış sayılır; <code>BayesianMerchant</code> ve <code>QLearner</code> yakalanan blöfleri cezalandırır.</li>
+        <li><strong>4'lü Pazar Masası:</strong> 4 ajanın aynı emir defterinde (en yüksek alış vs en düşük satış) fiyat yarıştırdığı çok oyunculu mod.</li>
+        <li><strong>Karma Nöro-Evrim:</strong> <code>Evrim: Karma</code> seçildiğinde kural genomu (<code>Evo-G</code>) ile sinir ağı genomu (<code>Neuro-G</code>) aynı sezonda evrimsel olarak yarışır.</li>
+        <li><strong>Bot Tasarla:</strong> Kod yazmadan 11 slider ile kendi stratejini kaydedip anında turnuvaya, 4'lü pazara ve İnsan vs Bot moduna sokabilirsin.</li>
+        <li><strong>İnsan vs Bot:</strong> Yüksek değerli kaynağını <strong>14+ birime</strong> çıkararak 5, 10, 15 ve 20. tur üretim bonuslarını yakalamaya çalış; <code>TARİFE ARTIŞI</code> turlarında işbirliği (+3.0 bonus) çok kârlıdır.</li>
       </ul>
     </div>
   </div>
@@ -573,10 +679,11 @@ document.querySelectorAll("nav.tabs button").forEach((btn) => {
 });
 
 function populateOpponents(opponents) {
+  const list = opponents || [];
   const sel = $("oppSelect");
   const prev = sel.value;
   clearEl(sel);
-  for (const opp of opponents || []) {
+  for (const opp of list) {
     const opt = makeEl("option", `${opp.name} [${opp.family}]`);
     opt.value = opp.agent_id;
     sel.appendChild(opt);
@@ -586,6 +693,24 @@ function populateOpponents(opponents) {
   } else if (Array.from(sel.options).some((o) => o.value === "bayesian_merchant")) {
     sel.value = "bayesian_merchant";
   }
+
+  const defaults = ["fair_trader", "shark_bot", "bayesian_merchant", "ucb_trader"];
+  ["mkAgent1", "mkAgent2", "mkAgent3", "mkAgent4"].forEach((id, idx) => {
+    const ms = $(id);
+    if (!ms) return;
+    const oldVal = ms.value;
+    clearEl(ms);
+    for (const opp of list) {
+      const opt = makeEl("option", `${opp.name} [${opp.family}]`);
+      opt.value = opp.agent_id;
+      ms.appendChild(opt);
+    }
+    if (oldVal && Array.from(ms.options).some((o) => o.value === oldVal)) {
+      ms.value = oldVal;
+    } else if (Array.from(ms.options).some((o) => o.value === defaults[idx])) {
+      ms.value = defaults[idx];
+    }
+  });
 }
 
 function readParams() {
@@ -603,6 +728,7 @@ function readParams() {
     production_enabled: $("pProdOn").checked,
     market_shocks_enabled: $("pShockOn").checked,
     include_advanced_agents: $("pAdvOn").checked,
+    evo_mode: $("pEvoMode").value,
     agent_dir: $("pAgentDir").value.trim(),
   };
 }
@@ -947,14 +1073,36 @@ function renderReplayFrame() {
 
   const sb = $("replayScoreboard");
   clearEl(sb);
+  const makeMiniBar = (label, val, maxVal, color) => {
+    const wrap = makeEl("div", "", "mini-bar-row");
+    wrap.appendChild(makeEl("span", label));
+    const tr = makeEl("div", "", "mini-bar-track");
+    const fl = makeEl("div", "", "mini-bar-fill");
+    fl.style.width = `${Math.max(0, Math.min(100, (val / maxVal) * 100)).toFixed(0)}%`;
+    fl.style.background = color;
+    tr.appendChild(fl);
+    wrap.appendChild(tr);
+    wrap.appendChild(makeEl("span", String(Math.round(val))));
+    return wrap;
+  };
   const cardA = makeEl("div", "", "score-card");
   cardA.appendChild(makeEl("h4", `A: ${r.agent_a_name} (${r.agent_a_family})`));
   cardA.appendChild(makeEl("div", `Altın: ${row.gold_a.toFixed(1)} | Enerji: ${row.energy_a} | Veri: ${row.data_a} | Net: ${row.net_worth_a.toFixed(1)}`));
   cardA.appendChild(makeEl("div", `Gizli Değerleme: E=${r.valuations_a.energy}, D=${r.valuations_a.data} · Son: ${row.action_a.stance} / ${row.action_a.trade.side} ${row.action_a.trade.quantity}@${row.action_a.trade.limit_price.toFixed(1)}`, "muted"));
+  const barsA = makeEl("div", "", "mini-bar-wrap");
+  barsA.appendChild(makeMiniBar("Altın", row.gold_a, 280, "#f59e0b"));
+  barsA.appendChild(makeMiniBar("Enerji", row.energy_a, 20, "#38bdf8"));
+  barsA.appendChild(makeMiniBar("Veri", row.data_a, 20, "#10b981"));
+  cardA.appendChild(barsA);
   const cardB = makeEl("div", "", "score-card");
   cardB.appendChild(makeEl("h4", `B: ${r.agent_b_name} (${r.agent_b_family})`));
   cardB.appendChild(makeEl("div", `Altın: ${row.gold_b.toFixed(1)} | Enerji: ${row.energy_b} | Veri: ${row.data_b} | Net: ${row.net_worth_b.toFixed(1)}`));
   cardB.appendChild(makeEl("div", `Gizli Değerleme: E=${r.valuations_b.energy}, D=${r.valuations_b.data} · Son: ${row.action_b.stance} / ${row.action_b.trade.side} ${row.action_b.trade.quantity}@${row.action_b.trade.limit_price.toFixed(1)}`, "muted"));
+  const barsB = makeEl("div", "", "mini-bar-wrap");
+  barsB.appendChild(makeMiniBar("Altın", row.gold_b, 280, "#f59e0b"));
+  barsB.appendChild(makeMiniBar("Enerji", row.energy_b, 20, "#38bdf8"));
+  barsB.appendChild(makeMiniBar("Veri", row.data_b, 20, "#10b981"));
+  cardB.appendChild(barsB);
   sb.appendChild(cardA);
   sb.appendChild(cardB);
 
@@ -988,8 +1136,12 @@ function renderReplayFrame() {
     tr.appendChild(makeEl("td", String(x.round_num)));
     tr.appendChild(makeEl("td", x.round_resource));
     tr.appendChild(makeEl("td", x.market_price.toFixed(2)));
-    tr.appendChild(makeEl("td", `${x.action_a.stance[0]} · ${x.action_a.trade.side} ${x.action_a.trade.quantity}@${x.action_a.trade.limit_price.toFixed(1)}`));
-    tr.appendChild(makeEl("td", `${x.action_b.stance[0]} · ${x.action_b.trade.side} ${x.action_b.trade.quantity}@${x.action_b.trade.limit_price.toFixed(1)}`));
+    const tdA = makeEl("td", `${x.action_a.stance[0]} · ${x.action_a.trade.side} ${x.action_a.trade.quantity}@${x.action_a.trade.limit_price.toFixed(1)}`);
+    if (x.bluff_a) tdA.appendChild(makeEl("span", "BLÖF!", "bluff-tag"));
+    tr.appendChild(tdA);
+    const tdB = makeEl("td", `${x.action_b.stance[0]} · ${x.action_b.trade.side} ${x.action_b.trade.quantity}@${x.action_b.trade.limit_price.toFixed(1)}`);
+    if (x.bluff_b) tdB.appendChild(makeEl("span", "BLÖF!", "bluff-tag"));
+    tr.appendChild(tdB);
     tr.appendChild(makeEl("td", tradeTxt));
     tr.appendChild(makeEl("td", x.net_worth_a.toFixed(1)));
     tr.appendChild(makeEl("td", x.net_worth_b.toFixed(1)));
@@ -1113,6 +1265,27 @@ async function exportReportAction() {
   setStatus("Rapor reports/desktop_export içine kaydedildi", "ok");
 }
 
+function updatePlayPreview() {
+  const el = $("playPreview");
+  const hs = state.humanState;
+  if (!el || !hs || hs.finished) return;
+  const val = hs.round_resource === "energy" ? hs.human.v_energy : hs.human.v_data;
+  const qty = Number($("playQty").value) || 0;
+  const price = Number($("playPrice").value) || hs.market_price;
+  let tradeTxt = "Ticaret: BEKLE (0)";
+  if (state.humanSide === "BUY") {
+    const surplus = (val - price) * qty;
+    tradeTxt = `AL ${qty}@${price.toFixed(1)} → Değer: ${surplus >= 0 ? "+" : ""}${surplus.toFixed(1)}`;
+  } else if (state.humanSide === "SELL") {
+    const surplus = (price - val) * qty;
+    tradeTxt = `SAT ${qty}@${price.toFixed(1)} → Değer: ${surplus >= 0 ? "+" : ""}${surplus.toFixed(1)}`;
+  }
+  const ipdTxt = state.humanStance === "COOPERATE"
+    ? "IPD Öngörü: Rakip C ise +8.0 | Rakip D ise -4.0"
+    : "IPD Öngörü: Rakip C ise +15.0 | Rakip D ise -3.0 (Takas Blok!)";
+  el.textContent = `${tradeTxt}   ·   ${ipdTxt}`;
+}
+
 function updatePlayToggles() {
   $("btnStanceC").classList.toggle("active-pill", state.humanStance === "COOPERATE");
   $("btnStanceD").classList.toggle("active-pill", state.humanStance === "DEFECT");
@@ -1122,6 +1295,7 @@ function updatePlayToggles() {
   const isHold = state.humanSide === "HOLD";
   $("playQty").disabled = isHold;
   $("playPrice").disabled = isHold;
+  updatePlayPreview();
 }
 
 function renderHumanState(hs) {
@@ -1140,19 +1314,30 @@ function renderHumanState(hs) {
   banner.appendChild(left);
   banner.appendChild(right);
 
+  const oppRep = hs.opponent.reputation ?? 0.65;
+  $("oppRepBar").style.width = `${Math.round(oppRep * 100)}%`;
+  $("oppRepBar").style.background = oppRep >= 0.5 ? "#10b981" : (oppRep >= 0.35 ? "#f59e0b" : "#ef4444");
+  $("oppRepText").textContent = `%${Math.round(oppRep * 100)}`;
+
   if (!hs.finished) {
     $("playPrice").value = hs.market_price.toFixed(2);
     $("btnSubmitTurn").disabled = false;
     $("playResult").style.display = "none";
+    updatePlayPreview();
   } else {
     $("btnSubmitTurn").disabled = true;
     const r = hs.result;
+    const rc = r.report_card || {};
     const wTxt = r.winner_id === "human" ? "Tebrikler, Kazandın!" : (r.winner_id ? `Kazanan: ${hs.opponent.name}` : "Berabere!");
+    const bestTxt = rc.best_round ? `T${rc.best_round.round_num} (${rc.best_round.gold_delta >= 0 ? "+" : ""}${rc.best_round.gold_delta})` : "—";
+    const worstTxt = rc.worst_round ? `T${rc.worst_round.round_num} (${rc.worst_round.gold_delta >= 0 ? "+" : ""}${rc.worst_round.gold_delta})` : "—";
     const box = $("playResult");
     box.style.display = "block";
-    box.textContent = `${wTxt}  |  Sen Net Kazanç: ${r.human_net_gain >= 0 ? "+" : ""}${r.human_net_gain.toFixed(2)}  |  ` +
-      `Rakip Net Kazanç: ${r.bot_net_gain >= 0 ? "+" : ""}${r.bot_net_gain.toFixed(2)}  |  ` +
-      `Rakibin Gizli Değerlemesi: E=${r.opp_valuations.energy}, D=${r.opp_valuations.data}`;
+    box.textContent =
+      `${wTxt} | Sen: ${r.human_net_gain >= 0 ? "+" : ""}${r.human_net_gain.toFixed(2)} vs Rakip: ${r.bot_net_gain >= 0 ? "+" : ""}${r.bot_net_gain.toFixed(2)} | ` +
+      `Gizli Değerleme: E=${r.opp_valuations.energy}, D=${r.opp_valuations.data} | ` +
+      `Karne → En İyi: ${bestTxt} · En Kötü: ${worstTxt} · Takas: ${rc.trades_executed ?? 0} · ` +
+      `Üretim Bonus: +${(rc.production_bonus_total ?? 0).toFixed(1)} · Rakip Blöf: ${rc.bluffs_by_opp ?? 0}`;
   }
 
   const tbody = $("playHistoryBody");
@@ -1196,6 +1381,7 @@ async function submitHumanTurn() {
     state.humanSide,
     Number($("playQty").value),
     Number($("playPrice").value),
+    $("playSignal").value,
   );
   if (!res.ok) {
     $("playError").textContent = (res.errors || ["Geçersiz hamle"]).join(" | ");
@@ -1306,10 +1492,190 @@ async function runWhatIfAction() {
   }
 }
 
+const GENE_LABELS = {
+  init_coop_prob: "İlk Tur İşbirliği",
+  retaliation_rate: "Misilleme Oranı",
+  forgiveness_rate: "Affetme Oranı",
+  greed_defect_rate: "Açgözlülük İhaneti",
+  endgame_defect_rounds: "Son Tur İhanet",
+  buy_margin: "Alım Marjı",
+  sell_margin: "Satım Marjı",
+  trade_aggression: "Ticaret Hacim İsteği",
+  value_threshold: "Ticaret Eşiği",
+  risk_price_shift: "Risk Fiyat Kayması",
+  reputation_threshold: "İtibar Eşiği",
+};
+
+const studioGenes = {};
+
+function renderStudioBots(bots) {
+  const wrap = $("studioBotList");
+  clearEl(wrap);
+  for (const b of bots || []) {
+    const chip = makeEl("span", "", "bot-chip");
+    chip.appendChild(makeEl("span", b.filename));
+    if (b.deletable) {
+      const del = makeEl("button", "Sil");
+      del.style.padding = "2px 6px";
+      del.style.fontSize = "0.72rem";
+      del.addEventListener("click", async () => {
+        const res = await window.pywebview.api.delete_studio_bot(b.filename);
+        if (res.ok) {
+          renderStudioBots(res.bots);
+          populateOpponents(res.opponents);
+          $("studioStatus").textContent = `Silindi: ${b.filename}`;
+        }
+      });
+      chip.appendChild(del);
+    }
+    wrap.appendChild(chip);
+  }
+  if (!wrap.firstChild) wrap.appendChild(makeEl("span", "Henüz özel bot yok.", "muted"));
+}
+
+async function initStudio() {
+  if (!window.pywebview?.api) return;
+  const info = await window.pywebview.api.get_studio_info();
+  if (!info.ok) return;
+  const presetsEl = $("studioPresets");
+  clearEl(presetsEl);
+  const slidersEl = $("studioSliders");
+  clearEl(slidersEl);
+  const initialGenes = info.presets.dengeli_stratejist.genes;
+
+  for (const [key, [lo, hi]] of Object.entries(info.bounds)) {
+    studioGenes[key] = initialGenes[key] ?? (lo + hi) / 2;
+    const item = makeEl("div", "", "slider-item");
+    const lbl = document.createElement("label");
+    lbl.appendChild(makeEl("span", GENE_LABELS[key] || key));
+    const valSpan = makeEl("strong", Number(studioGenes[key]).toFixed(2));
+    valSpan.id = "sgv_" + key;
+    lbl.appendChild(valSpan);
+    const rng = document.createElement("input");
+    rng.type = "range";
+    rng.min = String(lo);
+    rng.max = String(hi);
+    rng.step = String((hi - lo) > 3 ? 0.1 : 0.01);
+    rng.value = String(studioGenes[key]);
+    rng.id = "sg_" + key;
+    rng.addEventListener("input", () => {
+      studioGenes[key] = Number(rng.value);
+      valSpan.textContent = Number(rng.value).toFixed(2);
+    });
+    item.appendChild(lbl);
+    item.appendChild(rng);
+    slidersEl.appendChild(item);
+  }
+
+  for (const [pid, preset] of Object.entries(info.presets)) {
+    const btn = makeEl("button", preset.label);
+    btn.type = "button";
+    btn.addEventListener("click", () => {
+      for (const [k, v] of Object.entries(preset.genes)) {
+        studioGenes[k] = Number(v);
+        const inp = $("sg_" + k);
+        const sp = $("sgv_" + k);
+        if (inp) inp.value = String(v);
+        if (sp) sp.textContent = Number(v).toFixed(2);
+      }
+      $("studioStatus").textContent = `Şablon yüklendi: ${preset.label}`;
+    });
+    presetsEl.appendChild(btn);
+  }
+  renderStudioBots(info.bots);
+}
+
+async function saveStudioAction(andLaunch = false) {
+  const name = $("studioName").value.trim();
+  if (!name) { $("studioStatus").textContent = "Lütfen bir bot adı girin."; return; }
+  const res = await window.pywebview.api.save_studio_bot(name, studioGenes);
+  if (!res.ok) { $("studioStatus").textContent = "Hata: " + res.error; return; }
+  $("studioStatus").textContent = `Kaydedildi: ${res.filename}`;
+  renderStudioBots(res.bots);
+  populateOpponents(res.opponents);
+  if (andLaunch) {
+    $("pAgentDir").value = "examples/custom_agents";
+    switchTab("arena");
+    await runTournamentAction();
+  }
+}
+
+async function runMarketAction() {
+  if (!window.pywebview?.api) return;
+  const ids = ["mkAgent1", "mkAgent2", "mkAgent3", "mkAgent4"].map((id) => $(id).value);
+  $("btnRunMarket").disabled = true;
+  $("marketMeta").textContent = "Pazar masası çalışıyor...";
+  try {
+    const res = await window.pywebview.api.run_market_table({
+      agent_ids: ids,
+      seed: Number($("mkSeed").value),
+      rounds: Number($("mkRounds").value),
+    });
+    if (!res.ok) { $("marketMeta").textContent = "Hata: " + res.error; return; }
+    const rep = res.replay;
+    $("marketMeta").textContent = `Seed: ${rep.seed} · Toplam Hacim: ${rep.total_trade_volume} · Genel İşbirliği: %${(rep.overall_cooperation_rate * 100).toFixed(1)}`;
+
+    const sb = $("marketStandingsBody"); clearEl(sb);
+    for (const row of rep.standings) {
+      const tr = document.createElement("tr");
+      tr.appendChild(makeEl("td", "#" + row.rank));
+      tr.appendChild(makeEl("td", row.name));
+      const tdF = document.createElement("td"); tdF.appendChild(makeEl("span", row.family, "badge badge-" + row.family)); tr.appendChild(tdF);
+      tr.appendChild(makeEl("td", `${row.net_gain >= 0 ? "+" : ""}${row.net_gain.toFixed(1)}`, row.net_gain >= 0 ? "pos" : "neg"));
+      tr.appendChild(makeEl("td", `%${(row.cooperation_rate * 100).toFixed(1)}`));
+      tr.appendChild(makeEl("td", String(row.trades_filled)));
+      tr.appendChild(makeEl("td", String(row.bluffs)));
+      sb.appendChild(tr);
+    }
+
+    const mc = $("marketChart"); clearEl(mc);
+    const W = 520, H = 250, padL = 46, padR = 130, padT = 18, padB = 28;
+    const pW = W - padL - padR, pH = H - padT - padB;
+    const allV = rep.rounds.flatMap((x) => Object.values(x.net_worths));
+    const yMin = Math.min(...allV) - 10, yMax = Math.max(...allV) + 10, ySpan = Math.max(10, yMax - yMin);
+    const xp = (i) => padL + (i / Math.max(1, rep.rounds.length - 1)) * pW;
+    const yp = (v) => padT + pH - ((v - yMin) / ySpan) * pH;
+    const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}` });
+    const colors = ["#38bdf8", "#f59e0b", "#10b981", "#ec4899"];
+    rep.agent_ids.forEach((aid, idx) => {
+      const pts = rep.rounds.map((x, i) => `${xp(i).toFixed(1)},${yp(x.net_worths[aid]).toFixed(1)}`).join(" ");
+      svg.appendChild(svgEl("polyline", { fill: "none", stroke: colors[idx % colors.length], "stroke-width": 2.2, points: pts }));
+      const ly = padT + 14 + idx * 18;
+      svg.appendChild(svgEl("rect", { x: padL + pW + 10, y: ly - 9, width: 9, height: 9, fill: colors[idx % colors.length], rx: 2 }));
+      const t = svgEl("text", { x: padL + pW + 24, y: ly, fill: "#e2e8f0", "font-size": 10 });
+      t.textContent = rep.agent_names[aid] || aid;
+      svg.appendChild(t);
+    });
+    mc.appendChild(svg);
+
+    const fb = $("marketFillsBody"); clearEl(fb);
+    for (const r of rep.rounds) {
+      const tr = document.createElement("tr");
+      tr.appendChild(makeEl("td", String(r.round_num)));
+      tr.appendChild(makeEl("td", r.round_resource));
+      tr.appendChild(makeEl("td", r.market_price.toFixed(2)));
+      tr.appendChild(makeEl("td", r.market_event));
+      const fTxt = r.fills.length
+        ? r.fills.map((f) => `${rep.agent_names[f.buyer_id]} ← ${rep.agent_names[f.seller_id]} (${f.quantity}@${f.clearing_price.toFixed(1)})`).join(" | ")
+        : "—";
+      tr.appendChild(makeEl("td", fTxt));
+      tr.appendChild(makeEl("td", r.bluffs.length ? r.bluffs.map((b) => rep.agent_names[b] || b).join(", ") : "—"));
+      fb.appendChild(tr);
+    }
+  } finally {
+    $("btnRunMarket").disabled = false;
+  }
+}
+
 $("btnStartPlay").addEventListener("click", startHumanMatch);
 $("btnSubmitTurn").addEventListener("click", submitHumanTurn);
+$("playQty").addEventListener("input", updatePlayPreview);
+$("playPrice").addEventListener("input", updatePlayPreview);
 $("btnRunSweep").addEventListener("click", runSweepAction);
 $("btnRunWhatIf").addEventListener("click", runWhatIfAction);
+$("btnRunMarket").addEventListener("click", runMarketAction);
+$("btnStudioSave").addEventListener("click", () => saveStudioAction(false));
+$("btnStudioLaunch").addEventListener("click", () => saveStudioAction(true));
 
 const rulesModal = $("rulesModal");
 $("btnRules").addEventListener("click", () => rulesModal.classList.add("open"));
@@ -1326,6 +1692,7 @@ async function bootstrap() {
   if (!window.pywebview?.api) return;
   const defaults = await window.pywebview.api.get_defaults();
   populateOpponents(defaults.opponents || []);
+  await initStudio();
   await runTournamentAction();
 }
 

@@ -1,0 +1,1688 @@
+{
+  "seed": 42,
+  "agent_ids": [
+    "fair_trader",
+    "shark_bot",
+    "bayesian_merchant",
+    "ucb_trader"
+  ],
+  "agent_names": {
+    "fair_trader": "FairTrader",
+    "shark_bot": "SharkBot",
+    "bayesian_merchant": "BayesianMerchant",
+    "ucb_trader": "UCBTrader"
+  },
+  "agent_families": {
+    "fair_trader": "rule_based",
+    "shark_bot": "rule_based",
+    "bayesian_merchant": "statistical",
+    "ucb_trader": "bandit"
+  },
+  "valuations": {
+    "fair_trader": {
+      "energy": 12.5,
+      "data": 7.5
+    },
+    "shark_bot": {
+      "energy": 6.0,
+      "data": 14.0
+    },
+    "bayesian_merchant": {
+      "energy": 6.0,
+      "data": 14.0
+    },
+    "ucb_trader": {
+      "energy": 12.5,
+      "data": 7.5
+    }
+  },
+  "total_trade_volume": 33,
+  "overall_cooperation_rate": 0.3625,
+  "standings": [
+    {
+      "rank": 1,
+      "agent_id": "ucb_trader",
+      "name": "UCBTrader",
+      "family": "bandit",
+      "initial_net_worth": 300.0,
+      "final_net_worth": 478.8,
+      "net_gain": 178.8,
+      "cooperation_rate": 0.2,
+      "trades_filled": 10,
+      "bluffs": 0
+    },
+    {
+      "rank": 2,
+      "agent_id": "bayesian_merchant",
+      "name": "BayesianMerchant",
+      "family": "statistical",
+      "initial_net_worth": 300.0,
+      "final_net_worth": 472.7,
+      "net_gain": 172.7,
+      "cooperation_rate": 0.45,
+      "trades_filled": 16,
+      "bluffs": 0
+    },
+    {
+      "rank": 3,
+      "agent_id": "shark_bot",
+      "name": "SharkBot",
+      "family": "rule_based",
+      "initial_net_worth": 300.0,
+      "final_net_worth": 416.0,
+      "net_gain": 116.0,
+      "cooperation_rate": 0.15,
+      "trades_filled": 6,
+      "bluffs": 14
+    },
+    {
+      "rank": 4,
+      "agent_id": "fair_trader",
+      "name": "FairTrader",
+      "family": "rule_based",
+      "initial_net_worth": 300.0,
+      "final_net_worth": 398.0,
+      "net_gain": 98.0,
+      "cooperation_rate": 0.65,
+      "trades_filled": 12,
+      "bluffs": 0
+    }
+  ],
+  "rounds": [
+    {
+      "round_num": 1,
+      "round_resource": "energy",
+      "market_price": 9.46,
+      "market_event": "none",
+      "actions": {
+        "fair_trader": {
+          "stance": "COOPERATE",
+          "trade": {
+            "side": "BUY",
+            "quantity": 3,
+            "limit_price": 11.0
+          },
+          "signal": "peace"
+        },
+        "shark_bot": {
+          "stance": "COOPERATE",
+          "trade": {
+            "side": "SELL",
+            "quantity": 3,
+            "limit_price": 8.6
+          },
+          "signal": "peace"
+        },
+        "bayesian_merchant": {
+          "stance": "COOPERATE",
+          "trade": {
+            "side": "SELL",
+            "quantity": 2,
+            "limit_price": 8.4
+          },
+          "signal": "peace"
+        },
+        "ucb_trader": {
+          "stance": "COOPERATE",
+          "trade": {
+            "side": "BUY",
+            "quantity": 3,
+            "limit_price": 11.6
+          },
+          "signal": "none"
+        }
+      },
+      "fills": [
+        {
+          "buyer_id": "ucb_trader",
+          "seller_id": "bayesian_merchant",
+          "quantity": 2,
+          "clearing_price": 10.0,
+          "surcharge_paid": 0.0
+        },
+        {
+          "buyer_id": "ucb_trader",
+          "seller_id": "shark_bot",
+          "quantity": 1,
+          "clearing_price": 10.1,
+          "surcharge_paid": 0.0
+        },
+        {
+          "buyer_id": "fair_trader",
+          "seller_id": "shark_bot",
+          "quantity": 2,
+          "clearing_price": 9.8,
+          "surcharge_paid": 0.0
+        }
+      ],
+      "net_worths": {
+        "fair_trader": 313.4,
+        "shark_bot": 319.7,
+        "bayesian_merchant": 316.0,
+        "ucb_trader": 315.4
+      },
+      "golds": {
+        "fair_trader": 88.4,
+        "shark_bot": 137.7,
+        "bayesian_merchant": 128.0,
+        "ucb_trader": 77.9
+      },
+      "energies": {
+        "fair_trader": 12,
+        "shark_bot": 7,
+        "bayesian_merchant": 8,
+        "ucb_trader": 13
+      },
+      "datas": {
+        "fair_trader": 10,
+        "shark_bot": 10,
+        "bayesian_merchant": 10,
+        "ucb_trader": 10
+      },
+      "bluffs": []
+    },
+    {
+      "round_num": 2,
+      "round_resource": "data",
+      "market_price": 9.34,
+      "market_event": "none",
+      "actions": {
+        "fair_trader": {
+          "stance": "COOPERATE",
+          "trade": {
+            "side": "SELL",
+            "quantity": 1,
+            "limit_price": 9.0
+          },
+          "signal": "peace"
+        },
+        "shark_bot": {
+          "stance": "COOPERATE",
+          "trade": {
+            "side": "BUY",
+            "quantity": 3,
+            "limit_price": 11.4
+          },
+          "signal": "peace"
+        },
+        "bayesian_merchant": {
+          "stance": "COOPERATE",
+          "trade": {
+            "side": "BUY",
+            "quantity": 3,
+            "limit_price": 11.6
+          },
+          "signal": "seek_data"
+        },
+        "ucb_trader": {
+          "stance": "COOPERATE",
+          "trade": {
+            "side": "SELL",
+            "quantity": 2,
+            "limit_price": 9.2
+          },
+          "signal": "none"
+        }
+      },
+      "fills": [
+        {
+          "buyer_id": "bayesian_merchant",
+          "seller_id": "fair_trader",
+          "quantity": 1,
+          "clearing_price": 10.3,
+          "surcharge_paid": 0.0
+        },
+        {
+          "buyer_id": "bayesian_merchant",
+          "seller_id": "ucb_trader",
+          "quantity": 2,
+          "clearing_price": 10.4,
+          "surcharge_paid": 0.0
+        }
+      ],
+      "net_worths": {
+        "fair_trader": 324.2,
+        "shark_bot": 327.7,
+        "bayesian_merchant": 334.9,
+        "ucb_trader": 329.2
+      },
+      "golds": {
+        "fair_trader": 106.7,
+        "shark_bot": 145.7,
+        "bayesian_merchant": 104.9,
+        "ucb_trader": 106.7
+      },
+      "energies": {
+        "fair_trader": 12,
+        "shark_bot": 7,
+        "bayesian_merchant": 8,
+        "ucb_trader": 13
+      },
+      "datas": {
+        "fair_trader": 9,
+        "shark_bot": 10,
+        "bayesian_merchant": 13,
+        "ucb_trader": 8
+      },
+      "bluffs": []
+    },
+    {
+      "round_num": 3,
+      "round_resource": "energy",
+      "market_price": 10.07,
+      "market_event": "none",
+      "actions": {
+        "fair_trader": {
+          "stance": "COOPERATE",
+          "trade": {
+            "side": "BUY",
+            "quantity": 3,
+            "limit_price": 11.0
+          },
+          "signal": "peace"
+        },
+        "shark_bot": {
+          "stance": "DEFECT",
+          "trade": {
+            "side": "SELL",
+            "quantity": 3,
+            "limit_price": 8.6
+          },
+          "signal": "peace"
+        },
+        "bayesian_merchant": {
+          "stance": "COOPERATE",
+          "trade": {
+            "side": "SELL",
+            "quantity": 2,
+            "limit_price": 8.4
+          },
+          "signal": "peace"
+        },
+        "ucb_trader": {
+          "stance": "COOPERATE",
+          "trade": {
+            "side": "BUY",
+            "quantity": 2,
+            "limit_price": 9.7
+          },
+          "signal": "none"
+        }
+      },
+      "fills": [
+        {
+          "buyer_id": "fair_trader",
+          "seller_id": "bayesian_merchant",
+          "quantity": 2,
+          "clearing_price": 9.7,
+          "surcharge_paid": 0.0
+        },
+        {
+          "buyer_id": "fair_trader",
+          "seller_id": "shark_bot",
+          "quantity": 1,
+          "clearing_price": 9.8,
+          "surcharge_paid": 2.0
+        },
+        {
+          "buyer_id": "ucb_trader",
+          "seller_id": "shark_bot",
+          "quantity": 2,
+          "clearing_price": 9.15,
+          "surcharge_paid": 4.0
+        }
+      ],
+      "net_worths": {
+        "fair_trader": 334.5,
+        "shark_bot": 358.8,
+        "bayesian_merchant": 346.3,
+        "ucb_trader": 335.9
+      },
+      "golds": {
+        "fair_trader": 79.5,
+        "shark_bot": 194.8,
+        "bayesian_merchant": 128.3,
+        "ucb_trader": 88.4
+      },
+      "energies": {
+        "fair_trader": 15,
+        "shark_bot": 4,
+        "bayesian_merchant": 6,
+        "ucb_trader": 15
+      },
+      "datas": {
+        "fair_trader": 9,
+        "shark_bot": 10,
+        "bayesian_merchant": 13,
+        "ucb_trader": 8
+      },
+      "bluffs": [
+        "shark_bot"
+      ]
+    },
+    {
+      "round_num": 4,
+      "round_resource": "data",
+      "market_price": 8.58,
+      "market_event": "none",
+      "actions": {
+        "fair_trader": {
+          "stance": "COOPERATE",
+          "trade": {
+            "side": "HOLD",
+            "quantity": 0,
+            "limit_price": 8.58
+          },
+          "signal": "peace"
+        },
+        "shark_bot": {
+          "stance": "DEFECT",
+          "trade": {
+            "side": "BUY",
+            "quantity": 3,
+            "limit_price": 11.4
+          },
+          "signal": "peace"
+        },
+        "bayesian_merchant": {
+          "stance": "COOPERATE",
+          "trade": {
+            "side": "BUY",
+            "quantity": 3,
+            "limit_price": 11.6
+          },
+          "signal": "seek_data"
+        },
+        "ucb_trader": {
+          "stance": "DEFECT",
+          "trade": {
+            "side": "SELL",
+            "quantity": 1,
+            "limit_price": 8.4
+          },
+          "signal": "none"
+        }
+      },
+      "fills": [
+        {
+          "buyer_id": "bayesian_merchant",
+          "seller_id": "ucb_trader",
+          "quantity": 1,
+          "clearing_price": 10.0,
+          "surcharge_paid": 2.0
+        }
+      ],
+      "net_worths": {
+        "fair_trader": 334.5,
+        "shark_bot": 367.8,
+        "bayesian_merchant": 348.3,
+        "ucb_trader": 349.4
+      },
+      "golds": {
+        "fair_trader": 79.5,
+        "shark_bot": 203.8,
+        "bayesian_merchant": 116.3,
+        "ucb_trader": 109.4
+      },
+      "energies": {
+        "fair_trader": 15,
+        "shark_bot": 4,
+        "bayesian_merchant": 6,
+        "ucb_trader": 15
+      },
+      "datas": {
+        "fair_trader": 9,
+        "shark_bot": 10,
+        "bayesian_merchant": 14,
+        "ucb_trader": 7
+      },
+      "bluffs": [
+        "shark_bot"
+      ]
+    },
+    {
+      "round_num": 5,
+      "round_resource": "energy",
+      "market_price": 8.92,
+      "market_event": "none",
+      "actions": {
+        "fair_trader": {
+          "stance": "DEFECT",
+          "trade": {
+            "side": "BUY",
+            "quantity": 2,
+            "limit_price": 11.0
+          },
+          "signal": "aggressive"
+        },
+        "shark_bot": {
+          "stance": "DEFECT",
+          "trade": {
+            "side": "SELL",
+            "quantity": 2,
+            "limit_price": 8.6
+          },
+          "signal": "peace"
+        },
+        "bayesian_merchant": {
+          "stance": "COOPERATE",
+          "trade": {
+            "side": "SELL",
+            "quantity": 2,
+            "limit_price": 8.4
+          },
+          "signal": "peace"
+        },
+        "ucb_trader": {
+          "stance": "DEFECT",
+          "trade": {
+            "side": "BUY",
+            "quantity": 3,
+            "limit_price": 10.8
+          },
+          "signal": "none"
+        }
+      },
+      "fills": [
+        {
+          "buyer_id": "fair_trader",
+          "seller_id": "bayesian_merchant",
+          "quantity": 2,
+          "clearing_price": 9.7,
+          "surcharge_paid": 4.0
+        }
+      ],
+      "net_worths": {
+        "fair_trader": 363.1,
+        "shark_bot": 370.8,
+        "bayesian_merchant": 363.7,
+        "ucb_trader": 368.4
+      },
+      "golds": {
+        "fair_trader": 83.1,
+        "shark_bot": 206.8,
+        "bayesian_merchant": 143.7,
+        "ucb_trader": 128.4
+      },
+      "energies": {
+        "fair_trader": 17,
+        "shark_bot": 4,
+        "bayesian_merchant": 4,
+        "ucb_trader": 15
+      },
+      "datas": {
+        "fair_trader": 9,
+        "shark_bot": 10,
+        "bayesian_merchant": 14,
+        "ucb_trader": 7
+      },
+      "bluffs": [
+        "shark_bot"
+      ]
+    },
+    {
+      "round_num": 6,
+      "round_resource": "data",
+      "market_price": 9.09,
+      "market_event": "tariff_surge",
+      "actions": {
+        "fair_trader": {
+          "stance": "COOPERATE",
+          "trade": {
+            "side": "SELL",
+            "quantity": 1,
+            "limit_price": 9.0
+          },
+          "signal": "peace"
+        },
+        "shark_bot": {
+          "stance": "DEFECT",
+          "trade": {
+            "side": "BUY",
+            "quantity": 3,
+            "limit_price": 11.4
+          },
+          "signal": "peace"
+        },
+        "bayesian_merchant": {
+          "stance": "COOPERATE",
+          "trade": {
+            "side": "BUY",
+            "quantity": 2,
+            "limit_price": 11.6
+          },
+          "signal": "seek_data"
+        },
+        "ucb_trader": {
+          "stance": "DEFECT",
+          "trade": {
+            "side": "SELL",
+            "quantity": 1,
+            "limit_price": 10.3
+          },
+          "signal": "none"
+        }
+      },
+      "fills": [
+        {
+          "buyer_id": "bayesian_merchant",
+          "seller_id": "fair_trader",
+          "quantity": 1,
+          "clearing_price": 10.3,
+          "surcharge_paid": 0.0
+        },
+        {
+          "buyer_id": "bayesian_merchant",
+          "seller_id": "ucb_trader",
+          "quantity": 1,
+          "clearing_price": 10.95,
+          "surcharge_paid": 4.0
+        }
+      ],
+      "net_worths": {
+        "fair_trader": 366.9,
+        "shark_bot": 379.8,
+        "bayesian_merchant": 367.45,
+        "ucb_trader": 384.85
+      },
+      "golds": {
+        "fair_trader": 94.4,
+        "shark_bot": 215.8,
+        "bayesian_merchant": 119.45,
+        "ucb_trader": 152.35
+      },
+      "energies": {
+        "fair_trader": 17,
+        "shark_bot": 4,
+        "bayesian_merchant": 4,
+        "ucb_trader": 15
+      },
+      "datas": {
+        "fair_trader": 8,
+        "shark_bot": 10,
+        "bayesian_merchant": 16,
+        "ucb_trader": 6
+      },
+      "bluffs": [
+        "shark_bot"
+      ]
+    },
+    {
+      "round_num": 7,
+      "round_resource": "energy",
+      "market_price": 9.82,
+      "market_event": "none",
+      "actions": {
+        "fair_trader": {
+          "stance": "COOPERATE",
+          "trade": {
+            "side": "BUY",
+            "quantity": 1,
+            "limit_price": 11.0
+          },
+          "signal": "peace"
+        },
+        "shark_bot": {
+          "stance": "COOPERATE",
+          "trade": {
+            "side": "SELL",
+            "quantity": 3,
+            "limit_price": 8.6
+          },
+          "signal": "peace"
+        },
+        "bayesian_merchant": {
+          "stance": "COOPERATE",
+          "trade": {
+            "side": "SELL",
+            "quantity": 2,
+            "limit_price": 8.4
+          },
+          "signal": "peace"
+        },
+        "ucb_trader": {
+          "stance": "COOPERATE",
+          "trade": {
+            "side": "BUY",
+            "quantity": 3,
+            "limit_price": 10.8
+          },
+          "signal": "none"
+        }
+      },
+      "fills": [
+        {
+          "buyer_id": "fair_trader",
+          "seller_id": "bayesian_merchant",
+          "quantity": 1,
+          "clearing_price": 9.7,
+          "surcharge_paid": 0.0
+        },
+        {
+          "buyer_id": "ucb_trader",
+          "seller_id": "bayesian_merchant",
+          "quantity": 1,
+          "clearing_price": 9.6,
+          "surcharge_paid": 0.0
+        },
+        {
+          "buyer_id": "ucb_trader",
+          "seller_id": "shark_bot",
+          "quantity": 2,
+          "clearing_price": 9.7,
+          "surcharge_paid": 0.0
+        }
+      ],
+      "net_worths": {
+        "fair_trader": 377.7,
+        "shark_bot": 395.2,
+        "bayesian_merchant": 382.75,
+        "ucb_trader": 401.35
+      },
+      "golds": {
+        "fair_trader": 92.7,
+        "shark_bot": 243.2,
+        "bayesian_merchant": 146.75,
+        "ucb_trader": 131.35
+      },
+      "energies": {
+        "fair_trader": 18,
+        "shark_bot": 2,
+        "bayesian_merchant": 2,
+        "ucb_trader": 18
+      },
+      "datas": {
+        "fair_trader": 8,
+        "shark_bot": 10,
+        "bayesian_merchant": 16,
+        "ucb_trader": 6
+      },
+      "bluffs": []
+    },
+    {
+      "round_num": 8,
+      "round_resource": "data",
+      "market_price": 9.22,
+      "market_event": "none",
+      "actions": {
+        "fair_trader": {
+          "stance": "COOPERATE",
+          "trade": {
+            "side": "SELL",
+            "quantity": 1,
+            "limit_price": 9.0
+          },
+          "signal": "peace"
+        },
+        "shark_bot": {
+          "stance": "DEFECT",
+          "trade": {
+            "side": "BUY",
+            "quantity": 3,
+            "limit_price": 11.4
+          },
+          "signal": "peace"
+        },
+        "bayesian_merchant": {
+          "stance": "COOPERATE",
+          "trade": {
+            "side": "BUY",
+            "quantity": 2,
+            "limit_price": 11.6
+          },
+          "signal": "seek_data"
+        },
+        "ucb_trader": {
+          "stance": "DEFECT",
+          "trade": {
+            "side": "SELL",
+            "quantity": 2,
+            "limit_price": 10.3
+          },
+          "signal": "none"
+        }
+      },
+      "fills": [
+        {
+          "buyer_id": "bayesian_merchant",
+          "seller_id": "fair_trader",
+          "quantity": 1,
+          "clearing_price": 10.3,
+          "surcharge_paid": 0.0
+        },
+        {
+          "buyer_id": "bayesian_merchant",
+          "seller_id": "ucb_trader",
+          "quantity": 1,
+          "clearing_price": 10.95,
+          "surcharge_paid": 2.0
+        }
+      ],
+      "net_worths": {
+        "fair_trader": 380.5,
+        "shark_bot": 404.2,
+        "bayesian_merchant": 387.5,
+        "ucb_trader": 415.8
+      },
+      "golds": {
+        "fair_trader": 103.0,
+        "shark_bot": 252.2,
+        "bayesian_merchant": 123.5,
+        "ucb_trader": 153.3
+      },
+      "energies": {
+        "fair_trader": 18,
+        "shark_bot": 2,
+        "bayesian_merchant": 2,
+        "ucb_trader": 18
+      },
+      "datas": {
+        "fair_trader": 7,
+        "shark_bot": 10,
+        "bayesian_merchant": 18,
+        "ucb_trader": 5
+      },
+      "bluffs": [
+        "shark_bot"
+      ]
+    },
+    {
+      "round_num": 9,
+      "round_resource": "energy",
+      "market_price": 9.35,
+      "market_event": "none",
+      "actions": {
+        "fair_trader": {
+          "stance": "DEFECT",
+          "trade": {
+            "side": "BUY",
+            "quantity": 2,
+            "limit_price": 11.0
+          },
+          "signal": "aggressive"
+        },
+        "shark_bot": {
+          "stance": "DEFECT",
+          "trade": {
+            "side": "SELL",
+            "quantity": 2,
+            "limit_price": 8.6
+          },
+          "signal": "peace"
+        },
+        "bayesian_merchant": {
+          "stance": "COOPERATE",
+          "trade": {
+            "side": "SELL",
+            "quantity": 2,
+            "limit_price": 8.4
+          },
+          "signal": "peace"
+        },
+        "ucb_trader": {
+          "stance": "DEFECT",
+          "trade": {
+            "side": "BUY",
+            "quantity": 3,
+            "limit_price": 11.6
+          },
+          "signal": "none"
+        }
+      },
+      "fills": [
+        {
+          "buyer_id": "ucb_trader",
+          "seller_id": "bayesian_merchant",
+          "quantity": 2,
+          "clearing_price": 10.0,
+          "surcharge_paid": 4.0
+        }
+      ],
+      "net_worths": {
+        "fair_trader": 383.5,
+        "shark_bot": 407.2,
+        "bayesian_merchant": 387.5,
+        "ucb_trader": 427.8
+      },
+      "golds": {
+        "fair_trader": 106.0,
+        "shark_bot": 255.2,
+        "bayesian_merchant": 135.5,
+        "ucb_trader": 140.3
+      },
+      "energies": {
+        "fair_trader": 18,
+        "shark_bot": 2,
+        "bayesian_merchant": 0,
+        "ucb_trader": 20
+      },
+      "datas": {
+        "fair_trader": 7,
+        "shark_bot": 10,
+        "bayesian_merchant": 18,
+        "ucb_trader": 5
+      },
+      "bluffs": [
+        "shark_bot"
+      ]
+    },
+    {
+      "round_num": 10,
+      "round_resource": "data",
+      "market_price": 12.61,
+      "market_event": "data_boom",
+      "actions": {
+        "fair_trader": {
+          "stance": "DEFECT",
+          "trade": {
+            "side": "SELL",
+            "quantity": 2,
+            "limit_price": 9.0
+          },
+          "signal": "aggressive"
+        },
+        "shark_bot": {
+          "stance": "DEFECT",
+          "trade": {
+            "side": "SELL",
+            "quantity": 1,
+            "limit_price": 14.41
+          },
+          "signal": "peace"
+        },
+        "bayesian_merchant": {
+          "stance": "DEFECT",
+          "trade": {
+            "side": "BUY",
+            "quantity": 2,
+            "limit_price": 11.6
+          },
+          "signal": "seek_data"
+        },
+        "ucb_trader": {
+          "stance": "DEFECT",
+          "trade": {
+            "side": "SELL",
+            "quantity": 3,
+            "limit_price": 10.3
+          },
+          "signal": "none"
+        }
+      },
+      "fills": [],
+      "net_worths": {
+        "fair_trader": 396.5,
+        "shark_bot": 404.2,
+        "bayesian_merchant": 400.5,
+        "ucb_trader": 440.8
+      },
+      "golds": {
+        "fair_trader": 119.0,
+        "shark_bot": 252.2,
+        "bayesian_merchant": 148.5,
+        "ucb_trader": 153.3
+      },
+      "energies": {
+        "fair_trader": 18,
+        "shark_bot": 2,
+        "bayesian_merchant": 0,
+        "ucb_trader": 20
+      },
+      "datas": {
+        "fair_trader": 7,
+        "shark_bot": 10,
+        "bayesian_merchant": 18,
+        "ucb_trader": 5
+      },
+      "bluffs": [
+        "shark_bot"
+      ]
+    },
+    {
+      "round_num": 11,
+      "round_resource": "energy",
+      "market_price": 11.69,
+      "market_event": "energy_crisis",
+      "actions": {
+        "fair_trader": {
+          "stance": "COOPERATE",
+          "trade": {
+            "side": "HOLD",
+            "quantity": 0,
+            "limit_price": 11.69
+          },
+          "signal": "peace"
+        },
+        "shark_bot": {
+          "stance": "DEFECT",
+          "trade": {
+            "side": "SELL",
+            "quantity": 2,
+            "limit_price": 8.6
+          },
+          "signal": "peace"
+        },
+        "bayesian_merchant": {
+          "stance": "DEFECT",
+          "trade": {
+            "side": "HOLD",
+            "quantity": 0,
+            "limit_price": 11.69
+          },
+          "signal": "aggressive"
+        },
+        "ucb_trader": {
+          "stance": "DEFECT",
+          "trade": {
+            "side": "HOLD",
+            "quantity": 0,
+            "limit_price": 11.69
+          },
+          "signal": "none"
+        }
+      },
+      "fills": [],
+      "net_worths": {
+        "fair_trader": 392.5,
+        "shark_bot": 407.2,
+        "bayesian_merchant": 403.5,
+        "ucb_trader": 443.8
+      },
+      "golds": {
+        "fair_trader": 115.0,
+        "shark_bot": 255.2,
+        "bayesian_merchant": 151.5,
+        "ucb_trader": 156.3
+      },
+      "energies": {
+        "fair_trader": 18,
+        "shark_bot": 2,
+        "bayesian_merchant": 0,
+        "ucb_trader": 20
+      },
+      "datas": {
+        "fair_trader": 7,
+        "shark_bot": 10,
+        "bayesian_merchant": 18,
+        "ucb_trader": 5
+      },
+      "bluffs": [
+        "shark_bot"
+      ]
+    },
+    {
+      "round_num": 12,
+      "round_resource": "data",
+      "market_price": 10.74,
+      "market_event": "none",
+      "actions": {
+        "fair_trader": {
+          "stance": "COOPERATE",
+          "trade": {
+            "side": "SELL",
+            "quantity": 2,
+            "limit_price": 9.0
+          },
+          "signal": "peace"
+        },
+        "shark_bot": {
+          "stance": "DEFECT",
+          "trade": {
+            "side": "BUY",
+            "quantity": 3,
+            "limit_price": 11.4
+          },
+          "signal": "peace"
+        },
+        "bayesian_merchant": {
+          "stance": "DEFECT",
+          "trade": {
+            "side": "BUY",
+            "quantity": 2,
+            "limit_price": 11.6
+          },
+          "signal": "seek_data"
+        },
+        "ucb_trader": {
+          "stance": "DEFECT",
+          "trade": {
+            "side": "SELL",
+            "quantity": 3,
+            "limit_price": 10.3
+          },
+          "signal": "none"
+        }
+      },
+      "fills": [
+        {
+          "buyer_id": "bayesian_merchant",
+          "seller_id": "fair_trader",
+          "quantity": 2,
+          "clearing_price": 10.3,
+          "surcharge_paid": 4.0
+        }
+      ],
+      "net_worths": {
+        "fair_trader": 390.1,
+        "shark_bot": 410.2,
+        "bayesian_merchant": 417.9,
+        "ucb_trader": 446.8
+      },
+      "golds": {
+        "fair_trader": 127.6,
+        "shark_bot": 258.2,
+        "bayesian_merchant": 137.9,
+        "ucb_trader": 159.3
+      },
+      "energies": {
+        "fair_trader": 18,
+        "shark_bot": 2,
+        "bayesian_merchant": 0,
+        "ucb_trader": 20
+      },
+      "datas": {
+        "fair_trader": 5,
+        "shark_bot": 10,
+        "bayesian_merchant": 20,
+        "ucb_trader": 5
+      },
+      "bluffs": [
+        "shark_bot"
+      ]
+    },
+    {
+      "round_num": 13,
+      "round_resource": "energy",
+      "market_price": 10.76,
+      "market_event": "none",
+      "actions": {
+        "fair_trader": {
+          "stance": "DEFECT",
+          "trade": {
+            "side": "BUY",
+            "quantity": 1,
+            "limit_price": 11.0
+          },
+          "signal": "aggressive"
+        },
+        "shark_bot": {
+          "stance": "DEFECT",
+          "trade": {
+            "side": "SELL",
+            "quantity": 2,
+            "limit_price": 8.6
+          },
+          "signal": "peace"
+        },
+        "bayesian_merchant": {
+          "stance": "DEFECT",
+          "trade": {
+            "side": "HOLD",
+            "quantity": 0,
+            "limit_price": 10.76
+          },
+          "signal": "aggressive"
+        },
+        "ucb_trader": {
+          "stance": "DEFECT",
+          "trade": {
+            "side": "BUY",
+            "quantity": 2,
+            "limit_price": 9.7
+          },
+          "signal": "none"
+        }
+      },
+      "fills": [],
+      "net_worths": {
+        "fair_trader": 387.1,
+        "shark_bot": 407.2,
+        "bayesian_merchant": 414.9,
+        "ucb_trader": 443.8
+      },
+      "golds": {
+        "fair_trader": 124.6,
+        "shark_bot": 255.2,
+        "bayesian_merchant": 134.9,
+        "ucb_trader": 156.3
+      },
+      "energies": {
+        "fair_trader": 18,
+        "shark_bot": 2,
+        "bayesian_merchant": 0,
+        "ucb_trader": 20
+      },
+      "datas": {
+        "fair_trader": 5,
+        "shark_bot": 10,
+        "bayesian_merchant": 20,
+        "ucb_trader": 5
+      },
+      "bluffs": [
+        "shark_bot"
+      ]
+    },
+    {
+      "round_num": 14,
+      "round_resource": "data",
+      "market_price": 12.42,
+      "market_event": "data_boom",
+      "actions": {
+        "fair_trader": {
+          "stance": "DEFECT",
+          "trade": {
+            "side": "SELL",
+            "quantity": 2,
+            "limit_price": 9.0
+          },
+          "signal": "aggressive"
+        },
+        "shark_bot": {
+          "stance": "DEFECT",
+          "trade": {
+            "side": "BUY",
+            "quantity": 2,
+            "limit_price": 11.4
+          },
+          "signal": "peace"
+        },
+        "bayesian_merchant": {
+          "stance": "DEFECT",
+          "trade": {
+            "side": "BUY",
+            "quantity": 2,
+            "limit_price": 11.6
+          },
+          "signal": "seek_data"
+        },
+        "ucb_trader": {
+          "stance": "DEFECT",
+          "trade": {
+            "side": "SELL",
+            "quantity": 3,
+            "limit_price": 9.2
+          },
+          "signal": "none"
+        }
+      },
+      "fills": [],
+      "net_worths": {
+        "fair_trader": 384.1,
+        "shark_bot": 404.2,
+        "bayesian_merchant": 411.9,
+        "ucb_trader": 440.8
+      },
+      "golds": {
+        "fair_trader": 121.6,
+        "shark_bot": 252.2,
+        "bayesian_merchant": 131.9,
+        "ucb_trader": 153.3
+      },
+      "energies": {
+        "fair_trader": 18,
+        "shark_bot": 2,
+        "bayesian_merchant": 0,
+        "ucb_trader": 20
+      },
+      "datas": {
+        "fair_trader": 5,
+        "shark_bot": 10,
+        "bayesian_merchant": 20,
+        "ucb_trader": 5
+      },
+      "bluffs": [
+        "shark_bot"
+      ]
+    },
+    {
+      "round_num": 15,
+      "round_resource": "energy",
+      "market_price": 10.58,
+      "market_event": "none",
+      "actions": {
+        "fair_trader": {
+          "stance": "COOPERATE",
+          "trade": {
+            "side": "BUY",
+            "quantity": 1,
+            "limit_price": 11.0
+          },
+          "signal": "peace"
+        },
+        "shark_bot": {
+          "stance": "DEFECT",
+          "trade": {
+            "side": "SELL",
+            "quantity": 2,
+            "limit_price": 8.6
+          },
+          "signal": "peace"
+        },
+        "bayesian_merchant": {
+          "stance": "DEFECT",
+          "trade": {
+            "side": "HOLD",
+            "quantity": 0,
+            "limit_price": 10.58
+          },
+          "signal": "aggressive"
+        },
+        "ucb_trader": {
+          "stance": "DEFECT",
+          "trade": {
+            "side": "BUY",
+            "quantity": 2,
+            "limit_price": 9.7
+          },
+          "signal": "none"
+        }
+      },
+      "fills": [
+        {
+          "buyer_id": "fair_trader",
+          "seller_id": "shark_bot",
+          "quantity": 1,
+          "clearing_price": 9.8,
+          "surcharge_paid": 2.0
+        }
+      ],
+      "net_worths": {
+        "fair_trader": 396.8,
+        "shark_bot": 413.0,
+        "bayesian_merchant": 430.9,
+        "ucb_trader": 459.8
+      },
+      "golds": {
+        "fair_trader": 121.8,
+        "shark_bot": 267.0,
+        "bayesian_merchant": 150.9,
+        "ucb_trader": 172.3
+      },
+      "energies": {
+        "fair_trader": 19,
+        "shark_bot": 1,
+        "bayesian_merchant": 0,
+        "ucb_trader": 20
+      },
+      "datas": {
+        "fair_trader": 5,
+        "shark_bot": 10,
+        "bayesian_merchant": 20,
+        "ucb_trader": 5
+      },
+      "bluffs": [
+        "shark_bot"
+      ]
+    },
+    {
+      "round_num": 16,
+      "round_resource": "data",
+      "market_price": 11.28,
+      "market_event": "none",
+      "actions": {
+        "fair_trader": {
+          "stance": "COOPERATE",
+          "trade": {
+            "side": "SELL",
+            "quantity": 2,
+            "limit_price": 9.0
+          },
+          "signal": "peace"
+        },
+        "shark_bot": {
+          "stance": "DEFECT",
+          "trade": {
+            "side": "BUY",
+            "quantity": 2,
+            "limit_price": 11.4
+          },
+          "signal": "peace"
+        },
+        "bayesian_merchant": {
+          "stance": "DEFECT",
+          "trade": {
+            "side": "BUY",
+            "quantity": 2,
+            "limit_price": 11.6
+          },
+          "signal": "seek_data"
+        },
+        "ucb_trader": {
+          "stance": "DEFECT",
+          "trade": {
+            "side": "SELL",
+            "quantity": 3,
+            "limit_price": 10.3
+          },
+          "signal": "none"
+        }
+      },
+      "fills": [
+        {
+          "buyer_id": "bayesian_merchant",
+          "seller_id": "fair_trader",
+          "quantity": 2,
+          "clearing_price": 10.3,
+          "surcharge_paid": 4.0
+        }
+      ],
+      "net_worths": {
+        "fair_trader": 394.4,
+        "shark_bot": 416.0,
+        "bayesian_merchant": 445.3,
+        "ucb_trader": 462.8
+      },
+      "golds": {
+        "fair_trader": 134.4,
+        "shark_bot": 270.0,
+        "bayesian_merchant": 137.3,
+        "ucb_trader": 175.3
+      },
+      "energies": {
+        "fair_trader": 19,
+        "shark_bot": 1,
+        "bayesian_merchant": 0,
+        "ucb_trader": 20
+      },
+      "datas": {
+        "fair_trader": 3,
+        "shark_bot": 10,
+        "bayesian_merchant": 22,
+        "ucb_trader": 5
+      },
+      "bluffs": [
+        "shark_bot"
+      ]
+    },
+    {
+      "round_num": 17,
+      "round_resource": "energy",
+      "market_price": 11.17,
+      "market_event": "none",
+      "actions": {
+        "fair_trader": {
+          "stance": "DEFECT",
+          "trade": {
+            "side": "HOLD",
+            "quantity": 0,
+            "limit_price": 11.17
+          },
+          "signal": "aggressive"
+        },
+        "shark_bot": {
+          "stance": "DEFECT",
+          "trade": {
+            "side": "SELL",
+            "quantity": 1,
+            "limit_price": 8.6
+          },
+          "signal": "peace"
+        },
+        "bayesian_merchant": {
+          "stance": "DEFECT",
+          "trade": {
+            "side": "HOLD",
+            "quantity": 0,
+            "limit_price": 11.17
+          },
+          "signal": "aggressive"
+        },
+        "ucb_trader": {
+          "stance": "DEFECT",
+          "trade": {
+            "side": "BUY",
+            "quantity": 1,
+            "limit_price": 9.7
+          },
+          "signal": "none"
+        }
+      },
+      "fills": [],
+      "net_worths": {
+        "fair_trader": 391.4,
+        "shark_bot": 413.0,
+        "bayesian_merchant": 442.3,
+        "ucb_trader": 459.8
+      },
+      "golds": {
+        "fair_trader": 131.4,
+        "shark_bot": 267.0,
+        "bayesian_merchant": 134.3,
+        "ucb_trader": 172.3
+      },
+      "energies": {
+        "fair_trader": 19,
+        "shark_bot": 1,
+        "bayesian_merchant": 0,
+        "ucb_trader": 20
+      },
+      "datas": {
+        "fair_trader": 3,
+        "shark_bot": 10,
+        "bayesian_merchant": 22,
+        "ucb_trader": 5
+      },
+      "bluffs": [
+        "shark_bot"
+      ]
+    },
+    {
+      "round_num": 18,
+      "round_resource": "data",
+      "market_price": 11.7,
+      "market_event": "none",
+      "actions": {
+        "fair_trader": {
+          "stance": "DEFECT",
+          "trade": {
+            "side": "SELL",
+            "quantity": 2,
+            "limit_price": 9.0
+          },
+          "signal": "aggressive"
+        },
+        "shark_bot": {
+          "stance": "DEFECT",
+          "trade": {
+            "side": "BUY",
+            "quantity": 2,
+            "limit_price": 11.4
+          },
+          "signal": "aggressive"
+        },
+        "bayesian_merchant": {
+          "stance": "DEFECT",
+          "trade": {
+            "side": "BUY",
+            "quantity": 2,
+            "limit_price": 11.6
+          },
+          "signal": "seek_data"
+        },
+        "ucb_trader": {
+          "stance": "DEFECT",
+          "trade": {
+            "side": "SELL",
+            "quantity": 3,
+            "limit_price": 10.3
+          },
+          "signal": "none"
+        }
+      },
+      "fills": [],
+      "net_worths": {
+        "fair_trader": 388.4,
+        "shark_bot": 410.0,
+        "bayesian_merchant": 439.3,
+        "ucb_trader": 456.8
+      },
+      "golds": {
+        "fair_trader": 128.4,
+        "shark_bot": 264.0,
+        "bayesian_merchant": 131.3,
+        "ucb_trader": 169.3
+      },
+      "energies": {
+        "fair_trader": 19,
+        "shark_bot": 1,
+        "bayesian_merchant": 0,
+        "ucb_trader": 20
+      },
+      "datas": {
+        "fair_trader": 3,
+        "shark_bot": 10,
+        "bayesian_merchant": 22,
+        "ucb_trader": 5
+      },
+      "bluffs": []
+    },
+    {
+      "round_num": 19,
+      "round_resource": "energy",
+      "market_price": 11.25,
+      "market_event": "tariff_surge",
+      "actions": {
+        "fair_trader": {
+          "stance": "COOPERATE",
+          "trade": {
+            "side": "HOLD",
+            "quantity": 0,
+            "limit_price": 11.25
+          },
+          "signal": "peace"
+        },
+        "shark_bot": {
+          "stance": "DEFECT",
+          "trade": {
+            "side": "SELL",
+            "quantity": 1,
+            "limit_price": 8.6
+          },
+          "signal": "aggressive"
+        },
+        "bayesian_merchant": {
+          "stance": "DEFECT",
+          "trade": {
+            "side": "HOLD",
+            "quantity": 0,
+            "limit_price": 11.25
+          },
+          "signal": "aggressive"
+        },
+        "ucb_trader": {
+          "stance": "DEFECT",
+          "trade": {
+            "side": "BUY",
+            "quantity": 1,
+            "limit_price": 10.8
+          },
+          "signal": "none"
+        }
+      },
+      "fills": [],
+      "net_worths": {
+        "fair_trader": 384.4,
+        "shark_bot": 413.0,
+        "bayesian_merchant": 442.3,
+        "ucb_trader": 459.8
+      },
+      "golds": {
+        "fair_trader": 124.4,
+        "shark_bot": 267.0,
+        "bayesian_merchant": 134.3,
+        "ucb_trader": 172.3
+      },
+      "energies": {
+        "fair_trader": 19,
+        "shark_bot": 1,
+        "bayesian_merchant": 0,
+        "ucb_trader": 20
+      },
+      "datas": {
+        "fair_trader": 3,
+        "shark_bot": 10,
+        "bayesian_merchant": 22,
+        "ucb_trader": 5
+      },
+      "bluffs": []
+    },
+    {
+      "round_num": 20,
+      "round_resource": "data",
+      "market_price": 11.76,
+      "market_event": "none",
+      "actions": {
+        "fair_trader": {
+          "stance": "COOPERATE",
+          "trade": {
+            "side": "SELL",
+            "quantity": 2,
+            "limit_price": 9.0
+          },
+          "signal": "peace"
+        },
+        "shark_bot": {
+          "stance": "DEFECT",
+          "trade": {
+            "side": "BUY",
+            "quantity": 2,
+            "limit_price": 11.4
+          },
+          "signal": "aggressive"
+        },
+        "bayesian_merchant": {
+          "stance": "DEFECT",
+          "trade": {
+            "side": "BUY",
+            "quantity": 2,
+            "limit_price": 11.6
+          },
+          "signal": "seek_data"
+        },
+        "ucb_trader": {
+          "stance": "DEFECT",
+          "trade": {
+            "side": "SELL",
+            "quantity": 3,
+            "limit_price": 10.3
+          },
+          "signal": "none"
+        }
+      },
+      "fills": [
+        {
+          "buyer_id": "bayesian_merchant",
+          "seller_id": "fair_trader",
+          "quantity": 2,
+          "clearing_price": 10.3,
+          "surcharge_paid": 4.0
+        }
+      ],
+      "net_worths": {
+        "fair_trader": 398.0,
+        "shark_bot": 416.0,
+        "bayesian_merchant": 472.7,
+        "ucb_trader": 478.8
+      },
+      "golds": {
+        "fair_trader": 153.0,
+        "shark_bot": 270.0,
+        "bayesian_merchant": 136.7,
+        "ucb_trader": 191.3
+      },
+      "energies": {
+        "fair_trader": 19,
+        "shark_bot": 1,
+        "bayesian_merchant": 0,
+        "ucb_trader": 20
+      },
+      "datas": {
+        "fair_trader": 1,
+        "shark_bot": 10,
+        "bayesian_merchant": 24,
+        "ucb_trader": 5
+      },
+      "bluffs": []
+    }
+  ]
+}

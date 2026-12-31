@@ -16,7 +16,7 @@ from eko_oyun.agents.evolutionary import (
     create_initial_evolvable_pool,
 )
 from eko_oyun.agents.loader import load_custom_agents
-from eko_oyun.agents.neuro import TinyMLPAgent, TinyMLPGenome
+from eko_oyun.agents.neuro import TinyMLPAgent, TinyMLPGenome, create_initial_neuro_pool
 from eko_oyun.agents.qlearning import QLearningAgent
 from eko_oyun.config import GameConfig
 
@@ -50,6 +50,7 @@ __all__ = [
     "create_advanced_agents",
     "create_baseline_anchors",
     "create_initial_evolvable_pool",
+    "create_initial_neuro_pool",
     "load_custom_agents",
     "safe_trade_order",
 ]

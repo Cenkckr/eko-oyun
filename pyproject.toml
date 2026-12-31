@@ -18,6 +18,9 @@ dev = [
 app = [
     "pywebview>=5.0",
 ]
+build = [
+    "pyinstaller>=6.0",
+]
 
 [project.scripts]
 eko-oyun = "eko_oyun.cli:main"

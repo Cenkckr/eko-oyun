@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any, Literal, cast
 
 from eko_oyun.agents import (
+    GENE_BOUNDS,
     BaseAgent,
     GenomeAgent,
     StrategyGenome,
@@ -17,6 +18,12 @@ from eko_oyun.agents import (
     load_custom_agents,
 )
 from eko_oyun.config import EvolutionConfig, GameConfig, TournamentConfig
+from eko_oyun.desktop.studio import (
+    STUDIO_PRESETS,
+    delete_custom_bot,
+    list_custom_bots,
+    save_custom_genome_bot,
+)
 from eko_oyun.engine import (
     _derive_seed,
     apply_market_event_price,
@@ -24,6 +31,7 @@ from eko_oyun.engine import (
     sample_market_event,
     step_market_price,
 )
+from eko_oyun.market_table import MarketTableEngine
 from eko_oyun.models import (
     AgentAction,
     MatchReplay,
@@ -32,6 +40,7 @@ from eko_oyun.models import (
     Resource,
     RoundObservation,
     RoundRecord,
+    Signal,
     Stance,
     TradeOrder,
     TradeSide,
@@ -106,7 +115,13 @@ class HumanMatchSession:
         self._history_human: list[PublicRoundSummary] = []
         self._history_bot: list[PublicRoundSummary] = []
         self._records: list[RoundRecord] = []
+        self._bot_coop_rounds = 0
         self.finished = False
+
+    def _current_opp_reputation(self) -> float:
+        if not self._records:
+            return self.config.initial_reputation
+        return self._bot_coop_rounds / len(self._records)
 
     def get_state(self) -> dict[str, Any]:
         """İnsan oyuncuya yalnızca kendi eksik-bilgili durumunu döner.
@@ -140,6 +155,7 @@ class HumanMatchSession:
                 "name": self.opponent.name,
                 "family": self.opponent.family,
                 "generation": self.opponent.generation,
+                "reputation": round(self._current_opp_reputation(), 4),
             },
             "limits": {
                 "min_price": self.config.min_price,
@@ -158,6 +174,8 @@ class HumanMatchSession:
                 winner = self.opponent.agent_id
             else:
                 winner = None
+            best_rec = max(self._records, key=lambda r: r.gold_delta_a) if self._records else None
+            worst_rec = min(self._records, key=lambda r: r.gold_delta_a) if self._records else None
             state["result"] = {
                 "winner_id": winner,
                 "human_net_gain": round(gain_h, 2),
@@ -166,6 +184,24 @@ class HumanMatchSession:
                 "opp_valuations": {
                     "energy": self._bot.v_energy,
                     "data": self._bot.v_data,
+                },
+                "report_card": {
+                    "best_round": (
+                        {"round_num": best_rec.round_num, "gold_delta": round(best_rec.gold_delta_a, 2)}
+                        if best_rec is not None
+                        else None
+                    ),
+                    "worst_round": (
+                        {"round_num": worst_rec.round_num, "gold_delta": round(worst_rec.gold_delta_a, 2)}
+                        if worst_rec is not None
+                        else None
+                    ),
+                    "trades_executed": sum(1 for r in self._records if r.trade_executed),
+                    "production_bonus_total": round(
+                        sum(r.production_bonus_a for r in self._records), 2
+                    ),
+                    "bluffs_by_opp": sum(1 for r in self._records if r.bluff_b),
+                    "bluffs_by_human": sum(1 for r in self._records if r.bluff_a),
                 },
             }
 
@@ -177,6 +213,7 @@ class HumanMatchSession:
         side: str,
         quantity: int,
         limit_price: float,
+        signal: str = "none",
     ) -> dict[str, Any]:
         """Kullanıcı aksiyonunu doğrular; geçerliyse bot hamlesiyle turu çözer."""
         if self.finished:
@@ -218,9 +255,15 @@ class HumanMatchSession:
             qty_int = 0
             price_flt = self._current_price
 
+        try:
+            parsed_signal = Signal(str(signal).lower())
+        except ValueError:
+            parsed_signal = Signal.NONE
+
         human_action = AgentAction(
             stance=parsed_stance,
             trade=TradeOrder(side=parsed_side, quantity=qty_int, limit_price=price_flt),
+            signal=parsed_signal,
         )
         errors = validate_action(
             human_action, self._human, self._current_resource, self.config
@@ -279,6 +322,8 @@ class HumanMatchSession:
             traded_recently_b=self._traded_in_cycle,
         )
         self._records.append(record)
+        if bot_action.stance == Stance.COOPERATE:
+            self._bot_coop_rounds += 1
         if record.trade_executed:
             self._traded_in_cycle = True
         if self.config.production_enabled and self._round_num % self.config.production_interval == 0:
@@ -298,6 +343,8 @@ class HumanMatchSession:
                 clearing_price=record.clearing_price,
                 own_round_gold_delta=record.gold_delta_a,
                 opp_round_gold_delta=record.gold_delta_b,
+                own_signal=human_action.signal,
+                opp_signal=bot_action.signal,
             )
         )
         self._history_bot.append(
@@ -314,6 +361,8 @@ class HumanMatchSession:
                 clearing_price=record.clearing_price,
                 own_round_gold_delta=record.gold_delta_b,
                 opp_round_gold_delta=record.gold_delta_a,
+                own_signal=bot_action.signal,
+                opp_signal=human_action.signal,
             )
         )
 
@@ -352,9 +401,22 @@ class DesktopApi:
         self._champion_meta: dict[str, Any] | None = None
         self._human_session: HumanMatchSession | None = None
 
+    def _custom_dir(self) -> Path:
+        return self._workspace_root / "examples" / "custom_agents"
+
+    def _safe_load_custom(self, config: GameConfig) -> list[BaseAgent]:
+        cdir = self._custom_dir()
+        if not cdir.exists() or not cdir.is_dir():
+            return []
+        try:
+            return load_custom_agents(cdir, config)
+        except Exception:
+            return []
+
     def _build_opponents_list(self) -> list[dict[str, Any]]:
         cfg = GameConfig()
         built_in = [*create_baseline_anchors(cfg), *create_advanced_agents(cfg)]
+        custom = self._safe_load_custom(cfg)
         opponents = [
             {
                 "agent_id": a.agent_id,
@@ -362,7 +424,7 @@ class DesktopApi:
                 "family": a.family,
                 "is_champion": False,
             }
-            for a in built_in
+            for a in [*built_in, *custom]
         ]
         if self._champion_meta is not None:
             opponents.append(
@@ -376,7 +438,12 @@ class DesktopApi:
         return opponents
 
     def _resolve_opponent(self, opponent_id: str, config: GameConfig) -> BaseAgent | None:
-        for agent in [*create_baseline_anchors(config), *create_advanced_agents(config)]:
+        pool = [
+            *create_baseline_anchors(config),
+            *create_advanced_agents(config),
+            *self._safe_load_custom(config),
+        ]
+        for agent in pool:
             if agent.agent_id == opponent_id:
                 return agent
 
@@ -412,6 +479,7 @@ class DesktopApi:
                 "production_enabled": True,
                 "market_shocks_enabled": True,
                 "include_advanced_agents": True,
+                "evo_mode": "genome",
                 "agent_dir": "",
             },
             "opponents": self._build_opponents_list(),
@@ -464,6 +532,7 @@ class DesktopApi:
                 mutation_rate=mutation_rate,
                 seed=seed,
                 include_advanced_agents=include_adv,
+                evo_mode=cast(Literal["genome", "neuro", "mixed"], str(p.get("evo_mode", "genome"))),
             )
             extra_agents = (
                 load_custom_agents(Path(agent_dir_raw), game_cfg) if agent_dir_raw else None
@@ -567,6 +636,10 @@ class DesktopApi:
             seasons = max(1, min(10, int(p.get("seasons", 4))))
             rounds = max(4, min(40, int(p.get("rounds", 16))))
             include_adv = bool(p.get("include_advanced_agents", True))
+            evo_mode_raw = str(p.get("evo_mode", "genome"))
+            if evo_mode_raw not in ("genome", "neuro", "mixed"):
+                raise ValueError(f"Desteklenmeyen evrim modu: {evo_mode_raw}")
+            evo_mode = cast(Literal["genome", "neuro", "mixed"], evo_mode_raw)
             agent_dir_raw = str(p.get("agent_dir", "")).strip()
 
             game_cfg = GameConfig(rounds_per_match=rounds)
@@ -577,6 +650,7 @@ class DesktopApi:
                 eliminate_count=3,
                 seed=base_seed,
                 include_advanced_agents=include_adv,
+                evo_mode=evo_mode,
             )
             seeds = [base_seed + i for i in range(seed_count)]
             sweep_res = run_multi_seed_sweep(
@@ -615,6 +689,61 @@ class DesktopApi:
         except (TypeError, ValueError) as exc:
             return {"ok": False, "error": str(exc)}
 
+    def get_studio_info(self) -> dict[str, Any]:
+        """Bot Tasarla stüdyosu için hazır şablonlar, gen sınırları ve mevcut botlar."""
+        return {
+            "ok": True,
+            "presets": STUDIO_PRESETS,
+            "bounds": {k: list(v) for k, v in GENE_BOUNDS.items()},
+            "bots": list_custom_bots(self._custom_dir()),
+        }
+
+    def save_studio_bot(self, name: str, genes: dict[str, float]) -> dict[str, Any]:
+        """Slider değerlerinden özel bot üretip kaydeder."""
+        res = save_custom_genome_bot(name, genes, self._custom_dir())
+        if res.get("ok"):
+            res["bots"] = list_custom_bots(self._custom_dir())
+            res["opponents"] = self._build_opponents_list()
+        return res
+
+    def delete_studio_bot(self, filename: str) -> dict[str, Any]:
+        """Kaydedilmiş bir stüdyo botunu (`studio_*.py`) siler."""
+        res = delete_custom_bot(filename, self._custom_dir())
+        if res.get("ok"):
+            res["bots"] = list_custom_bots(self._custom_dir())
+            res["opponents"] = self._build_opponents_list()
+        return res
+
+    def run_market_table(self, params: dict[str, Any] | None = None) -> dict[str, Any]:
+        """4 oyunculu ortak emir defterli Pazar Masası maçı koşar."""
+        p = params or {}
+        try:
+            seed = int(p.get("seed", 42))
+            rounds = max(4, min(40, int(p.get("rounds", 20))))
+            raw_ids = p.get("agent_ids") or [
+                "fair_trader",
+                "shark_bot",
+                "bayesian_merchant",
+                "ucb_trader",
+            ]
+            agent_ids = [str(x) for x in raw_ids]
+            if not (3 <= len(agent_ids) <= 6):
+                raise ValueError("Pazar masası için 3 ile 6 arasında ajan seçin.")
+            game_cfg = GameConfig(rounds_per_match=rounds)
+            agents: list[BaseAgent] = []
+            for idx, aid in enumerate(agent_ids):
+                found = self._resolve_opponent(aid, game_cfg)
+                if found is None:
+                    raise ValueError(f"Ajan bulunamadı: {aid}")
+                if any(a.agent_id == found.agent_id for a in agents):
+                    found.agent_id = f"{found.agent_id}_{idx + 1}"
+                    found.name = f"{found.name}-{idx + 1}"
+                agents.append(found)
+            replay = MarketTableEngine(game_cfg).run_table(agents, seed=seed)
+            return {"ok": True, "replay": replay.to_dict()}
+        except (TypeError, ValueError) as exc:
+            return {"ok": False, "error": str(exc)}
+
     def start_human_match(
         self,
         opponent_id: str = "bayesian_merchant",
@@ -644,8 +773,9 @@ class DesktopApi:
         side: str,
         quantity: int,
         limit_price: float,
+        signal: str = "none",
     ) -> dict[str, Any]:
         """Aktif İnsan vs Bot maçında tek tur hamlesi oynar."""
         if self._human_session is None:
             return {"ok": False, "errors": ["Önce yeni bir maç başlatın."]}
-        return self._human_session.play_turn(stance, side, quantity, limit_price)
+        return self._human_session.play_turn(stance, side, quantity, limit_price, signal)

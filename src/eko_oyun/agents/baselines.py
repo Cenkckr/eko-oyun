@@ -4,7 +4,15 @@ from __future__ import annotations
 
 from eko_oyun.agents.base import BaseAgent, safe_trade_order
 from eko_oyun.config import GameConfig
-from eko_oyun.models import AgentAction, MarketEvent, Resource, RoundObservation, Stance, TradeSide
+from eko_oyun.models import (
+    AgentAction,
+    MarketEvent,
+    Resource,
+    RoundObservation,
+    Signal,
+    Stance,
+    TradeSide,
+)
 
 
 class FairTrader(BaseAgent):
@@ -57,7 +65,8 @@ class FairTrader(BaseAgent):
         else:
             order = safe_trade_order(TradeSide.HOLD, 0, mkt, obs, self.config)
 
-        return AgentAction(stance=stance, trade=order)
+        sig = Signal.PEACE if stance == Stance.COOPERATE else Signal.AGGRESSIVE
+        return AgentAction(stance=stance, trade=order, signal=sig)
 
 
 class SharkBot(BaseAgent):
@@ -109,7 +118,9 @@ class SharkBot(BaseAgent):
             else:
                 order = safe_trade_order(TradeSide.BUY, 1, mkt - 1.8, obs, self.config)
 
-        return AgentAction(stance=stance, trade=order)
+        # SharkBot son 3 tur dışında ihanet etse bile barış sinyaliyle blöf yapar
+        sig = Signal.AGGRESSIVE if remaining <= 3 else Signal.PEACE
+        return AgentAction(stance=stance, trade=order, signal=sig)
 
 
 class BayesianMerchant(BaseAgent):
@@ -150,6 +161,10 @@ class BayesianMerchant(BaseAgent):
 
             self._alpha = self._alpha * 0.92 + (1.0 if rec.opp_stance == Stance.COOPERATE else 0.0)
             self._beta = self._beta * 0.92 + (1.0 if rec.opp_stance == Stance.DEFECT else 0.0)
+            # Yakalanan blöf (barış sinyali + ihanet) güveni sert düşürür
+            if rec.opp_signal == Signal.PEACE and rec.opp_stance == Stance.DEFECT:
+                self._alpha = max(0.2, self._alpha - 0.8)
+                self._beta += 0.8
 
             opp_order = rec.opp_order
             if opp_order.side == TradeSide.BUY:
@@ -206,7 +221,11 @@ class BayesianMerchant(BaseAgent):
         else:
             order = safe_trade_order(TradeSide.HOLD, 0, obs.market_price, obs, self.config)
 
-        return AgentAction(stance=stance, trade=order)
+        if order.side == TradeSide.BUY:
+            sig = Signal.SEEK_ENERGY if obs.round_resource == Resource.ENERGY else Signal.SEEK_DATA
+        else:
+            sig = Signal.PEACE if stance == Stance.COOPERATE else Signal.AGGRESSIVE
+        return AgentAction(stance=stance, trade=order, signal=sig)
 
 
 class AdaptiveGrim(BaseAgent):

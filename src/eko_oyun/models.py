@@ -38,6 +38,16 @@ class MarketEvent(StrEnum):
     TARIFF_SURGE = "tariff_surge"
 
 
+class Signal(StrEnum):
+    """Tur içi opsiyonel Cheap Talk / blöf niyet sinyali."""
+
+    NONE = "none"
+    PEACE = "peace"
+    AGGRESSIVE = "aggressive"
+    SEEK_ENERGY = "seek_energy"
+    SEEK_DATA = "seek_data"
+
+
 @dataclass(frozen=True)
 class TradeOrder:
     """Bir ajanın tur için verdiği kaynak alım/satım emri."""
@@ -60,11 +70,13 @@ class AgentAction:
 
     stance: Stance
     trade: TradeOrder
+    signal: Signal = Signal.NONE
 
     def to_dict(self) -> dict[str, Any]:
         return {
             "stance": self.stance.value,
             "trade": self.trade.to_dict(),
+            "signal": self.signal.value,
         }
 
 
@@ -112,6 +124,8 @@ class PublicRoundSummary:
     clearing_price: float | None
     own_round_gold_delta: float
     opp_round_gold_delta: float
+    own_signal: Signal = Signal.NONE
+    opp_signal: Signal = Signal.NONE
 
 
 @dataclass(frozen=True)
@@ -183,6 +197,8 @@ class RoundRecord:
     reputation_tax_a: float = 0.0
     reputation_tax_b: float = 0.0
     shock_trade_bonus_paid: float = 0.0
+    bluff_a: bool = False
+    bluff_b: bool = False
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -205,6 +221,8 @@ class RoundRecord:
             "production_bonus_b": round(self.production_bonus_b, 4),
             "reputation_tax_a": round(self.reputation_tax_a, 4),
             "reputation_tax_b": round(self.reputation_tax_b, 4),
+            "bluff_a": self.bluff_a,
+            "bluff_b": self.bluff_b,
             "ipd_payoff_a": round(self.ipd_payoff_a, 4),
             "ipd_payoff_b": round(self.ipd_payoff_b, 4),
             "gold_delta_a": round(self.gold_delta_a, 4),
@@ -251,6 +269,8 @@ class MatchReplay:
     total_production_bonus_a: float = 0.0
     total_production_bonus_b: float = 0.0
     macro_shocks_triggered: int = 0
+    bluffs_a: int = 0
+    bluffs_b: int = 0
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -284,5 +304,7 @@ class MatchReplay:
             "total_production_bonus_a": round(self.total_production_bonus_a, 4),
             "total_production_bonus_b": round(self.total_production_bonus_b, 4),
             "macro_shocks_triggered": self.macro_shocks_triggered,
+            "bluffs_a": self.bluffs_a,
+            "bluffs_b": self.bluffs_b,
             "rounds": [r.to_dict() for r in self.rounds],
         }

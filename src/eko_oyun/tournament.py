@@ -11,9 +11,12 @@ from eko_oyun.agents import (
     BaseAgent,
     GenomeAgent,
     StrategyGenome,
+    TinyMLPAgent,
+    TinyMLPGenome,
     create_advanced_agents,
     create_baseline_anchors,
     create_initial_evolvable_pool,
+    create_initial_neuro_pool,
 )
 from eko_oyun.config import EvolutionConfig, GameConfig, TournamentConfig
 from eko_oyun.elo import update_elo
@@ -489,9 +492,24 @@ class ArenaRunner:
                     extra.is_anchor = True
                     anchors.append(extra)
                     existing_ids.add(extra.agent_id)
-        evolvable: list[GenomeAgent] = create_initial_evolvable_pool(
-            evo_cfg.evolvable_count, master_rng, self.game_config
-        )
+        if evo_cfg.evo_mode == "neuro":
+            evolvable: list[BaseAgent] = list(
+                create_initial_neuro_pool(evo_cfg.evolvable_count, master_rng, self.game_config)
+            )
+        elif evo_cfg.evo_mode == "mixed":
+            half = max(1, evo_cfg.evolvable_count // 2)
+            evolvable = [
+                *create_initial_evolvable_pool(half, master_rng, self.game_config),
+                *create_initial_neuro_pool(
+                    evo_cfg.evolvable_count - half, master_rng, self.game_config
+                ),
+            ]
+        else:
+            evolvable = list(
+                create_initial_evolvable_pool(
+                    evo_cfg.evolvable_count, master_rng, self.game_config
+                )
+            )
 
         ratings: dict[str, float] = {}
         reputations: dict[str, float] = {}
@@ -564,48 +582,83 @@ class ArenaRunner:
                 ordered_survivors = [survivors_by_id[s.agent_id] for s in survivor_standings]
 
                 next_gen = season + 1
-                new_children: list[GenomeAgent] = []
-                for idx in range(1, evo_cfg.eliminate_count + 1):
-                    # Üst sıradaki ebeveynlere daha yüksek seçim ağırlığı
-                    parent_a = ordered_survivors[(idx - 1) % len(ordered_survivors)]
-                    if len(ordered_survivors) >= 2:
-                        candidates = [a for a in ordered_survivors if a.agent_id != parent_a.agent_id]
-                        parent_b = master_rng.choice(candidates)
-                    else:
-                        parent_b = parent_a
+                new_children: list[BaseAgent] = []
+                genome_survivors = [a for a in ordered_survivors if isinstance(a, GenomeAgent)]
+                neuro_survivors = [a for a in ordered_survivors if isinstance(a, TinyMLPAgent)]
 
-                    child_genome = StrategyGenome.crossover(
-                        parent_a.genome, parent_b.genome, master_rng
-                    ).mutate(
-                        master_rng,
-                        mutation_rate=evo_cfg.mutation_rate,
-                        mutation_sigma=evo_cfg.mutation_sigma,
-                    )
-                    child_id = f"evo_g{next_gen}_{idx:02d}"
-                    child_name = f"Evo-G{next_gen}-{idx:02d}"
-                    child = GenomeAgent(
-                        agent_id=child_id,
-                        name=child_name,
-                        genome=child_genome,
-                        config=self.game_config,
-                        generation=next_gen,
-                        parents=(parent_a.agent_id, parent_b.agent_id),
-                    )
-                    new_children.append(child)
-                    ratings[child_id] = self.tournament_config.initial_elo
-                    reputations[child_id] = self.game_config.initial_reputation
-                    agent_directory[child_id] = child.metadata()
-                    elo_history[child_id] = []
-                    spawned_events.append(
-                        SpawnEvent(
-                            season=season,
+                for idx in range(1, evo_cfg.eliminate_count + 1):
+                    parent_a = ordered_survivors[(idx - 1) % len(ordered_survivors)]
+                    if isinstance(parent_a, TinyMLPAgent):
+                        cand_n = [a for a in neuro_survivors if a.agent_id != parent_a.agent_id]
+                        parent_nb = master_rng.choice(cand_n) if cand_n else parent_a
+                        child_n_genome = TinyMLPGenome.crossover(
+                            parent_a.genome, parent_nb.genome, master_rng
+                        ).mutate(
+                            master_rng,
+                            mutation_rate=evo_cfg.mutation_rate,
+                            mutation_sigma=evo_cfg.mutation_sigma,
+                        )
+                        child_id = f"neuro_g{next_gen}_{idx:02d}"
+                        child_name = f"Neuro-G{next_gen}-{idx:02d}"
+                        child_n = TinyMLPAgent(
                             agent_id=child_id,
                             name=child_name,
+                            genome=child_n_genome,
+                            config=self.game_config,
+                            is_anchor=False,
                             generation=next_gen,
-                            parents=(parent_a.agent_id, parent_b.agent_id),
-                            genome=child_genome.to_dict(),
+                            parents=(parent_a.agent_id, parent_nb.agent_id),
                         )
-                    )
+                        new_children.append(child_n)
+                        ratings[child_id] = self.tournament_config.initial_elo
+                        reputations[child_id] = self.game_config.initial_reputation
+                        agent_directory[child_id] = child_n.metadata()
+                        elo_history[child_id] = []
+                        spawned_events.append(
+                            SpawnEvent(
+                                season=season,
+                                agent_id=child_id,
+                                name=child_name,
+                                generation=next_gen,
+                                parents=(parent_a.agent_id, parent_nb.agent_id),
+                                genome={"arch_hidden": 6.0, "mlp_params": 64.0},
+                            )
+                        )
+                    elif isinstance(parent_a, GenomeAgent):
+                        cand_g = [a for a in genome_survivors if a.agent_id != parent_a.agent_id]
+                        parent_gb = master_rng.choice(cand_g) if cand_g else parent_a
+                        child_genome = StrategyGenome.crossover(
+                            parent_a.genome, parent_gb.genome, master_rng
+                        ).mutate(
+                            master_rng,
+                            mutation_rate=evo_cfg.mutation_rate,
+                            mutation_sigma=evo_cfg.mutation_sigma,
+                        )
+                        child_id = f"evo_g{next_gen}_{idx:02d}"
+                        child_name = f"Evo-G{next_gen}-{idx:02d}"
+                        child = GenomeAgent(
+                            agent_id=child_id,
+                            name=child_name,
+                            genome=child_genome,
+                            config=self.game_config,
+                            generation=next_gen,
+                            parents=(parent_a.agent_id, parent_gb.agent_id),
+                        )
+                        new_children.append(child)
+                        ratings[child_id] = self.tournament_config.initial_elo
+                        reputations[child_id] = self.game_config.initial_reputation
+                        agent_directory[child_id] = child.metadata()
+                        elo_history[child_id] = []
+                        spawned_events.append(
+                            SpawnEvent(
+                                season=season,
+                                agent_id=child_id,
+                                name=child_name,
+                                generation=next_gen,
+                                parents=(parent_a.agent_id, parent_gb.agent_id),
+                                genome=child_genome.to_dict(),
+                            )
+                        )
 
                 evolvable = [*ordered_survivors, *new_children]
 

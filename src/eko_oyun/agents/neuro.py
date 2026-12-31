@@ -122,6 +122,7 @@ class TinyMLPAgent(BaseAgent):
         *,
         is_anchor: bool = True,
         generation: int = 0,
+        parents: tuple[str, ...] = (),
         seed: int = 42,
     ) -> None:
         super().__init__(
@@ -130,9 +131,16 @@ class TinyMLPAgent(BaseAgent):
             "neuro_evolution",
             config,
             generation=generation,
+            parents=parents,
             is_anchor=is_anchor,
         )
         self.genome = genome or TinyMLPGenome.random_genome(random.Random(seed))
+
+    def metadata(self) -> dict[str, object]:
+        meta = super().metadata()
+        meta["genome_type"] = "tiny_mlp"
+        meta["mlp_params"] = 64
+        return meta
 
     def decide(self, obs: RoundObservation) -> AgentAction:
         edge = (obs.own_resource_value - obs.market_price) / 6.0
@@ -164,3 +172,27 @@ class TinyMLPAgent(BaseAgent):
             order = safe_trade_order(TradeSide.HOLD, 0, mkt, obs, self.config)
 
         return AgentAction(stance=stance, trade=order)
+
+
+def create_initial_neuro_pool(
+    count: int,
+    rng: random.Random,
+    config: GameConfig | None = None,
+) -> list[TinyMLPAgent]:
+    """İlk nesil (G1) evrimleşen TinyMLP sinir ağı havuzunu oluşturur."""
+    cfg = config or GameConfig()
+    pool: list[TinyMLPAgent] = []
+    for idx in range(1, count + 1):
+        genome = TinyMLPGenome.random_genome(rng)
+        pool.append(
+            TinyMLPAgent(
+                agent_id=f"neuro_g1_{idx:02d}",
+                name=f"Neuro-G1-{idx:02d}",
+                genome=genome,
+                config=cfg,
+                is_anchor=False,
+                generation=1,
+                parents=(),
+            )
+        )
+    return pool

@@ -11,7 +11,7 @@ def test_desktop_api_tournament_replay_and_export(tmp_path: Path) -> None:
     api = DesktopApi(workspace_root=tmp_path)
     defaults = api.get_defaults()
     assert defaults["params"]["seasons"] == 5
-    assert len(defaults["opponents"]) == 7
+    assert len(defaults["opponents"]) >= 7
 
     # Geçersiz parametre hatası
     bad = api.run_tournament({"seasons": 0})

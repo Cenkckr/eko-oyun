@@ -4,6 +4,23 @@ Bu dosya; seanslar boyunca tamamlanan kilometre taşlarını, mimari kararları,
 
 ---
 
+## [2026-12-31 15:10] — v3 Tam Paket: RL v2, Nöro-Evrim, Blöf, 4'lü Pazar, Bot Stüdyo & `EkoOyun.exe`
+- **Durum:** Tamamlandı
+- **Kapsam:**
+  - **RL v2 & Nöro-Evrim:** `QLearningAgent` kalıcı Q-tablosu ve net-değer ödülü (`1179.3 → 1399.6 Elo`, +220 Elo); `create_initial_neuro_pool` + `evo_mode = genome | neuro | mixed`.
+  - **Cheap Talk & Blöf:** `Signal` enum, `bluff_a`/`bluff_b`, `SharkBot` blöf stratejisi ve `BayesianMerchant` blöf cezası.
+  - **4'lü Pazar Masası:** `src/eko_oyun/market_table.py` (`MarketTableEngine`) double-auction emir defteri + CLI `eko-oyun market` + masaüstü `4'lü Pazar` sekmesi.
+  - **Bot Tasarla Stüdyosu:** `src/eko_oyun/desktop/studio.py` + masaüstü `Bot Tasarla` sekmesi (3 hazır şablon, 11 gen slider, kaydet/arenaya sal/sil).
+  - **UI Cilası:** 7 sekmeli masaüstü kokpiti, Replay stok barları & `BLÖF!` rozeti, İnsan vs Bot sinyal seçici, rakip itibar çubuğu, canlı kazanç önizlemesi ve maç sonu karar karnesi.
+  - **Taşınabilir `.exe`:** `scripts/build_exe.ps1` + PyInstaller ile `dist/EkoOyun.exe` (`11.5 MB`).
+- **Doğrulama:**
+  - `pytest -v`: `39 passed in 2.26s`
+  - `ruff check src tests examples`: `All checks passed!`
+  - `mypy src tests`: `Success: no issues found in 35 source files`
+  - `scripts/build_exe.ps1`: `C:\Users\USER\Desktop\oyun\dist\EkoOyun.exe (11.5 MB)`
+
+---
+
 ## [2026-12-31 15:03] — `? Kurallar & Rehber` Butonu ve Modalı
 - **Durum:** Tamamlandı
 - **Kapsam:**

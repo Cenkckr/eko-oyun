@@ -20,7 +20,11 @@ def launch_app(workspace_root: Path | None = None) -> int:
         )
         return 1
 
-    ui_path = Path(__file__).with_name("ui.html")
+    meipass = getattr(sys, "_MEIPASS", None)
+    if meipass:
+        ui_path = Path(str(meipass)) / "eko_oyun" / "desktop" / "ui.html"
+    else:
+        ui_path = Path(__file__).with_name("ui.html")
     if not ui_path.is_file():
         print(f"Hata: Arayüz dosyası bulunamadı: {ui_path}", file=sys.stderr)
         return 1

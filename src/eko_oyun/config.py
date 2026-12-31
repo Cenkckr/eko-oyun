@@ -109,6 +109,7 @@ class EvolutionConfig:
     mutation_sigma: float = 0.15
     seed: int = 42
     include_advanced_agents: bool = False
+    evo_mode: Literal["genome", "neuro", "mixed"] = "genome"
 
     def __post_init__(self) -> None:
         if self.seasons < 1:
@@ -121,3 +122,5 @@ class EvolutionConfig:
             raise ValueError("mutation_rate [0, 1] aralığında olmalı.")
         if self.mutation_sigma < 0.0:
             raise ValueError("mutation_sigma negatif olamaz.")
+        if self.evo_mode not in ("genome", "neuro", "mixed"):
+            raise ValueError(f"Desteklenmeyen evo_mode: {self.evo_mode}")

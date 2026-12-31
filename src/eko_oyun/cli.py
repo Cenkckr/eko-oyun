@@ -8,8 +8,13 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
-from eko_oyun.agents import load_custom_agents
+from eko_oyun.agents import (
+    create_advanced_agents,
+    create_baseline_anchors,
+    load_custom_agents,
+)
 from eko_oyun.config import EvolutionConfig, GameConfig, TournamentConfig
+from eko_oyun.market_table import MarketTableEngine
 from eko_oyun.report_html import generate_html_report
 from eko_oyun.sweep import run_multi_seed_sweep, run_what_if_ablation
 from eko_oyun.tournament import ArenaRunner
@@ -53,6 +58,12 @@ def _build_parser() -> argparse.ArgumentParser:
         help="Dışarıdan özel *.py botlarının yükleneceği klasör.",
     )
     run_p.add_argument(
+        "--evo-mode",
+        choices=("genome", "neuro", "mixed"),
+        default="genome",
+        help="Evrim modu: kural genomu, TinyMLP nöro-evrim veya karma (varsayılan: genome)",
+    )
+    run_p.add_argument(
         "--output-dir",
         type=Path,
         default=Path("reports/arena_run"),
@@ -67,10 +78,16 @@ def _build_parser() -> argparse.ArgumentParser:
     sw_p.add_argument("--rounds", type=int, default=20)
     sw_p.add_argument("--evolvable", type=int, default=6)
     sw_p.add_argument("--eliminate", type=int, default=3)
+    sw_p.add_argument("--evo-mode", choices=("genome", "neuro", "mixed"), default="genome")
     sw_p.add_argument("--advanced-agents", action="store_true")
     sw_p.add_argument("--agent-dir", type=Path, default=None)
     sw_p.add_argument("--what-if", action="store_true", help="4 ekonomi senaryosunu karşılaştırır.")
     sw_p.add_argument("--output-dir", type=Path, default=Path("reports/sweep_run"))
+
+    mk_p = sub.add_parser("market", help="4 oyunculu ortak emir defterli Pazar Masası maçı koşar.")
+    mk_p.add_argument("--seed", type=int, default=42)
+    mk_p.add_argument("--rounds", type=int, default=20)
+    mk_p.add_argument("--output-dir", type=Path, default=Path("reports/market_demo"))
 
     rep_p = sub.add_parser("replay", help="Kaydedilmiş bir maçın tur-tur tekrarını gösterir.")
     rep_p.add_argument("--file", type=Path, required=True, help="replays.json dosya yolu")
@@ -89,6 +106,7 @@ def _cmd_run(args: argparse.Namespace) -> int:
         eliminate_count=args.eliminate,
         seed=args.seed,
         include_advanced_agents=args.advanced_agents,
+        evo_mode=args.evo_mode,
     )
 
     extra_agents = (
@@ -189,6 +207,7 @@ def _cmd_sweep(args: argparse.Namespace) -> int:
         eliminate_count=args.eliminate,
         seed=args.base_seed,
         include_advanced_agents=args.advanced_agents,
+        evo_mode=args.evo_mode,
     )
     seeds = [args.base_seed + i for i in range(args.seeds)]
     sweep_res = run_multi_seed_sweep(
@@ -231,6 +250,35 @@ def _cmd_sweep(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_market(args: argparse.Namespace) -> int:
+    game_cfg = GameConfig(rounds_per_match=args.rounds)
+    baselines = create_baseline_anchors(game_cfg)
+    adv = create_advanced_agents(game_cfg, seed=args.seed)
+    table_agents = [baselines[0], baselines[1], baselines[2], adv[1]]  # Fair, Shark, Bayes, UCB
+    replay = MarketTableEngine(game_cfg).run_table(table_agents, seed=args.seed)
+
+    out_dir: Path = args.output_dir
+    out_dir.mkdir(parents=True, exist_ok=True)
+    out_file = out_dir / "market_replay.json"
+    out_file.write_text(
+        json.dumps(replay.to_dict(), ensure_ascii=False, indent=2), encoding="utf-8"
+    )
+
+    print(
+        f"Eko Oyun 4'lü Pazar Masası (seed={args.seed}, tur={args.rounds}, "
+        f"hacim={replay.total_trade_volume}, işbirliği=%{replay.overall_cooperation_rate * 100:.1f})"
+    )
+    print(f"{'Sıra':<5}{'Ajan':<20}{'Aile':<14}{'Net Kaz':>10}{'İşb.%':>8}{'Eşleşme':>9}{'Blöf':>6}")
+    for row in replay.standings:
+        print(
+            f"{row['rank']:<5}{row['name']:<20}{row['family']:<14}"
+            f"{row['net_gain']:>+10.1f}{row['cooperation_rate'] * 100:>7.1f}%"
+            f"{row['trades_filled']:>9}{row['bluffs']:>6}"
+        )
+    print(f"\nÇıktı: {out_file}")
+    return 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = _build_parser()
     args = parser.parse_args(argv)
@@ -238,6 +286,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _cmd_run(args)
     if args.command == "sweep":
         return _cmd_sweep(args)
+    if args.command == "market":
+        return _cmd_market(args)
     if args.command == "replay":
         return _cmd_replay(args)
     if args.command == "app":

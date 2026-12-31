@@ -16,6 +16,7 @@ from eko_oyun.models import (
     Resource,
     RoundObservation,
     RoundRecord,
+    Signal,
     Stance,
     TradeOrder,
     TradeSide,
@@ -288,6 +289,8 @@ def resolve_round_step(
         reputation_tax_a=rep_tax_a,
         reputation_tax_b=rep_tax_b,
         shock_trade_bonus_paid=shock_trade_bonus_paid,
+        bluff_a=(action_a.signal == Signal.PEACE and action_a.stance == Stance.DEFECT),
+        bluff_b=(action_b.signal == Signal.PEACE and action_b.stance == Stance.DEFECT),
     )
 
 
@@ -362,6 +365,8 @@ class MatchEngine:
         total_prod_a = 0.0
         total_prod_b = 0.0
         macro_shocks = 0
+        bluffs_a = 0
+        bluffs_b = 0
         traded_in_cycle = False
 
         for round_num in range(1, cfg.rounds_per_match + 1):
@@ -442,6 +447,10 @@ class MatchEngine:
 
             total_prod_a += record.production_bonus_a
             total_prod_b += record.production_bonus_b
+            if record.bluff_a:
+                bluffs_a += 1
+            if record.bluff_b:
+                bluffs_b += 1
             if cfg.production_enabled and round_num % cfg.production_interval == 0:
                 traded_in_cycle = False
 
@@ -459,6 +468,8 @@ class MatchEngine:
                     clearing_price=record.clearing_price,
                     own_round_gold_delta=record.gold_delta_a,
                     opp_round_gold_delta=record.gold_delta_b,
+                    own_signal=action_a.signal,
+                    opp_signal=action_b.signal,
                 )
             )
             history_b.append(
@@ -475,6 +486,8 @@ class MatchEngine:
                     clearing_price=record.clearing_price,
                     own_round_gold_delta=record.gold_delta_b,
                     opp_round_gold_delta=record.gold_delta_a,
+                    own_signal=action_b.signal,
+                    opp_signal=action_a.signal,
                 )
             )
 
@@ -518,6 +531,8 @@ class MatchEngine:
             total_production_bonus_a=total_prod_a,
             total_production_bonus_b=total_prod_b,
             macro_shocks_triggered=macro_shocks,
+            bluffs_a=bluffs_a,
+            bluffs_b=bluffs_b,
         )
 
     def _resolve_validation(

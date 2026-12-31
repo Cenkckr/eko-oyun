@@ -1,10 +1,10 @@
-"""Eko Oyun — Tabular Q-Learning (RL) ajanı."""
+"""Eko Oyun — Kalıcı öğrenen Tabular Q-Learning v2 (RL) ajanı."""
 
 from __future__ import annotations
 
 from eko_oyun.agents.base import BaseAgent, safe_trade_order
 from eko_oyun.config import GameConfig
-from eko_oyun.models import AgentAction, MarketEvent, RoundObservation, Stance, TradeSide
+from eko_oyun.models import AgentAction, MarketEvent, RoundObservation, Signal, Stance, TradeSide
 
 # 6 ayrık makro-aksiyon: (tutum, marj_modu)
 _ACTIONS: tuple[tuple[Stance, str], ...] = (
@@ -20,7 +20,7 @@ _StateKey = tuple[int, int, int, int, int]
 
 
 class QLearningAgent(BaseAgent):
-    """Maç içi ayrık durumlarda tabular Q-learning kullanan RL ajanı."""
+    """Sezonlar arası kalıcı Q-tablosu ve net-değer ödüllü RL ajanı."""
 
     def __init__(
         self,
@@ -32,28 +32,42 @@ class QLearningAgent(BaseAgent):
         alpha: float = 0.25,
         gamma: float = 0.85,
         epsilon: float = 0.14,
+        persistent_learning: bool = True,
     ) -> None:
         super().__init__(agent_id, name, "rl", config, generation=0, is_anchor=is_anchor)
         self._alpha = alpha
         self._gamma = gamma
         self._base_epsilon = epsilon
+        self._persistent_learning = persistent_learning
         self._q_table: dict[_StateKey, list[float]] = {}
         self._prev_state: _StateKey | None = None
         self._prev_action_idx: int | None = None
         self._last_seen_round = 0
 
+    def reset_memory(self) -> None:
+        """Sezonlar arası biriken Q-tablosunu sıfırlar."""
+        self._q_table = {}
+
     def reset(self, match_seed: int) -> None:
         super().reset(match_seed)
-        self._q_table = {}
+        if not self._persistent_learning:
+            self._q_table = {}
         self._prev_state = None
         self._prev_action_idx = None
         self._last_seen_round = 0
+
+    def q_table_size(self) -> int:
+        return len(self._q_table)
 
     def _encode_state(self, obs: RoundObservation) -> _StateKey:
         if not obs.history:
             opp_last = 2  # bilinmiyor
         else:
-            opp_last = 1 if obs.history[-1].opp_stance == Stance.COOPERATE else 0
+            last = obs.history[-1]
+            if last.opp_signal == Signal.PEACE and last.opp_stance == Stance.DEFECT:
+                opp_last = 3  # blöf yakalandı
+            else:
+                opp_last = 1 if last.opp_stance == Stance.COOPERATE else 0
 
         if obs.opp_reputation < 0.42:
             rep_b = 0
@@ -76,14 +90,14 @@ class QLearningAgent(BaseAgent):
 
     def _get_q(self, state: _StateKey) -> list[float]:
         if state not in self._q_table:
-            # Hafif iyimser başlangıç (keşfi ve ticareti teşvik eder)
-            self._q_table[state] = [2.0, 2.5, 1.0, 1.5, 1.5, 0.5]
+            # Dengeli başlangıç (aşırı iyimser işbirliği önyargısı giderildi)
+            self._q_table[state] = [0.5, 0.8, 0.0, 0.5, 0.6, 0.0]
         return self._q_table[state]
 
     def decide(self, obs: RoundObservation) -> AgentAction:
         curr_state = self._encode_state(obs)
 
-        # Önceki turdaki ödülden Q-tablosu güncellemesi
+        # Önceki turdaki gerçek net değer değişiminden Q-tablosu güncellemesi
         if (
             len(obs.history) > self._last_seen_round
             and self._prev_state is not None
@@ -92,12 +106,17 @@ class QLearningAgent(BaseAgent):
             last = obs.history[-1]
             self._last_seen_round = len(obs.history)
             reward = last.own_round_gold_delta
+            if last.trade_executed and last.clearing_price is not None:
+                res_val = obs.own_valuation[last.round_resource]
+                if last.own_order.side == TradeSide.BUY:
+                    reward += last.trade_qty * res_val
+                elif last.own_order.side == TradeSide.SELL:
+                    reward -= last.trade_qty * res_val
             old_q = self._get_q(self._prev_state)[self._prev_action_idx]
             max_next = max(self._get_q(curr_state))
             updated = old_q + self._alpha * (reward + self._gamma * max_next - old_q)
             self._get_q(self._prev_state)[self._prev_action_idx] = updated
 
-        # Azalan epsilon-greedy seçim
         decay = max(0.03, self._base_epsilon * (1.0 - obs.round_num / max(1, obs.total_rounds + 2)))
         q_vals = self._get_q(curr_state)
         if self._rng.random() < decay:
@@ -128,4 +147,5 @@ class QLearningAgent(BaseAgent):
             else:
                 order = safe_trade_order(TradeSide.HOLD, 0, mkt, obs, self.config)
 
-        return AgentAction(stance=stance, trade=order)
+        sig = Signal.PEACE if stance == Stance.COOPERATE else Signal.AGGRESSIVE
+        return AgentAction(stance=stance, trade=order, signal=sig)
