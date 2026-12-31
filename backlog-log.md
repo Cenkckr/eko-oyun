@@ -10,7 +10,7 @@
 ## 📝 Canlı Çalışma Notları (Active Workspace Log)
 *(Aktif görev yürütülürken buraya yazılır; görev doğrulanıp kapanınca aşağıdaki 4 satıra sıfırlanır)*
 
-- **Son Tamamlanan Görev:** `CONST.md` sabitleri ve GitHub push (2026-12-31 14:39)
-- **Son Güncelleme:** 2026-12-31 14:39
-- **Doğrulama Özeti:** `CONST.md` kullanıcı onayıyla dolduruldu, `proje-kontrol` ve `pytest` geçti, `main` GitHub'a pushlandı.
+- **Son Tamamlanan Görev:** `pywebview` (WebView2) Masaüstü Uygulaması (2026-12-31 14:49)
+- **Son Güncelleme:** 2026-12-31 14:49
+- **Doğrulama Özeti:** `pytest` 16 passed, `ruff check` temiz, `mypy` 0 hata, `pywebview` WebView2 kurulu ve masaüstü uygulaması hazır.
 - **Durum:** Hazır / Temiz

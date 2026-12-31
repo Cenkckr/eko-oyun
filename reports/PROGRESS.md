@@ -4,6 +4,17 @@ Bu dosya; seanslar boyunca tamamlanan kilometre taşlarını, mimari kararları,
 
 ---
 
+## [2026-12-31 14:49] — `pywebview` (WebView2) Masaüstü Uygulaması
+- **Durum:** Tamamlandı
+- **Kapsam:**
+  - `pyproject.toml`: opsiyonel `[app]` (`pywebview>=5.0`), `eko-oyun-app` giriş noktası ve `package-data`.
+  - `src/eko_oyun/engine.py`: `step_market_price` ve `resolve_round_step` ortak yardımcıları çıkarıldı.
+  - `src/eko_oyun/desktop/`: `api.py` (`DesktopApi`, `HumanMatchSession`), `ui.html` (4 sekmeli çevrimdışı WebView2 arayüzü: Arena & Sezonlar, Meta & Matris, Replay Oynatıcı, İnsan vs Bot), `launcher.py`, `__main__.py`.
+  - `src/eko_oyun/cli.py`: `eko-oyun app` alt komutu eklendi.
+  - `tests/test_desktop_api.py`: Turnuva/replay/export/path-traversal, İnsan vs Bot ve çevrimdışı HTML testleri.
+
+---
+
 ## [2026-12-31 14:39] — `CONST.md` Sabitlerinin İşlenmesi ve GitHub Push
 - **Durum:** Tamamlandı
 - **Kapsam:**

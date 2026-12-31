@@ -16,8 +16,9 @@
 
 Ajanlar aşağıdaki doğrulama ve geliştirme komutlarını kullanıcı onayı sormadan çalıştırabilir:
 
-- **install:** `.venv\Scripts\python.exe -m pip install -e ".[dev]"`
+- **install:** `.venv\Scripts\python.exe -m pip install -e ".[dev,app]"`
 - **dev:** `.venv\Scripts\python.exe -m eko_oyun run --seasons 5 --seed 42 --output-dir reports/season5_demo`
+- **app:** `.venv\Scripts\python.exe -m eko_oyun app` (veya `.venv\Scripts\eko-oyun-app.exe`)
 - **test:** `.venv\Scripts\pytest.exe -v`
 - **typecheck:** `.venv\Scripts\mypy.exe src tests`
 - **lint:** `.venv\Scripts\ruff.exe check src tests`
@@ -38,7 +39,7 @@ Ajanlar aşağıdaki doğrulama ve geliştirme komutlarını kullanıcı onayı 
 
 Paralel çalışmada her worker yalnızca atandığı kulvara yazar:
 
-- `src/eko_oyun/` → `@engine` (motor, modeller, doğrulayıcı, ajanlar, turnuva, meta, HTML rapor, CLI)
+- `src/eko_oyun/` → `@engine` (motor, modeller, doğrulayıcı, ajanlar, turnuva, meta, HTML rapor, CLI, `desktop/` WebView2 arayüzü)
 - `tests/` → `@tests` (pytest doğrulama paketi)
 - `reports/` → `@reports` (turnuva çıktıları ve ilerleme arşivi)
 - **Korumalı Yollar:** `CONST.md`, `.env*`, `auth/`, `billing/`, `migrations/` ve altyapı/CI dosyaları `@verifier` veya kullanıcı onayı olmadan değiştirilemez.

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import random
+from collections.abc import Sequence
 from typing import Protocol
 
 from eko_oyun.config import GameConfig
@@ -36,6 +37,141 @@ class ArenaAgent(Protocol):
 def _derive_seed(base_seed: int, salt: int) -> int:
     """Bağımsız alt-seed üretir (rakip veya motor RNG'sini etkilemez)."""
     return (base_seed * 1_000_003 + salt * 97_771) & 0xFFFFFFFF
+
+
+def step_market_price(
+    prev_price: float,
+    rng: random.Random,
+    config: GameConfig,
+) -> float:
+    """Ortalamaya dönen deterministik piyasa fiyatı adımı."""
+    shock = rng.uniform(-config.market_shock_range, config.market_shock_range)
+    next_price = (
+        prev_price
+        + config.market_mean_reversion * (config.base_market_price - prev_price)
+        + shock
+    )
+    return max(config.market_min_price, min(config.market_max_price, round(next_price, 2)))
+
+
+def resolve_round_step(
+    state_a: PlayerState,
+    state_b: PlayerState,
+    action_a: AgentAction,
+    action_b: AgentAction,
+    *,
+    round_num: int,
+    round_resource: Resource,
+    market_price: float,
+    viol_a: Sequence[str],
+    viol_b: Sequence[str],
+    config: GameConfig,
+) -> RoundRecord:
+    """Tek bir turun ticaret mutabakatını ve IPD ödemelerini hesaplar."""
+    gold_before_a = state_a.gold
+    gold_before_b = state_b.gold
+
+    # Kural ihlali cezaları (non-strict modda)
+    if viol_a:
+        state_a.violations += 1
+        state_a.gold -= config.violation_penalty
+    if viol_b:
+        state_b.violations += 1
+        state_b.gold -= config.violation_penalty
+
+    # 1) Önce doğrulanmış bilateral ticaret mutabakatı uygulanır;
+    #    böylece IPD cezası geçerli bir BUY emrinin bakiyesini bozmaz.
+    trade_executed = False
+    trade_blocked_by_war = False
+    trade_qty = 0
+    clearing_price: float | None = None
+    buyer_id: str | None = None
+    exploit_surcharge_paid = 0.0
+
+    side_a = action_a.trade.side
+    side_b = action_b.trade.side
+    opposite_sides = (side_a == TradeSide.BUY and side_b == TradeSide.SELL) or (
+        side_a == TradeSide.SELL and side_b == TradeSide.BUY
+    )
+    if opposite_sides:
+        if action_a.stance == Stance.DEFECT and action_b.stance == Stance.DEFECT:
+            trade_blocked_by_war = True
+        else:
+            if side_a == TradeSide.BUY:
+                buyer_state, seller_state = state_a, state_b
+                buyer_order, seller_order = action_a.trade, action_b.trade
+            else:
+                buyer_state, seller_state = state_b, state_a
+                buyer_order, seller_order = action_b.trade, action_a.trade
+
+            if buyer_order.limit_price + 1e-9 >= seller_order.limit_price:
+                qty = min(buyer_order.quantity, seller_order.quantity)
+                price = round((buyer_order.limit_price + seller_order.limit_price) / 2.0, 4)
+                if qty > 0 and buyer_state.gold + 1e-9 >= qty * price:
+                    trade_executed = True
+                    trade_qty = qty
+                    clearing_price = price
+                    buyer_id = buyer_state.agent_id
+                    buyer_state.gold -= qty * price
+                    seller_state.gold += qty * price
+                    buyer_state.add_resource(round_resource, qty)
+                    seller_state.add_resource(round_resource, -qty)
+
+    # 2) IPD tutum ödemeleri
+    if action_a.stance == Stance.COOPERATE and action_b.stance == Stance.COOPERATE:
+        ipd_a = config.payoff_mutual_coop
+        ipd_b = config.payoff_mutual_coop
+    elif action_a.stance == Stance.DEFECT and action_b.stance == Stance.COOPERATE:
+        ipd_a = config.payoff_temptation
+        ipd_b = config.payoff_sucker
+        if trade_executed:
+            exploit_surcharge_paid = config.trade_exploit_surcharge * trade_qty
+            state_a.gold += exploit_surcharge_paid
+            state_b.gold -= exploit_surcharge_paid
+    elif action_a.stance == Stance.COOPERATE and action_b.stance == Stance.DEFECT:
+        ipd_a = config.payoff_sucker
+        ipd_b = config.payoff_temptation
+        if trade_executed:
+            exploit_surcharge_paid = config.trade_exploit_surcharge * trade_qty
+            state_b.gold += exploit_surcharge_paid
+            state_a.gold -= exploit_surcharge_paid
+    else:
+        ipd_a = config.payoff_mutual_defect
+        ipd_b = config.payoff_mutual_defect
+
+    state_a.gold += ipd_a
+    state_b.gold += ipd_b
+
+    gold_delta_a = state_a.gold - gold_before_a
+    gold_delta_b = state_b.gold - gold_before_b
+
+    return RoundRecord(
+        round_num=round_num,
+        round_resource=round_resource,
+        market_price=market_price,
+        action_a=action_a,
+        action_b=action_b,
+        trade_executed=trade_executed,
+        trade_blocked_by_war=trade_blocked_by_war,
+        trade_qty=trade_qty,
+        clearing_price=clearing_price,
+        buyer_id=buyer_id,
+        exploit_surcharge_paid=exploit_surcharge_paid,
+        ipd_payoff_a=ipd_a,
+        ipd_payoff_b=ipd_b,
+        gold_delta_a=gold_delta_a,
+        gold_delta_b=gold_delta_b,
+        gold_a=state_a.gold,
+        energy_a=state_a.energy,
+        data_a=state_a.data,
+        net_worth_a=state_a.net_worth(),
+        gold_b=state_b.gold,
+        energy_b=state_b.energy,
+        data_b=state_b.data,
+        net_worth_b=state_b.net_worth(),
+        violations_a=tuple(viol_a),
+        violations_b=tuple(viol_b),
+    )
 
 
 class MatchEngine:
@@ -105,12 +241,7 @@ class MatchEngine:
 
         for round_num in range(1, cfg.rounds_per_match + 1):
             round_resource = Resource.ENERGY if round_num % 2 == 1 else Resource.DATA
-
-            # Ortalamaya dönen deterministik piyasa fiyatı adımı
-            prev_price = market_prices[round_resource]
-            shock = rng.uniform(-cfg.market_shock_range, cfg.market_shock_range)
-            next_price = prev_price + cfg.market_mean_reversion * (cfg.base_market_price - prev_price) + shock
-            next_price = max(cfg.market_min_price, min(cfg.market_max_price, round(next_price, 2)))
+            next_price = step_market_price(market_prices[round_resource], rng, cfg)
             market_prices[round_resource] = next_price
 
             obs_a = RoundObservation(
@@ -146,122 +277,27 @@ class MatchEngine:
                 raw_b, state_b, round_resource, next_price, strict_validation
             )
 
-            gold_before_a = state_a.gold
-            gold_before_b = state_b.gold
-
-            # Kural ihlali cezaları (non-strict modda)
-            if viol_a:
-                state_a.violations += 1
-                state_a.gold -= cfg.violation_penalty
-            if viol_b:
-                state_b.violations += 1
-                state_b.gold -= cfg.violation_penalty
-
-            # 1) Önce doğrulanmış bilateral ticaret mutabakatı uygulanır;
-            #    böylece IPD cezası geçerli bir BUY emrinin bakiyesini bozmaz.
-            trade_executed = False
-            trade_blocked_by_war = False
-            trade_qty = 0
-            clearing_price: float | None = None
-            buyer_id: str | None = None
-            exploit_surcharge_paid = 0.0
-
-            side_a = action_a.trade.side
-            side_b = action_b.trade.side
-            opposite_sides = (
-                (side_a == TradeSide.BUY and side_b == TradeSide.SELL)
-                or (side_a == TradeSide.SELL and side_b == TradeSide.BUY)
+            record = resolve_round_step(
+                state_a,
+                state_b,
+                action_a,
+                action_b,
+                round_num=round_num,
+                round_resource=round_resource,
+                market_price=next_price,
+                viol_a=viol_a,
+                viol_b=viol_b,
+                config=cfg,
             )
-            if opposite_sides:
-                if action_a.stance == Stance.DEFECT and action_b.stance == Stance.DEFECT:
-                    trade_blocked_by_war = True
-                else:
-                    if side_a == TradeSide.BUY:
-                        buyer_state, seller_state = state_a, state_b
-                        buyer_order, seller_order = action_a.trade, action_b.trade
-                    else:
-                        buyer_state, seller_state = state_b, state_a
-                        buyer_order, seller_order = action_b.trade, action_a.trade
+            records.append(record)
 
-                    if buyer_order.limit_price + 1e-9 >= seller_order.limit_price:
-                        qty = min(buyer_order.quantity, seller_order.quantity)
-                        price = round((buyer_order.limit_price + seller_order.limit_price) / 2.0, 4)
-                        # Non-strict modda ceza sonrası bakiye kontrolü
-                        if qty > 0 and buyer_state.gold + 1e-9 >= qty * price:
-                            trade_executed = True
-                            trade_qty = qty
-                            clearing_price = price
-                            buyer_id = buyer_state.agent_id
-                            buyer_state.gold -= qty * price
-                            seller_state.gold += qty * price
-                            buyer_state.add_resource(round_resource, qty)
-                            seller_state.add_resource(round_resource, -qty)
-                            total_trades_executed += 1
-                            total_trade_volume += qty
-
-            # 2) IPD tutum ödemeleri
-            if action_a.stance == Stance.COOPERATE and action_b.stance == Stance.COOPERATE:
-                ipd_a = cfg.payoff_mutual_coop
-                ipd_b = cfg.payoff_mutual_coop
-                total_coops += 2
-            elif action_a.stance == Stance.DEFECT and action_b.stance == Stance.COOPERATE:
-                ipd_a = cfg.payoff_temptation
-                ipd_b = cfg.payoff_sucker
+            if action_a.stance == Stance.COOPERATE:
                 total_coops += 1
-                if trade_executed:
-                    exploit_surcharge_paid = cfg.trade_exploit_surcharge * trade_qty
-                    state_a.gold += exploit_surcharge_paid
-                    state_b.gold -= exploit_surcharge_paid
-            elif action_a.stance == Stance.COOPERATE and action_b.stance == Stance.DEFECT:
-                ipd_a = cfg.payoff_sucker
-                ipd_b = cfg.payoff_temptation
+            if action_b.stance == Stance.COOPERATE:
                 total_coops += 1
-                if trade_executed:
-                    exploit_surcharge_paid = cfg.trade_exploit_surcharge * trade_qty
-                    state_b.gold += exploit_surcharge_paid
-                    state_a.gold -= exploit_surcharge_paid
-            else:
-                ipd_a = cfg.payoff_mutual_defect
-                ipd_b = cfg.payoff_mutual_defect
-
-            state_a.gold += ipd_a
-            state_b.gold += ipd_b
-
-            gold_delta_a = state_a.gold - gold_before_a
-            gold_delta_b = state_b.gold - gold_before_b
-
-            nw_a = state_a.net_worth()
-            nw_b = state_b.net_worth()
-
-            records.append(
-                RoundRecord(
-                    round_num=round_num,
-                    round_resource=round_resource,
-                    market_price=next_price,
-                    action_a=action_a,
-                    action_b=action_b,
-                    trade_executed=trade_executed,
-                    trade_blocked_by_war=trade_blocked_by_war,
-                    trade_qty=trade_qty,
-                    clearing_price=clearing_price,
-                    buyer_id=buyer_id,
-                    exploit_surcharge_paid=exploit_surcharge_paid,
-                    ipd_payoff_a=ipd_a,
-                    ipd_payoff_b=ipd_b,
-                    gold_delta_a=gold_delta_a,
-                    gold_delta_b=gold_delta_b,
-                    gold_a=state_a.gold,
-                    energy_a=state_a.energy,
-                    data_a=state_a.data,
-                    net_worth_a=nw_a,
-                    gold_b=state_b.gold,
-                    energy_b=state_b.energy,
-                    data_b=state_b.data,
-                    net_worth_b=nw_b,
-                    violations_a=tuple(viol_a),
-                    violations_b=tuple(viol_b),
-                )
-            )
+            if record.trade_executed:
+                total_trades_executed += 1
+                total_trade_volume += record.trade_qty
 
             history_a.append(
                 PublicRoundSummary(
@@ -272,11 +308,11 @@ class MatchEngine:
                     opp_stance=action_b.stance,
                     own_order=action_a.trade,
                     opp_order=action_b.trade,
-                    trade_executed=trade_executed,
-                    trade_qty=trade_qty,
-                    clearing_price=clearing_price,
-                    own_round_gold_delta=gold_delta_a,
-                    opp_round_gold_delta=gold_delta_b,
+                    trade_executed=record.trade_executed,
+                    trade_qty=record.trade_qty,
+                    clearing_price=record.clearing_price,
+                    own_round_gold_delta=record.gold_delta_a,
+                    opp_round_gold_delta=record.gold_delta_b,
                 )
             )
             history_b.append(
@@ -288,11 +324,11 @@ class MatchEngine:
                     opp_stance=action_a.stance,
                     own_order=action_b.trade,
                     opp_order=action_a.trade,
-                    trade_executed=trade_executed,
-                    trade_qty=trade_qty,
-                    clearing_price=clearing_price,
-                    own_round_gold_delta=gold_delta_b,
-                    opp_round_gold_delta=gold_delta_a,
+                    trade_executed=record.trade_executed,
+                    trade_qty=record.trade_qty,
+                    clearing_price=record.clearing_price,
+                    own_round_gold_delta=record.gold_delta_b,
+                    opp_round_gold_delta=record.gold_delta_a,
                 )
             )
 

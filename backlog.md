@@ -9,8 +9,8 @@
 ## 🚀 Aktif / Yürütülen Görev (In Progress)
 *(Şu an üzerinde çalışılan tek odak görevi)*
 
-- **Aktif Görev:** Yok (`CONST.md` mimari sabitleri işlendi ve v1 GitHub'a push edildi).
-- **Sonraki Odak:** Yeni ajan aileleri (ör. tabular Q-learning veya çoklu-kol bandit/UCB) eklenmesi ve çoklu-seed `sweep` komutu.
+- **Aktif Görev:** Yok (`pywebview` / WebView2 masaüstü uygulaması tamamlandı).
+- **Sonraki Odak:** Yeni ajan aileleri (Q-learning/UCB), çoklu-seed `sweep` komutu veya ekonomi dengesi (İtibar/Üretim bonusu).
 
 ---
 
@@ -41,6 +41,7 @@
 ## ✅ Tamamlanan Görevler Arşivi (Done)
 *(Yalnızca son 8 görev — detaylar ve eskiler `reports/PROGRESS.md` içinde)*
 
+- [x] **[2026-12-31 14:49] `pywebview` (WebView2) Masaüstü Uygulaması:** Electron'suz masaüstü kabuğu (`src/eko_oyun/desktop/`), ortak `resolve_round_step` motor yardımcısı, Sezon 1–N seçicili kokpit, oynatılabilir Replay, İnsan vs Bot modu, `eko-oyun app` komutu ve 3 yeni desktop testi tamamlandı.
 - [x] **[2026-12-31 14:39] `CONST.md` sabitleri ve GitHub push:** Kesinleşen IPD/ticaret/evrim mimari sabitleri `CONST.md` dosyasına işlendi ve `main` dalı GitHub `origin`'e pushlandı.
 - [x] **[2026-12-31 14:38] v1 Çekirdek Arena, 4+6 Hibrit Evrim ve 5 Sezonluk Demo:** Deterministik IPD+ticaret motoru (`src/eko_oyun/`), 4 sabit anchor + 6 evrimleşen genomlu ajan, Round-Robin/İsviçre Elo turnuva yöneticisi, HTML rapor, CLI, 13 pytest testi ve `reports/season5_demo/` çıktıları tamamlandı.
 - [x] **[2026-12-31 14:28] Proje başlangıç kurulumu:** `AGENTS.md` (SSOT), `GEMINI.md`/`CLAUDE.md` yönlendiricileri, `CONST.md`, `notes.md`, `backlog.md`, `backlog-log.md`, `reports/` ve yerel Git deposu oluşturuldu.

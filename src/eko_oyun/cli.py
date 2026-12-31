@@ -49,6 +49,8 @@ def _build_parser() -> argparse.ArgumentParser:
     rep_p = sub.add_parser("replay", help="Kaydedilmiş bir maçın tur-tur tekrarını gösterir.")
     rep_p.add_argument("--file", type=Path, required=True, help="replays.json dosya yolu")
     rep_p.add_argument("--match-id", type=str, required=True, help="Görüntülenecek match_id")
+
+    sub.add_parser("app", help="pywebview (WebView2) masaüstü uygulamasını başlatır.")
     return parser
 
 
@@ -155,4 +157,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _cmd_run(args)
     if args.command == "replay":
         return _cmd_replay(args)
+    if args.command == "app":
+        from eko_oyun.desktop.launcher import launch_app
+
+        return launch_app()
     return 2

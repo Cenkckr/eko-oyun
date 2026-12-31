@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eko Oyun — Strateji &amp; Ekonomi Arenası</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #020617;
+    --panel: #0f172a;
+    --panel-2: #0b1120;
+    --border: #1e293b;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --green: #10b981;
+    --amber: #f59e0b;
+    --red: #ef4444;
+    --purple: #8b5cf6;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; height: 100%;
+    background: var(--bg); color: var(--text);
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    font-size: 13px; line-height: 1.45;
+  }
+  .app-shell { display: flex; flex-direction: column; min-height: 100vh; }
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 16px; padding: 12px 20px;
+    background: var(--panel); border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 20;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-dot {
+    width: 12px; height: 12px; border-radius: 50%;
+    background: linear-gradient(135deg, #38bdf8, #10b981);
+    box-shadow: 0 0 12px rgba(56, 189, 248, 0.55);
+  }
+  .brand h1 { margin: 0; font-size: 1.05rem; letter-spacing: 0.01em; }
+  .brand .tag { color: var(--muted); font-size: 0.78rem; }
+  .status-pill {
+    padding: 4px 10px; border-radius: 999px; font-size: 0.78rem;
+    background: #020617; border: 1px solid var(--border); color: var(--muted);
+  }
+  .status-pill.ok { color: #6ee7b7; border-color: rgba(16, 185, 129, 0.45); }
+  .status-pill.busy { color: #fde68a; border-color: rgba(245, 158, 11, 0.5); }
+  .status-pill.err { color: #fca5a5; border-color: rgba(239, 68, 68, 0.5); }
+  .header-actions { display: flex; align-items: center; gap: 8px; }
+  button, select, input {
+    font-family: inherit; font-size: 0.85rem; color: var(--text);
+    background: #020617; border: 1px solid var(--border); border-radius: 7px;
+    padding: 6px 10px; outline: none;
+  }
+  button { cursor: pointer; font-weight: 600; transition: background 0.12s, border-color 0.12s; }
+  button:hover:not(:disabled) { border-color: #334155; background: #1e293b; }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  button.primary { background: #0284c7; border-color: #0ea5e9; color: #f8fafc; }
+  button.primary:hover:not(:disabled) { background: #0369a1; }
+  button.success { background: #047857; border-color: #10b981; color: #f8fafc; }
+  button.danger { background: #b91c1c; border-color: #ef4444; color: #f8fafc; }
+  button.active-pill { background: #1e293b; border-color: var(--accent); color: #e0f2fe; }
+  nav.tabs {
+    display: flex; gap: 4px; padding: 8px 20px 0;
+    background: var(--panel-2); border-bottom: 1px solid var(--border);
+  }
+  nav.tabs button {
+    border: none; border-bottom: 2px solid transparent; border-radius: 6px 6px 0 0;
+    background: transparent; color: var(--muted); padding: 8px 14px;
+  }
+  nav.tabs button.active {
+    color: #f8fafc; border-bottom-color: var(--accent); background: rgba(56, 189, 248, 0.08);
+  }
+  main { flex: 1; padding: 16px 20px 28px; max-width: 1420px; width: 100%; margin: 0 auto; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+  .card {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 10px; padding: 14px 16px; margin-bottom: 14px; overflow-x: auto;
+  }
+  .card h2 { margin: 0 0 10px; font-size: 0.98rem; color: #f8fafc; }
+  .card h3 { margin: 12px 0 6px; font-size: 0.88rem; color: var(--muted); }
+  .param-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 10px;
+  }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field label { color: var(--muted); font-size: 0.74rem; font-weight: 600; }
+  .field input, .field select { width: 100%; }
+  .kpi-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 12px; margin-bottom: 14px;
+  }
+  .kpi {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 10px; padding: 12px 14px;
+  }
+  .kpi-label { color: var(--muted); font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.04em; }
+  .kpi-value { font-size: 1.38rem; font-weight: 700; margin-top: 2px; color: #f8fafc; }
+  .kpi-sub { color: var(--muted); font-size: 0.76rem; margin-top: 2px; }
+  .season-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .chart-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 14px; }
+  @media (max-width: 980px) { .chart-grid { grid-template-columns: 1fr; } }
+  .svg-wrap svg { width: 100%; height: auto; display: block; border-radius: 8px; background: #020617; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+  th, td { padding: 7px 9px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+  th { color: var(--muted); font-weight: 600; }
+  tr.highlight-row { background: rgba(56, 189, 248, 0.14); }
+  .matrix th, .matrix td { text-align: center; border: 1px solid var(--border); font-size: 0.78rem; padding: 6px; }
+  .matrix td.diag { background: #020617; color: #475569; }
+  .badge { padding: 2px 7px; border-radius: 999px; font-size: 0.72rem; font-weight: 600; }
+  .badge-rule_based { background: rgba(37, 99, 235, 0.25); color: #93c5fd; }
+  .badge-statistical { background: rgba(16, 185, 129, 0.25); color: #6ee7b7; }
+  .badge-evolutionary { background: rgba(245, 158, 11, 0.25); color: #fde68a; }
+  .pos { color: #34d399; font-weight: 600; }
+  .neg { color: #f87171; font-weight: 600; }
+  .muted { color: var(--muted); }
+  .evo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; }
+  .evo-box { background: #020617; border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
+  .evo-box h4 { margin: 0 0 6px; color: var(--accent); font-size: 0.88rem; }
+  .evo-box p { margin: 3px 0; font-size: 0.8rem; }
+  .row-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .play-banner {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: 12px; background: #020617; border: 1px solid var(--border); border-radius: 8px;
+    padding: 10px 14px; margin-bottom: 12px;
+  }
+  .resource-tag {
+    display: inline-block; padding: 3px 10px; border-radius: 999px;
+    font-weight: 700; font-size: 0.78rem; background: rgba(56, 189, 248, 0.2); color: #7dd3fc;
+  }
+  .action-box {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 12px; align-items: end;
+  }
+  .toggle-group { display: flex; gap: 6px; }
+  .toggle-group button { flex: 1; }
+  .error-box {
+    margin-top: 8px; padding: 8px 12px; border-radius: 7px;
+    background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.45);
+    color: #fca5a5; font-size: 0.82rem; display: none;
+  }
+  .result-box {
+    margin-top: 10px; padding: 12px 14px; border-radius: 8px;
+    background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.45);
+    display: none;
+  }
+  .range-wrap { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 180px; }
+  .range-wrap input[type="range"] { flex: 1; padding: 0; }
+  .scroll-table { max-height: 360px; overflow-y: auto; }
+  .score-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 10px; }
+  .score-card { background: #020617; border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
+  .score-card h4 { margin: 0 0 4px; font-size: 0.88rem; }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header>
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <div>
+        <h1>Eko Oyun Arena</h1>
+        <div class="tag">WebView2 Masaüstü · Deterministik IPD + Kaynak Ticareti &amp; Evrim</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <span id="statusPill" class="status-pill">Hazır</span>
+      <button id="btnRunHeader" class="primary">Turnuvayı Çalıştır</button>
+      <button id="btnExport">Raporu Dışa Aktar</button>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="active" data-tab="arena">Arena &amp; Sezonlar</button>
+    <button data-tab="meta">Meta &amp; Matris</button>
+    <button data-tab="replay">Replay Oynatıcı</button>
+    <button data-tab="play">İnsan vs Bot (Oyna)</button>
+  </nav>
+
+  <main>
+    <!-- SEKME 1: ARENA & SEZONLAR -->
+    <section id="tab-arena" class="tab-panel active">
+      <div class="card">
+        <h2>Turnuva Parametreleri</h2>
+        <div class="param-grid">
+          <div class="field"><label for="pSeasons">Sezon</label><input id="pSeasons" type="number" min="1" max="20" value="5"></div>
+          <div class="field"><label for="pSeed">Seed</label><input id="pSeed" type="number" value="42"></div>
+          <div class="field"><label for="pFormat">Format</label>
+            <select id="pFormat">
+              <option value="round_robin">Round-Robin</option>
+              <option value="swiss">İsviçre (Swiss)</option>
+            </select>
+          </div>
+          <div class="field"><label for="pRounds">Tur / Maç</label><input id="pRounds" type="number" min="4" max="60" value="20"></div>
+          <div class="field"><label for="pEvolvable">Evrimsel Havuz</label><input id="pEvolvable" type="number" min="2" max="12" value="6"></div>
+          <div class="field"><label for="pEliminate">Eleme / Sezon</label><input id="pEliminate" type="number" min="0" max="11" value="3"></div>
+          <div class="field"><label for="pT">Temptation (T)</label><input id="pT" type="number" step="0.5" value="15"></div>
+          <div class="field"><label for="pR">İşbirliği (R)</label><input id="pR" type="number" step="0.5" value="8"></div>
+          <div class="field"><label for="pSurcharge">Sömürü Ücreti</label><input id="pSurcharge" type="number" step="0.5" value="2"></div>
+        </div>
+      </div>
+
+      <div id="kpiGrid" class="kpi-grid"></div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+          <h2 style="margin:0;">Sezon Sıralaması</h2>
+          <div id="seasonMetaText" class="muted"></div>
+        </div>
+        <div id="seasonPills" class="season-pills"></div>
+        <table>
+          <thead>
+            <tr><th>Sıra</th><th>Ajan</th><th>Aile</th><th>Rol</th><th>Elo (Δ)</th><th>G/B/M</th><th>Ort. Kazanç</th><th>İşbirliği</th><th>Ticaret</th></tr>
+          </thead>
+          <tbody id="standingsBody"></tbody>
+        </table>
+        <div id="seasonEvoSummary" class="muted" style="margin-top:8px;font-size:0.8rem;"></div>
+      </div>
+
+      <div class="chart-grid">
+        <div class="card">
+          <h2>Sezonlar Arası Elo Yörüngesi</h2>
+          <div id="eloChart" class="svg-wrap"></div>
+        </div>
+        <div class="card">
+          <h2>İşbirliği % ve Ticaret Hacmi</h2>
+          <div id="econChart" class="svg-wrap"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Evrimsel Genom Kayması (Sezon 1 → Final)</h2>
+        <table>
+          <thead><tr><th>Gen</th><th>Sezon 1 Ort.</th><th>Final Ort.</th><th>Değişim</th></tr></thead>
+          <tbody id="genomeBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SEKME 2: META & MATRİS -->
+    <section id="tab-meta" class="tab-panel">
+      <div class="card">
+        <h2>Başa Baş Kazanma Matrisi (Final Havuzu — Tüm Sezonlar)</h2>
+        <div id="agentMatrix"></div>
+      </div>
+      <div class="card">
+        <h2>Strateji Ailesi Karşılaşma Matrisi</h2>
+        <div id="familyMatrix"></div>
+      </div>
+      <div class="card">
+        <h2>Tüm Sezonlar Evrim Günlüğü (Eleme &amp; Soy Ağacı)</h2>
+        <div id="evoLog" class="evo-grid"></div>
+      </div>
+    </section>
+
+    <!-- SEKME 3: REPLAY OYNATICI -->
+    <section id="tab-replay" class="tab-panel">
+      <div class="card">
+        <h2>Maç Seç ve Oynat</h2>
+        <div class="row-bar">
+          <select id="replaySeasonFilter"><option value="all">Tüm Sezonlar</option></select>
+          <input id="replaySearch" type="text" placeholder="Ajan veya maç ID ara..." style="width:200px;">
+          <select id="replayMatchSelect" style="flex:1;min-width:260px;"></select>
+        </div>
+        <div class="row-bar">
+          <button id="btnRepFirst" title="Başa sar">⏮</button>
+          <button id="btnRepPrev" title="Önceki tur">◀</button>
+          <button id="btnRepPlay" class="primary">▶ Oynat</button>
+          <button id="btnRepNext" title="Sonraki tur">▶</button>
+          <button id="btnRepLast" title="Sona git">⏭</button>
+          <select id="replaySpeed">
+            <option value="900">1x</option>
+            <option value="450">2x</option>
+            <option value="200">4x</option>
+          </select>
+          <div class="range-wrap">
+            <input id="replaySlider" type="range" min="1" max="1" value="1">
+            <span id="replayRoundLabel" class="muted">Tur 0/0</span>
+          </div>
+        </div>
+        <div id="replayMeta" class="muted" style="margin-bottom:10px;"></div>
+        <div id="replayScoreboard" class="score-pair"></div>
+        <div id="replayChart" class="svg-wrap" style="margin-bottom:10px;"></div>
+        <div class="scroll-table">
+          <table>
+            <thead>
+              <tr><th>Tur</th><th>Kaynak</th><th>Piyasa</th><th>A Aksiyon</th><th>B Aksiyon</th><th>Takas</th><th>A Net</th><th>B Net</th></tr>
+            </thead>
+            <tbody id="replayTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEKME 4: İNSAN VS BOT -->
+    <section id="tab-play" class="tab-panel">
+      <div class="card">
+        <h2>İnsan vs Bot Arenası</h2>
+        <div class="row-bar">
+          <div class="field" style="min-width:210px;"><label for="oppSelect">Rakip Bot</label><select id="oppSelect"></select></div>
+          <div class="field" style="width:100px;"><label for="playSeed">Seed</label><input id="playSeed" type="number" value="42"></div>
+          <div class="field" style="width:100px;"><label for="playRounds">Tur</label><input id="playRounds" type="number" min="4" max="40" value="20"></div>
+          <button id="btnStartPlay" class="primary" style="align-self:flex-end;">Yeni Maç Başlat</button>
+        </div>
+      </div>
+
+      <div id="playArena" class="card" style="display:none;">
+        <div id="playBanner" class="play-banner"></div>
+        <div class="action-box">
+          <div class="field">
+            <label>IPD Tutumu</label>
+            <div class="toggle-group">
+              <button id="btnStanceC" class="active-pill" type="button">İşbirliği (C)</button>
+              <button id="btnStanceD" type="button">İhanet (D)</button>
+            </div>
+          </div>
+          <div class="field">
+            <label>Ticaret Emri</label>
+            <div class="toggle-group">
+              <button id="btnSideBuy" type="button">AL</button>
+              <button id="btnSideSell" type="button">SAT</button>
+              <button id="btnSideHold" class="active-pill" type="button">BEKLE</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="playQty">Miktar (1–3)</label>
+            <input id="playQty" type="number" min="0" max="3" value="1">
+          </div>
+          <div class="field">
+            <label for="playPrice">Limit Fiyat</label>
+            <input id="playPrice" type="number" step="0.1" value="10.0">
+          </div>
+          <div class="field">
+            <button id="btnSubmitTurn" class="success">Turu Gönder</button>
+          </div>
+        </div>
+        <div id="playError" class="error-box"></div>
+        <div id="playResult" class="result-box"></div>
+
+        <h3>Maç Geçmişi</h3>
+        <div class="scroll-table">
+          <table>
+            <thead>
+              <tr><th>Tur</th><th>Kaynak</th><th>Piyasa</th><th>Sen</th><th>Rakip</th><th>Takas</th><th>Sen Net</th><th>Altın Δ</th></tr>
+            </thead>
+            <tbody id="playHistoryBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+const FAMILY_COLORS = { rule_based: "#3b82f6", statistical: "#10b981", evolutionary: "#f59e0b" };
+const ANCHOR_COLORS = { fair_trader: "#38bdf8", shark_bot: "#ef4444", bayesian_merchant: "#10b981", adaptive_grim: "#a855f7" };
+
+const state = {
+  summary: null,
+  matchIndex: [],
+  selectedSeason: 1,
+  currentReplay: null,
+  replayRound: 1,
+  playTimer: null,
+  humanStance: "COOPERATE",
+  humanSide: "HOLD",
+  humanState: null,
+};
+
+const $ = (id) => document.getElementById(id);
+
+function setStatus(text, kind = "") {
+  const el = $("statusPill");
+  el.textContent = text;
+  el.className = "status-pill" + (kind ? " " + kind : "");
+}
+
+function clearEl(el) {
+  while (el.firstChild) el.removeChild(el.firstChild);
+}
+
+function makeEl(tag, text = "", className = "") {
+  const el = document.createElement(tag);
+  if (className) el.className = className;
+  if (text !== "") el.textContent = String(text);
+  return el;
+}
+
+function svgEl(tag, attrs = {}) {
+  const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, String(v));
+  return el;
+}
+
+function switchTab(name) {
+  document.querySelectorAll("nav.tabs button").forEach((b) => {
+    b.classList.toggle("active", b.dataset.tab === name);
+  });
+  document.querySelectorAll(".tab-panel").forEach((p) => {
+    p.classList.toggle("active", p.id === "tab-" + name);
+  });
+}
+
+document.querySelectorAll("nav.tabs button").forEach((btn) => {
+  btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+});
+
+function populateOpponents(opponents) {
+  const sel = $("oppSelect");
+  const prev = sel.value;
+  clearEl(sel);
+  for (const opp of opponents || []) {
+    const opt = makeEl("option", `${opp.name} [${opp.family}]`);
+    opt.value = opp.agent_id;
+    sel.appendChild(opt);
+  }
+  if (prev && Array.from(sel.options).some((o) => o.value === prev)) {
+    sel.value = prev;
+  } else if (Array.from(sel.options).some((o) => o.value === "bayesian_merchant")) {
+    sel.value = "bayesian_merchant";
+  }
+}
+
+function readParams() {
+  return {
+    seasons: Number($("pSeasons").value),
+    seed: Number($("pSeed").value),
+    format: $("pFormat").value,
+    rounds: Number($("pRounds").value),
+    evolvable: Number($("pEvolvable").value),
+    eliminate: Number($("pEliminate").value),
+    payoff_temptation: Number($("pT").value),
+    payoff_mutual_coop: Number($("pR").value),
+    trade_exploit_surcharge: Number($("pSurcharge").value),
+  };
+}
+
+function renderKPIs(summary) {
+  const grid = $("kpiGrid");
+  clearEl(grid);
+  const finalSeason = summary.seasons[summary.seasons.length - 1];
+  const champ = finalSeason.standings[0];
+  const avgCoop = summary.seasons.reduce((acc, s) => acc + s.meta.cooperation_rate, 0) / summary.seasons.length;
+  const totVol = summary.seasons.reduce((acc, s) => acc + s.meta.total_trade_volume, 0);
+
+  const items = [
+    ["Sezon Sayısı", String(summary.seasons.length), `Format: ${summary.config.tournament.format}`],
+    ["Toplam Maç", String(summary.total_matches), `Seed: ${summary.config.evolution.seed}`],
+    ["Ort. İşbirliği", `%${(avgCoop * 100).toFixed(1)}`, `S1: %${(summary.seasons[0].meta.cooperation_rate * 100).toFixed(1)} → Final: %${(finalSeason.meta.cooperation_rate * 100).toFixed(1)}`],
+    ["Toplam Hacim", String(totVol), "Bilateral takas birimi"],
+    ["Final Şampiyonu", champ.name, `${champ.elo.toFixed(1)} Elo · ${champ.family}`],
+  ];
+  for (const [label, value, sub] of items) {
+    const kpi = makeEl("div", "", "kpi");
+    kpi.appendChild(makeEl("div", label, "kpi-label"));
+    kpi.appendChild(makeEl("div", value, "kpi-value"));
+    kpi.appendChild(makeEl("div", sub, "kpi-sub"));
+    grid.appendChild(kpi);
+  }
+}
+
+function renderSeasonSelector(summary) {
+  const pills = $("seasonPills");
+  clearEl(pills);
+  for (const s of summary.seasons) {
+    const btn = makeEl("button", `Sezon ${s.season}`, s.season === state.selectedSeason ? "active-pill" : "");
+    btn.addEventListener("click", () => {
+      state.selectedSeason = s.season;
+      renderSeasonSelector(summary);
+      renderSeasonStandings(summary, s.season);
+    });
+    pills.appendChild(btn);
+  }
+}
+
+function renderSeasonStandings(summary, seasonNum) {
+  const season = summary.seasons.find((s) => s.season === seasonNum) || summary.seasons[0];
+  $("seasonMetaText").textContent =
+    `Maç: ${season.meta.match_count} · İşbirliği: %${(season.meta.cooperation_rate * 100).toFixed(1)} · ` +
+    `Hacim: ${season.meta.total_trade_volume} · Ort. Kazanç: ${season.meta.avg_net_gain >= 0 ? "+" : ""}${season.meta.avg_net_gain.toFixed(1)}`;
+
+  const body = $("standingsBody");
+  clearEl(body);
+  for (const st of season.standings) {
+    const tr = document.createElement("tr");
+    tr.appendChild(makeEl("td", "#" + st.rank));
+    const nameTd = document.createElement("td");
+    nameTd.appendChild(makeEl("strong", st.name));
+    tr.appendChild(nameTd);
+    const famTd = document.createElement("td");
+    famTd.appendChild(makeEl("span", st.family, "badge badge-" + st.family));
+    tr.appendChild(famTd);
+    tr.appendChild(makeEl("td", st.is_anchor ? "Anchor" : "G" + st.generation));
+    const dSign = st.elo_delta >= 0 ? "+" : "";
+    tr.appendChild(makeEl("td", `${st.elo.toFixed(1)} (${dSign}${st.elo_delta.toFixed(1)})`));
+    tr.appendChild(makeEl("td", `${st.wins}/${st.draws}/${st.losses}`));
+    tr.appendChild(makeEl("td", `${st.avg_net_gain >= 0 ? "+" : ""}${st.avg_net_gain.toFixed(1)}`));
+    tr.appendChild(makeEl("td", `%${(st.cooperation_rate * 100).toFixed(1)}`));
+    tr.appendChild(makeEl("td", String(st.trades_made)));
+    body.appendChild(tr);
+  }
+
+  const evoEl = $("seasonEvoSummary");
+  if (season.eliminated && season.eliminated.length > 0) {
+    const elims = season.eliminated.map((e) => `${e.name} (${e.elo.toFixed(0)})`).join(", ");
+    const spawns = season.spawned.map((sp) => sp.name).join(", ");
+    evoEl.textContent = `Sezon ${season.season} sonu elenenler: ${elims}  →  Yeni nesil: ${spawns}`;
+  } else {
+    evoEl.textContent = "Bu sezon sonunda eleme yapılmadı (final sezon).";
+  }
+}
+
+function renderEloChart(summary) {
+  const wrap = $("eloChart");
+  clearEl(wrap);
+  const W = 720, H = 300, padL = 50, padR = 165, padT = 20, padB = 34;
+  const pW = W - padL - padR, pH = H - padT - padB;
+  const sNums = summary.seasons.map((s) => s.season);
+  const sMin = Math.min(...sNums), sMax = Math.max(...sNums), sSpan = Math.max(1, sMax - sMin);
+  const allElos = [];
+  for (const pts of Object.values(summary.elo_history)) for (const p of pts) allElos.push(p.elo);
+  const yMin = Math.min(...allElos) - 25, yMax = Math.max(...allElos) + 25;
+  const ySpan = Math.max(10, yMax - yMin);
+  const xPos = (s) => padL + ((s - sMin) / sSpan) * pW;
+  const yPos = (e) => padT + pH - ((e - yMin) / ySpan) * pH;
+
+  const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}` });
+  for (let i = 0; i <= 4; i++) {
+    const v = yMin + (ySpan * i) / 4;
+    const y = yPos(v);
+    svg.appendChild(svgEl("line", { x1: padL, y1: y, x2: padL + pW, y2: y, stroke: "#1e293b" }));
+    const t = svgEl("text", { x: padL - 8, y: y + 4, "text-anchor": "end", fill: "#94a3b8", "font-size": 10 });
+    t.textContent = v.toFixed(0);
+    svg.appendChild(t);
+  }
+  for (const sn of sNums) {
+    const x = xPos(sn);
+    const t = svgEl("text", { x, y: H - 12, "text-anchor": "middle", fill: "#cbd5e1", "font-size": 11 });
+    t.textContent = `S${sn}`;
+    svg.appendChild(t);
+  }
+
+  const finalIds = new Set(summary.seasons[summary.seasons.length - 1].standings.map((s) => s.agent_id));
+  const legend = [];
+  for (const [aid, pts] of Object.entries(summary.elo_history)) {
+    if (!pts.length) continue;
+    const meta = summary.agent_directory[aid] || {};
+    const color = ANCHOR_COLORS[aid] || FAMILY_COLORS[meta.family] || "#f59e0b";
+    const isActive = Boolean(meta.is_anchor) || finalIds.has(aid);
+    const coords = pts.map((p) => `${xPos(p.season).toFixed(1)},${yPos(p.elo).toFixed(1)}`).join(" ");
+    if (pts.length >= 2) {
+      svg.appendChild(svgEl("polyline", {
+        fill: "none", stroke: color, "stroke-width": meta.is_anchor ? 2.5 : 1.8,
+        "stroke-opacity": isActive ? 1 : 0.3,
+        "stroke-dasharray": isActive ? "" : "4,3", points: coords,
+      }));
+    }
+    for (const p of pts) {
+      const c = svgEl("circle", { cx: xPos(p.season), cy: yPos(p.elo), r: meta.is_anchor ? 3 : 2.3, fill: color, "fill-opacity": isActive ? 1 : 0.3 });
+      const title = svgEl("title");
+      title.textContent = `${meta.name || aid} (S${p.season}): ${p.elo.toFixed(1)} Elo`;
+      c.appendChild(title);
+      svg.appendChild(c);
+    }
+    if (isActive) legend.push({ name: meta.name || aid, color, elo: pts[pts.length - 1].elo });
+  }
+  legend.sort((a, b) => b.elo - a.elo);
+  let ly = padT + 12;
+  for (const item of legend.slice(0, 10)) {
+    svg.appendChild(svgEl("rect", { x: padL + pW + 14, y: ly - 9, width: 9, height: 9, fill: item.color, rx: 2 }));
+    const t = svgEl("text", { x: padL + pW + 28, y: ly, fill: "#e2e8f0", "font-size": 10 });
+    t.textContent = `${item.name} (${item.elo.toFixed(0)})`;
+    svg.appendChild(t);
+    ly += 19;
+  }
+  wrap.appendChild(svg);
+}
+
+function renderEconomyChart(summary) {
+  const wrap = $("econChart");
+  clearEl(wrap);
+  const W = 520, H = 300, padL = 44, padR = 44, padT = 20, padB = 34;
+  const pW = W - padL - padR, pH = H - padT - padB;
+  const seasons = summary.seasons;
+  const maxVol = Math.max(10, ...seasons.map((s) => s.meta.total_trade_volume));
+  const barW = Math.min(48, (pW / Math.max(1, seasons.length)) * 0.45);
+  const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}` });
+
+  for (let i = 0; i <= 4; i++) {
+    const pct = i * 25;
+    const y = padT + pH - (pct / 100) * pH;
+    svg.appendChild(svgEl("line", { x1: padL, y1: y, x2: padL + pW, y2: y, stroke: "#1e293b" }));
+    const lt = svgEl("text", { x: padL - 6, y: y + 4, "text-anchor": "end", fill: "#60a5fa", "font-size": 10 });
+    lt.textContent = `%${pct}`;
+    svg.appendChild(lt);
+    const rt = svgEl("text", { x: padL + pW + 6, y: y + 4, "text-anchor": "start", fill: "#fbbf24", "font-size": 10 });
+    rt.textContent = ((maxVol * i) / 4).toFixed(0);
+    svg.appendChild(rt);
+  }
+
+  const linePts = [];
+  seasons.forEach((s, idx) => {
+    const cx = padL + (idx + 0.5) * (pW / seasons.length);
+    const vol = s.meta.total_trade_volume;
+    const bh = (vol / maxVol) * pH;
+    const rect = svgEl("rect", { x: cx - barW / 2, y: padT + pH - bh, width: barW, height: bh, fill: "#d97706", "fill-opacity": 0.55, rx: 4 });
+    const rt = svgEl("title");
+    rt.textContent = `Sezon ${s.season} Hacim: ${vol}`;
+    rect.appendChild(rt);
+    svg.appendChild(rect);
+
+    const coop = s.meta.cooperation_rate * 100;
+    const cy = padT + pH - (coop / 100) * pH;
+    linePts.push(`${cx.toFixed(1)},${cy.toFixed(1)}`);
+    const c = svgEl("circle", { cx, cy, r: 4, fill: "#60a5fa" });
+    const ct = svgEl("title");
+    ct.textContent = `Sezon ${s.season} İşbirliği: %${coop.toFixed(1)}`;
+    c.appendChild(ct);
+    svg.appendChild(c);
+
+    const lbl = svgEl("text", { x: cx, y: H - 12, "text-anchor": "middle", fill: "#cbd5e1", "font-size": 11 });
+    lbl.textContent = `S${s.season}`;
+    svg.appendChild(lbl);
+  });
+  if (linePts.length >= 2) {
+    svg.appendChild(svgEl("polyline", { fill: "none", stroke: "#60a5fa", "stroke-width": 2.4, points: linePts.join(" ") }));
+  }
+  wrap.appendChild(svg);
+}
+
+function renderGenomeTable(summary) {
+  const body = $("genomeBody");
+  clearEl(body);
+  const g0 = summary.seasons[0].meta.avg_genome || {};
+  const g1 = summary.seasons[summary.seasons.length - 1].meta.avg_genome || {};
+  for (const name of Object.keys(g0).sort()) {
+    const v0 = g0[name] || 0, v1 = g1[name] || 0, diff = v1 - v0;
+    const tr = document.createElement("tr");
+    tr.appendChild(makeEl("td", name));
+    tr.appendChild(makeEl("td", v0.toFixed(3)));
+    tr.appendChild(makeEl("td", v1.toFixed(3)));
+    tr.appendChild(makeEl("td", `${diff >= 0 ? "+" : ""}${diff.toFixed(3)}`, diff >= 0 ? "pos" : "neg"));
+    body.appendChild(tr);
+  }
+}
+
+function heatBg(wr) {
+  if (wr >= 0.5) return `rgba(16, 185, 129, ${Math.min(0.85, 0.14 + (wr - 0.5) * 1.4).toFixed(2)})`;
+  return `rgba(239, 68, 68, ${Math.min(0.85, 0.14 + (0.5 - wr) * 1.4).toFixed(2)})`;
+}
+
+function renderMatrix(containerId, ids, labels, matrix) {
+  const wrap = $(containerId);
+  clearEl(wrap);
+  const tbl = makeEl("table", "", "matrix");
+  const thead = document.createElement("thead");
+  const hr = document.createElement("tr");
+  hr.appendChild(makeEl("th", ""));
+  for (const id of ids) hr.appendChild(makeEl("th", labels[id]));
+  thead.appendChild(hr);
+  tbl.appendChild(thead);
+
+  const tbody = document.createElement("tbody");
+  for (const rid of ids) {
+    const tr = document.createElement("tr");
+    tr.appendChild(makeEl("th", labels[rid]));
+    for (const cid of ids) {
+      if (rid === cid) {
+        tr.appendChild(makeEl("td", "—", "diag"));
+      } else {
+        const cell = (matrix[rid] || {})[cid] || {};
+        if (!cell.matches) {
+          tr.appendChild(makeEl("td", "0", "muted"));
+        } else {
+          const td = document.createElement("td");
+          td.style.background = heatBg(cell.win_rate);
+          td.title = `${cell.wins}G ${cell.draws}B ${cell.losses}M`;
+          td.appendChild(makeEl("strong", `%${(cell.win_rate * 100).toFixed(0)}`));
+          td.appendChild(document.createElement("br"));
+          td.appendChild(makeEl("span", `${cell.wins}-${cell.draws}-${cell.losses}`, "muted"));
+          tr.appendChild(td);
+        }
+      }
+    }
+    tbody.appendChild(tr);
+  }
+  tbl.appendChild(tbody);
+  wrap.appendChild(tbl);
+}
+
+function renderEvoLog(summary) {
+  const wrap = $("evoLog");
+  clearEl(wrap);
+  for (const s of summary.seasons) {
+    if (!s.eliminated.length && !s.spawned.length) continue;
+    const box = makeEl("div", "", "evo-box");
+    box.appendChild(makeEl("h4", `Sezon ${s.season} Sonu`));
+    box.appendChild(makeEl("p", "Elenenler: " + s.eliminated.map((e) => `${e.name} (${e.elo.toFixed(0)})`).join(", ")));
+    box.appendChild(makeEl("p", "Yeni Nesil: " + s.spawned.map((sp) => `${sp.name} ← [${sp.parents.join(", ")}]`).join(" | ")));
+    wrap.appendChild(box);
+  }
+  if (!wrap.firstChild) wrap.appendChild(makeEl("p", "Tek sezon koşuldu; eleme kaydı yok.", "muted"));
+}
+
+function populateReplayFilters(summary) {
+  const sFilter = $("replaySeasonFilter");
+  clearEl(sFilter);
+  const allOpt = makeEl("option", "Tüm Sezonlar");
+  allOpt.value = "all";
+  sFilter.appendChild(allOpt);
+  for (const s of summary.seasons) {
+    const o = makeEl("option", `Sezon ${s.season}`);
+    o.value = String(s.season);
+    sFilter.appendChild(o);
+  }
+  refreshMatchList();
+}
+
+function refreshMatchList() {
+  const seasonVal = $("replaySeasonFilter").value;
+  const q = $("replaySearch").value.trim().toLowerCase();
+  const sel = $("replayMatchSelect");
+  clearEl(sel);
+
+  const filtered = state.matchIndex.filter((m) => {
+    if (seasonVal !== "all" && String(m.season) !== seasonVal) return false;
+    if (q) {
+      const hay = `${m.match_id} ${m.agent_a_name} ${m.agent_b_name}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  for (const m of filtered) {
+    const o = makeEl("option", `${m.match_id} — ${m.agent_a_name} vs ${m.agent_b_name} (Hacim:${m.total_trade_volume})`);
+    o.value = m.match_id;
+    sel.appendChild(o);
+  }
+  if (filtered.length > 0) loadReplay(filtered[0].match_id);
+}
+
+function stopPlayback() {
+  if (state.playTimer) {
+    clearInterval(state.playTimer);
+    state.playTimer = null;
+  }
+  $("btnRepPlay").textContent = "▶ Oynat";
+}
+
+async function loadReplay(matchId) {
+  stopPlayback();
+  if (!window.pywebview?.api) return;
+  const res = await window.pywebview.api.get_match_replay(matchId);
+  if (!res.ok) return;
+  state.currentReplay = res.replay;
+  state.replayRound = res.replay.rounds.length;
+  $("replaySlider").min = "1";
+  $("replaySlider").max = String(Math.max(1, res.replay.rounds.length));
+  $("replaySlider").value = String(state.replayRound);
+  renderReplayFrame();
+}
+
+function renderReplayFrame() {
+  const r = state.currentReplay;
+  if (!r || !r.rounds.length) return;
+  const idx = Math.max(0, Math.min(r.rounds.length - 1, state.replayRound - 1));
+  const row = r.rounds[idx];
+  $("replayRoundLabel").textContent = `Tur ${row.round_num}/${r.rounds.length}`;
+  $("replaySlider").value = String(row.round_num);
+
+  const winner = r.winner_id === r.agent_a_id ? r.agent_a_name : (r.winner_id === r.agent_b_id ? r.agent_b_name : "Berabere");
+  $("replayMeta").textContent = `${r.match_id} (Sezon ${r.season}, seed=${r.seed}) · Kazanan: ${winner} · Net Kazanç: A=${r.net_gain_a.toFixed(1)}, B=${r.net_gain_b.toFixed(1)}`;
+
+  const sb = $("replayScoreboard");
+  clearEl(sb);
+  const cardA = makeEl("div", "", "score-card");
+  cardA.appendChild(makeEl("h4", `A: ${r.agent_a_name} (${r.agent_a_family})`));
+  cardA.appendChild(makeEl("div", `Altın: ${row.gold_a.toFixed(1)} | Enerji: ${row.energy_a} | Veri: ${row.data_a} | Net: ${row.net_worth_a.toFixed(1)}`));
+  cardA.appendChild(makeEl("div", `Gizli Değerleme: E=${r.valuations_a.energy}, D=${r.valuations_a.data} · Son: ${row.action_a.stance} / ${row.action_a.trade.side} ${row.action_a.trade.quantity}@${row.action_a.trade.limit_price.toFixed(1)}`, "muted"));
+  const cardB = makeEl("div", "", "score-card");
+  cardB.appendChild(makeEl("h4", `B: ${r.agent_b_name} (${r.agent_b_family})`));
+  cardB.appendChild(makeEl("div", `Altın: ${row.gold_b.toFixed(1)} | Enerji: ${row.energy_b} | Veri: ${row.data_b} | Net: ${row.net_worth_b.toFixed(1)}`));
+  cardB.appendChild(makeEl("div", `Gizli Değerleme: E=${r.valuations_b.energy}, D=${r.valuations_b.data} · Son: ${row.action_b.stance} / ${row.action_b.trade.side} ${row.action_b.trade.quantity}@${row.action_b.trade.limit_price.toFixed(1)}`, "muted"));
+  sb.appendChild(cardA);
+  sb.appendChild(cardB);
+
+  // Net değer SVG grafiği
+  const chart = $("replayChart");
+  clearEl(chart);
+  const W = 820, H = 150, padL = 48, padR = 20, padT = 14, padB = 26;
+  const pW = W - padL - padR, pH = H - padT - padB;
+  const n = r.rounds.length;
+  const vals = r.rounds.flatMap((x) => [x.net_worth_a, x.net_worth_b]);
+  const yMin = Math.min(...vals) - 10, yMax = Math.max(...vals) + 10, ySpan = Math.max(10, yMax - yMin);
+  const xp = (i) => padL + (i / Math.max(1, n - 1)) * pW;
+  const yp = (v) => padT + pH - ((v - yMin) / ySpan) * pH;
+  const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}` });
+  const ptsA = r.rounds.map((x, i) => `${xp(i).toFixed(1)},${yp(x.net_worth_a).toFixed(1)}`).join(" ");
+  const ptsB = r.rounds.map((x, i) => `${xp(i).toFixed(1)},${yp(x.net_worth_b).toFixed(1)}`).join(" ");
+  svg.appendChild(svgEl("polyline", { fill: "none", stroke: "#38bdf8", "stroke-width": 2.2, points: ptsA }));
+  svg.appendChild(svgEl("polyline", { fill: "none", stroke: "#f59e0b", "stroke-width": 2.2, points: ptsB }));
+  svg.appendChild(svgEl("line", { x1: xp(idx), y1: padT, x2: xp(idx), y2: padT + pH, stroke: "#64748b", "stroke-dasharray": "3,3" }));
+  const la = svgEl("text", { x: padL + 6, y: 14, fill: "#38bdf8", "font-size": 10 }); la.textContent = `A: ${r.agent_a_name}`; svg.appendChild(la);
+  const lb = svgEl("text", { x: padL + 160, y: 14, fill: "#f59e0b", "font-size": 10 }); lb.textContent = `B: ${r.agent_b_name}`; svg.appendChild(lb);
+  chart.appendChild(svg);
+
+  // Tablo
+  const tbody = $("replayTableBody");
+  clearEl(tbody);
+  r.rounds.forEach((x, i) => {
+    const tr = document.createElement("tr");
+    if (i === idx) tr.className = "highlight-row";
+    const tradeTxt = x.trade_executed ? `${x.trade_qty}@${x.clearing_price.toFixed(2)}` : (x.trade_blocked_by_war ? "BLOK (D/D)" : "—");
+    tr.appendChild(makeEl("td", String(x.round_num)));
+    tr.appendChild(makeEl("td", x.round_resource));
+    tr.appendChild(makeEl("td", x.market_price.toFixed(2)));
+    tr.appendChild(makeEl("td", `${x.action_a.stance[0]} · ${x.action_a.trade.side} ${x.action_a.trade.quantity}@${x.action_a.trade.limit_price.toFixed(1)}`));
+    tr.appendChild(makeEl("td", `${x.action_b.stance[0]} · ${x.action_b.trade.side} ${x.action_b.trade.quantity}@${x.action_b.trade.limit_price.toFixed(1)}`));
+    tr.appendChild(makeEl("td", tradeTxt));
+    tr.appendChild(makeEl("td", x.net_worth_a.toFixed(1)));
+    tr.appendChild(makeEl("td", x.net_worth_b.toFixed(1)));
+    tr.style.cursor = "pointer";
+    tr.addEventListener("click", () => { state.replayRound = x.round_num; renderReplayFrame(); });
+    tbody.appendChild(tr);
+  });
+}
+
+function renderAll(summary) {
+  state.summary = summary;
+  state.selectedSeason = 1;
+  renderKPIs(summary);
+  renderSeasonSelector(summary);
+  renderSeasonStandings(summary, 1);
+  renderEloChart(summary);
+  renderEconomyChart(summary);
+  renderGenomeTable(summary);
+
+  const finalStandings = summary.seasons[summary.seasons.length - 1].standings;
+  const fIds = finalStandings.map((s) => s.agent_id);
+  const fLabels = Object.fromEntries(finalStandings.map((s) => [s.agent_id, s.name]));
+  renderMatrix("agentMatrix", fIds, fLabels, summary.global_head_to_head);
+
+  const famIds = Object.keys(summary.global_family_matrix).sort();
+  const famLabels = Object.fromEntries(famIds.map((f) => [f, f]));
+  renderMatrix("familyMatrix", famIds, famLabels, summary.global_family_matrix);
+  renderEvoLog(summary);
+  populateReplayFilters(summary);
+}
+
+async function runTournamentAction() {
+  if (!window.pywebview?.api) return;
+  setStatus("Turnuva koşuyor...", "busy");
+  $("btnRunHeader").disabled = true;
+  try {
+    const res = await window.pywebview.api.run_tournament(readParams());
+    if (!res.ok) {
+      setStatus("Hata: " + res.error, "err");
+      return;
+    }
+    state.matchIndex = res.match_index || [];
+    populateOpponents(res.opponents || []);
+    renderAll(res.summary);
+    setStatus(`Tamamlandı (${res.summary.total_matches} maç)`, "ok");
+  } catch (err) {
+    setStatus("Beklenmeyen hata", "err");
+  } finally {
+    $("btnRunHeader").disabled = false;
+  }
+}
+
+async function exportReportAction() {
+  if (!window.pywebview?.api) return;
+  const res = await window.pywebview.api.export_report("desktop_export");
+  if (!res.ok) {
+    setStatus(res.error || "Dışa aktarma hatası", "err");
+    return;
+  }
+  setStatus("Rapor reports/desktop_export içine kaydedildi", "ok");
+}
+
+function updatePlayToggles() {
+  $("btnStanceC").classList.toggle("active-pill", state.humanStance === "COOPERATE");
+  $("btnStanceD").classList.toggle("active-pill", state.humanStance === "DEFECT");
+  $("btnSideBuy").classList.toggle("active-pill", state.humanSide === "BUY");
+  $("btnSideSell").classList.toggle("active-pill", state.humanSide === "SELL");
+  $("btnSideHold").classList.toggle("active-pill", state.humanSide === "HOLD");
+  const isHold = state.humanSide === "HOLD";
+  $("playQty").disabled = isHold;
+  $("playPrice").disabled = isHold;
+}
+
+function renderHumanState(hs) {
+  state.humanState = hs;
+  $("playArena").style.display = "block";
+  const banner = $("playBanner");
+  clearEl(banner);
+  const left = document.createElement("div");
+  left.appendChild(makeEl("strong", `Tur ${hs.round_num} / ${hs.total_rounds}  `));
+  left.appendChild(makeEl("span", hs.round_resource === "energy" ? "ENERJİ" : "VERİ", "resource-tag"));
+  left.appendChild(makeEl("span", `   Piyasa: ${hs.market_price.toFixed(2)}   ·   Rakip: ${hs.opponent.name}`, "muted"));
+  const right = document.createElement("div");
+  right.appendChild(makeEl("strong", `Altın: ${hs.human.gold.toFixed(1)} | Enerji: ${hs.human.energy} (Değ:${hs.human.v_energy}) | Veri: ${hs.human.data} (Değ:${hs.human.v_data}) | Net: ${hs.human.net_worth.toFixed(1)}`));
+  banner.appendChild(left);
+  banner.appendChild(right);
+
+  if (!hs.finished) {
+    $("playPrice").value = hs.market_price.toFixed(2);
+    $("btnSubmitTurn").disabled = false;
+    $("playResult").style.display = "none";
+  } else {
+    $("btnSubmitTurn").disabled = true;
+    const r = hs.result;
+    const wTxt = r.winner_id === "human" ? "Tebrikler, Kazandın!" : (r.winner_id ? `Kazanan: ${hs.opponent.name}` : "Berabere!");
+    const box = $("playResult");
+    box.style.display = "block";
+    box.textContent = `${wTxt}  |  Sen Net Kazanç: ${r.human_net_gain >= 0 ? "+" : ""}${r.human_net_gain.toFixed(2)}  |  ` +
+      `Rakip Net Kazanç: ${r.bot_net_gain >= 0 ? "+" : ""}${r.bot_net_gain.toFixed(2)}  |  ` +
+      `Rakibin Gizli Değerlemesi: E=${r.opp_valuations.energy}, D=${r.opp_valuations.data}`;
+  }
+
+  const tbody = $("playHistoryBody");
+  clearEl(tbody);
+  for (const row of [...hs.records].reverse()) {
+    const tr = document.createElement("tr");
+    const tradeTxt = row.trade_executed ? `${row.trade_qty}@${row.clearing_price.toFixed(2)}` : (row.trade_blocked_by_war ? "BLOK" : "—");
+    tr.appendChild(makeEl("td", String(row.round_num)));
+    tr.appendChild(makeEl("td", row.round_resource));
+    tr.appendChild(makeEl("td", row.market_price.toFixed(2)));
+    tr.appendChild(makeEl("td", `${row.action_a.stance[0]} · ${row.action_a.trade.side} ${row.action_a.trade.quantity}@${row.action_a.trade.limit_price.toFixed(1)}`));
+    tr.appendChild(makeEl("td", `${row.action_b.stance[0]} · ${row.action_b.trade.side} ${row.action_b.trade.quantity}@${row.action_b.trade.limit_price.toFixed(1)}`));
+    tr.appendChild(makeEl("td", tradeTxt));
+    tr.appendChild(makeEl("td", row.net_worth_a.toFixed(1)));
+    tr.appendChild(makeEl("td", `${row.gold_delta_a >= 0 ? "+" : ""}${row.gold_delta_a.toFixed(1)}`, row.gold_delta_a >= 0 ? "pos" : "neg"));
+    tbody.appendChild(tr);
+  }
+}
+
+async function startHumanMatch() {
+  if (!window.pywebview?.api) return;
+  $("playError").style.display = "none";
+  const res = await window.pywebview.api.start_human_match(
+    $("oppSelect").value,
+    Number($("playSeed").value),
+    Number($("playRounds").value),
+  );
+  if (!res.ok) {
+    $("playError").textContent = res.error || "Maç başlatılamadı.";
+    $("playError").style.display = "block";
+    return;
+  }
+  renderHumanState(res.state);
+}
+
+async function submitHumanTurn() {
+  if (!window.pywebview?.api) return;
+  $("playError").style.display = "none";
+  const res = await window.pywebview.api.submit_human_turn(
+    state.humanStance,
+    state.humanSide,
+    Number($("playQty").value),
+    Number($("playPrice").value),
+  );
+  if (!res.ok) {
+    $("playError").textContent = (res.errors || ["Geçersiz hamle"]).join(" | ");
+    $("playError").style.display = "block";
+    return;
+  }
+  renderHumanState(res.state);
+}
+
+$("btnRunHeader").addEventListener("click", runTournamentAction);
+$("btnExport").addEventListener("click", exportReportAction);
+$("replaySeasonFilter").addEventListener("change", refreshMatchList);
+$("replaySearch").addEventListener("input", refreshMatchList);
+$("replayMatchSelect").addEventListener("change", () => loadReplay($("replayMatchSelect").value));
+$("replaySlider").addEventListener("input", () => { stopPlayback(); state.replayRound = Number($("replaySlider").value); renderReplayFrame(); });
+$("btnRepFirst").addEventListener("click", () => { stopPlayback(); state.replayRound = 1; renderReplayFrame(); });
+$("btnRepPrev").addEventListener("click", () => { stopPlayback(); state.replayRound = Math.max(1, state.replayRound - 1); renderReplayFrame(); });
+$("btnRepNext").addEventListener("click", () => { stopPlayback(); if (state.currentReplay) { state.replayRound = Math.min(state.currentReplay.rounds.length, state.replayRound + 1); renderReplayFrame(); } });
+$("btnRepLast").addEventListener("click", () => { stopPlayback(); if (state.currentReplay) { state.replayRound = state.currentReplay.rounds.length; renderReplayFrame(); } });
+$("btnRepPlay").addEventListener("click", () => {
+  if (state.playTimer) { stopPlayback(); return; }
+  if (!state.currentReplay) return;
+  if (state.replayRound >= state.currentReplay.rounds.length) state.replayRound = 1;
+  $("btnRepPlay").textContent = "⏸ Duraklat";
+  const delay = Number($("replaySpeed").value);
+  state.playTimer = setInterval(() => {
+    if (!state.currentReplay || state.replayRound >= state.currentReplay.rounds.length) {
+      stopPlayback();
+      return;
+    }
+    state.replayRound += 1;
+    renderReplayFrame();
+  }, delay);
+});
+
+$("btnStanceC").addEventListener("click", () => { state.humanStance = "COOPERATE"; updatePlayToggles(); });
+$("btnStanceD").addEventListener("click", () => { state.humanStance = "DEFECT"; updatePlayToggles(); });
+$("btnSideBuy").addEventListener("click", () => { state.humanSide = "BUY"; updatePlayToggles(); });
+$("btnSideSell").addEventListener("click", () => { state.humanSide = "SELL"; updatePlayToggles(); });
+$("btnSideHold").addEventListener("click", () => { state.humanSide = "HOLD"; updatePlayToggles(); });
+$("btnStartPlay").addEventListener("click", startHumanMatch);
+$("btnSubmitTurn").addEventListener("click", submitHumanTurn);
+
+async function bootstrap() {
+  updatePlayToggles();
+  if (!window.pywebview?.api) return;
+  const defaults = await window.pywebview.api.get_defaults();
+  populateOpponents(defaults.opponents || []);
+  await runTournamentAction();
+}
+
+if (window.pywebview?.api) {
+  bootstrap();
+} else {
+  window.addEventListener("pywebviewready", bootstrap);
+}
+</script>
+</body>
+</html>

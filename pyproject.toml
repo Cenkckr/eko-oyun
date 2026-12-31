@@ -15,12 +15,19 @@ dev = [
     "ruff>=0.6",
     "mypy>=1.11",
 ]
+app = [
+    "pywebview>=5.0",
+]
 
 [project.scripts]
 eko-oyun = "eko_oyun.cli:main"
+eko-oyun-app = "eko_oyun.desktop.launcher:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+eko_oyun = ["desktop/*.html"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -38,3 +45,7 @@ python_version = "3.12"
 warn_return_any = true
 disallow_untyped_defs = true
 mypy_path = "src"
+
+[[tool.mypy.overrides]]
+module = ["webview", "webview.*"]
+ignore_missing_imports = true
