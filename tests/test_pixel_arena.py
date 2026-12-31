@@ -81,13 +81,17 @@ def test_all_sprites_are_24x24_hd_pixel_art() -> None:
         "cyber",
     )
     for key in expected:
-        m = re.search(rf"{key}:\s*\{{.*?rows:\s*\[(.*?)\]", js, re.S)
+        m = re.search(rf"{key}:\s*\{{\s*palette:\s*\{{(.*?)\}},\s*rows:\s*\[(.*?)\]", js, re.S)
         assert m is not None, f"Sprite bulunamadı: {key}"
-        rows = re.findall(r'"([A-Za-z.]+)"', m.group(1))
+        palette_keys = set(re.findall(r"\b([A-Za-z]):", m.group(1)))
+        rows = re.findall(r'"([A-Za-z.]+)"', m.group(2))
         assert len(rows) == 24, f"{key} satır sayısı 24 değil: {len(rows)}"
         for idx, row in enumerate(rows):
             assert len(row) == 24, f"{key} satır {idx} uzunluğu 24 değil: {len(row)}"
+            missing = {ch for ch in row if ch != "." and ch not in palette_keys}
+            assert not missing, f"{key} satır {idx} tanımsız palet harfi: {missing}"
 
     assert "useOutline" in js
     assert "useShadow" in js
     assert "torsoCut" in js
+    assert "#1c1518" in js

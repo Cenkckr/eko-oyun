@@ -10,7 +10,7 @@
 ## 📝 Canlı Çalışma Notları (Active Workspace Log)
 *(Aktif görev yürütülürken buraya yazılır; görev doğrulanıp kapanınca aşağıdaki 4 satıra sıfırlanır)*
 
-- **Son Tamamlanan Görev:** Eko Oyun v4.2 — 24×24 HD 16-bit Pixel-Art Karakterler (2026-12-31 15:42)
-- **Son Güncelleme:** 2026-12-31 15:42
-- **Doğrulama Özeti:** `pytest` 53 passed, `mypy` 40 dosya 0 hata, `ruff` All checks passed; `dist/EkoOyun.exe` (`12,135,837` bayt) yenilendi.
+- **Son Tamamlanan Görev:** Eko Oyun v4.3 — Chibi Mobil Pixel-Art Karakter Yenilemesi (2026-12-31 15:45)
+- **Son Güncelleme:** 2026-12-31 15:45
+- **Doğrulama Özeti:** `pytest` 53 passed, `mypy` 40 dosya 0 hata, `ruff` All checks passed; `dist/EkoOyun.exe` (`12,137,547` bayt) yenilendi.
 - **Durum:** Hazır / Temiz

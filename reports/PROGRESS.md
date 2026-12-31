@@ -4,6 +4,19 @@ Bu dosya; seanslar boyunca tamamlanan kilometre taşlarını, mimari kararları,
 
 ---
 
+## [2026-12-31 15:45] — Eko Oyun v4.3: Chibi Mobil Pixel-Art Karakter Yenilemesi
+- **Durum:** Tamamlandı
+- **Kapsam:**
+  - `src/eko_oyun/desktop/pixel_arena.js`: Kullanıcı referans görselindeki Chibi Mobil / Japon Indie Pixel-Art stiliyle 10 sprite yeniden çizildi (büyük yuvarlak kafa, 1×2 dikey renkli gözler, pembe yanak allığı `P`, kompakt gövde, küçük eller, sıcak koyu kahve-kömür `#1c1518` kontur, yumuşak piksel elips gölge).
+  - `tests/test_pixel_arena.py`: Sıkı palet anahtarı ve `#1c1518` kontur doğrulaması eklendi.
+- **Doğrulama:**
+  - `pytest -v`: `53 passed in 2.52s`
+  - `mypy src tests`: `Success: no issues found in 40 source files`
+  - `ruff check src tests`: `All checks passed!`
+  - `pyinstaller --noconfirm EkoOyun.spec`: `dist\EkoOyun.exe` (`12,137,547` bayt)
+
+---
+
 ## [2026-12-31 15:42] — Eko Oyun v4.2: 24×24 HD 16-bit Pixel-Art Karakter Yükseltmesi
 - **Durum:** Tamamlandı
 - **Kapsam:**
